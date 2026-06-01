@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: holical_db
+    environment:
+      POSTGRES_USER: holical
+      POSTGRES_PASSWORD: holical
+      POSTGRES_DB: holical
+    ports:
+      - "5432:5432"
+    volumes:
+      - holical_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U holical"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  holical_pgdata:

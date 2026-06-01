@@ -1,0 +1,60 @@
+# Production deployment: builds the app image and runs it with Postgres.
+# Usage:
+#   cp .env.prod.example .env
+#   # edit .env (set SESSION_SECRET, POSTGRES_PASSWORD, ADMIN_*, etc.)
+#   docker compose -f docker-compose.prod.yml up -d --build
+
+# Isolated project name so this never collides with the dev compose stack.
+name: holical
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-holical}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-holical}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-holical}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgres://${POSTGRES_USER:-holical}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-holical}
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env}
+      BASE_URL: ${BASE_URL:-http://localhost:3000}
+      SECURE_COOKIES: ${SECURE_COOKIES:-}
+      # Initial admin bootstrap (optional but recommended for first deploy)
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_NAME: ${ADMIN_NAME:-Administrator}
+      COMPANY_NAME: ${COMPANY_NAME:-My Company}
+      # Email (optional)
+      SMTP_URL: ${SMTP_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-HoliCal <no-reply@holical.local>}
+      # OIDC / Authentik (optional)
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      OIDC_REDIRECT_URI: ${OIDC_REDIRECT_URI:-}
+      OIDC_SCOPES: ${OIDC_SCOPES:-openid profile email}
+      OIDC_AUTO_PROVISION: ${OIDC_AUTO_PROVISION:-true}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+
+volumes:
+  pgdata:

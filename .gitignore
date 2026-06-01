@@ -1,0 +1,13 @@
+
+*.swp
+*.swo
+*.swn
+*.swm
+node_modules/
+*.sqlite
+
+# HoliCal v2 build artifacts & secrets
+client/dist/
+server/dist/
+.env
+server/.env

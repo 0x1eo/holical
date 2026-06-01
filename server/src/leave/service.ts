@@ -1,0 +1,333 @@
+import dayjs from 'dayjs';
+import { query } from '../db/pool.js';
+import {
+  computeBooking,
+  LeaveValidationError,
+  type LeaveTypeRow,
+} from './engine.js';
+import { findById, effectiveAllowance } from '../users/repo.js';
+import { getAdjustment } from '../users/allowance.js';
+import { getCompany } from '../company/repo.js';
+import { canApprove, approversForUser } from '../departments/repo.js';
+import { getEffectiveSchedule } from '../schedule/repo.js';
+
+// Leave lifecycle statuses (legacy parity).
+export const STATUS = {
+  NEW: 'new',
+  APPROVED: 'approved',
+  REJECTED: 'rejected',
+  PENDED_REVOKE: 'pended_revoke',
+  CANCELED: 'canceled',
+} as const;
+
+// Statuses that consume allowance / occupy the calendar.
+const ACTIVE_STATUSES = [STATUS.NEW, STATUS.APPROVED, STATUS.PENDED_REVOKE];
+
+export interface LeaveRow {
+  id: number;
+  user_id: number;
+  user_name?: string;
+  leave_type_id: number;
+  type_name: string;
+  color: string;
+  date_start: string;
+  date_end: string;
+  day_part_start: number;
+  day_part_end: number;
+  working_days: string; // numeric comes back as string from pg
+  status: string;
+  note: string | null;
+  approver_id: number | null;
+  decided_at: string | null;
+  created_at: string;
+}
+
+export async function getLeaveTypes(): Promise<LeaveTypeRow[]> {
+  const { rows } = await query<LeaveTypeRow>(
+    'SELECT * FROM leave_types ORDER BY sort_order, id',
+  );
+  return rows;
+}
+
+export async function getHolidays(): Promise<{ id: number; name: string; date: string }[]> {
+  const { rows } = await query<{ id: number; name: string; date: string }>(
+    'SELECT id, name, date FROM public_holidays ORDER BY date',
+  );
+  return rows;
+}
+
+export async function getUserLeaves(userId: number): Promise<LeaveRow[]> {
+  const { rows } = await query<LeaveRow>(
+    `SELECT l.*, lt.name AS type_name, lt.color
+       FROM leaves l JOIN leave_types lt ON lt.id = l.leave_type_id
+      WHERE l.user_id = $1
+      ORDER BY l.date_start DESC`,
+    [userId],
+  );
+  return rows;
+}
+
+export async function getLeaveById(id: number): Promise<LeaveRow | null> {
+  const { rows } = await query<LeaveRow>(
+    `SELECT l.*, lt.name AS type_name, lt.color, u.name AS user_name
+       FROM leaves l
+       JOIN leave_types lt ON lt.id = l.leave_type_id
+       JOIN users u ON u.id = l.user_id
+      WHERE l.id = $1`,
+    [id],
+  );
+  return rows[0] ?? null;
+}
+
+/** Working days used against the annual allowance for a given calendar year. */
+export async function getUsedAllowance(
+  userId: number,
+  year: number,
+): Promise<number> {
+  const { rows } = await query<{ used: string | null }>(
+    `SELECT COALESCE(SUM(l.working_days),0) AS used
+       FROM leaves l JOIN leave_types lt ON lt.id = l.leave_type_id
+      WHERE l.user_id = $1
+        AND lt.deducts_allowance = TRUE
+        AND l.status = ANY($2)
+        AND EXTRACT(YEAR FROM l.date_start) = $3`,
+    [userId, ACTIVE_STATUSES, year],
+  );
+  return Number(rows[0]?.used ?? 0);
+}
+
+export async function getBalance(userId: number, year: number) {
+  const user = await findById(userId);
+  if (!user) throw new Error('User not found');
+  const base = await effectiveAllowance(user);
+  const adj = await getAdjustment(userId, year);
+  const allowance = base + adj.adjustment + adj.carried_over;
+  const used = await getUsedAllowance(userId, year);
+  return {
+    year,
+    base,
+    adjustment: adj.adjustment,
+    carriedOver: adj.carried_over,
+    allowance,
+    used,
+    remaining: allowance - used,
+  };
+}
+
+export interface BookArgs {
+  userId: number;
+  leaveTypeId: number;
+  start: string;
+  end: string;
+  dayPartStart?: number;
+  dayPartEnd?: number;
+  note?: string;
+}
+
+export async function bookLeave(args: BookArgs): Promise<LeaveRow> {
+  const company = await getCompany();
+  if (company.is_readonly) {
+    throw new LeaveValidationError(
+      'The system is in read-only mode; new requests are disabled.',
+    );
+  }
+
+  const user = await findById(args.userId);
+  if (!user) throw new LeaveValidationError('User not found.');
+
+  const types = await getLeaveTypes();
+  const type = types.find((t) => t.id === args.leaveTypeId);
+  if (!type) throw new LeaveValidationError('Unknown leave type.');
+
+  const holidays = await getHolidays();
+  const allLeaves = await getUserLeaves(args.userId);
+  const active = allLeaves.filter((l) => ACTIVE_STATUSES.includes(l.status as any));
+  const sameType = active.filter((l) => l.leave_type_id === type.id);
+
+  const year = dayjs(args.start).year();
+  const balance = await getBalance(args.userId, year);
+  const week = await getEffectiveSchedule(args.userId);
+
+  const result = computeBooking({
+    type,
+    start: args.start,
+    end: args.end,
+    dayPartStart: args.dayPartStart,
+    dayPartEnd: args.dayPartEnd,
+    week,
+    holidays,
+    existing: active.map((l) => ({ date_start: l.date_start, date_end: l.date_end })),
+    sameTypeLeaves: sameType.map((l) => ({
+      date_start: l.date_start,
+      date_end: l.date_end,
+    })),
+    remainingAllowance: balance.remaining,
+  });
+
+  // Auto-approve if the user or the leave type allows it.
+  const autoApprove = user.auto_approve || type.auto_approve;
+  const status = autoApprove ? STATUS.APPROVED : STATUS.NEW;
+
+  const { rows } = await query<LeaveRow>(
+    `INSERT INTO leaves
+       (user_id, leave_type_id, date_start, date_end, day_part_start, day_part_end,
+        working_days, status, note, decided_at)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9, CASE WHEN $8='approved' THEN now() ELSE NULL END)
+     RETURNING *, (SELECT name FROM leave_types WHERE id=$2) AS type_name,
+                  (SELECT color FROM leave_types WHERE id=$2) AS color`,
+    [
+      args.userId,
+      type.id,
+      result.start,
+      result.end,
+      result.dayPartStart,
+      result.dayPartEnd,
+      result.workingDays,
+      status,
+      args.note ?? null,
+    ],
+  );
+  return rows[0];
+}
+
+// --- Workflow actions ---
+
+export class LeaveActionError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+async function setStatus(
+  leaveId: number,
+  status: string,
+  approverId: number | null,
+): Promise<LeaveRow> {
+  await query(
+    `UPDATE leaves SET status=$1, approver_id=$2, decided_at=now() WHERE id=$3`,
+    [status, approverId, leaveId],
+  );
+  return (await getLeaveById(leaveId))!;
+}
+
+/** Approve a pending (new) request, or a pended-revoke (-> canceled). */
+export async function approveLeave(leaveId: number, approver: { id: number; is_admin: boolean }) {
+  const leave = await getLeaveById(leaveId);
+  if (!leave) throw new LeaveActionError(404, 'Leave not found.');
+  const allowed = approver.is_admin || (await canApprove(approver.id, leave.user_id));
+  if (!allowed) throw new LeaveActionError(403, 'You cannot approve this request.');
+
+  if (leave.status === STATUS.NEW) {
+    return setStatus(leaveId, STATUS.APPROVED, approver.id);
+  }
+  if (leave.status === STATUS.PENDED_REVOKE) {
+    // Approving a revoke request removes the leave from the calendar.
+    return setStatus(leaveId, STATUS.CANCELED, approver.id);
+  }
+  throw new LeaveActionError(409, 'This request is not awaiting a decision.');
+}
+
+export async function rejectLeave(leaveId: number, approver: { id: number; is_admin: boolean }) {
+  const leave = await getLeaveById(leaveId);
+  if (!leave) throw new LeaveActionError(404, 'Leave not found.');
+  const allowed = approver.is_admin || (await canApprove(approver.id, leave.user_id));
+  if (!allowed) throw new LeaveActionError(403, 'You cannot reject this request.');
+
+  if (leave.status === STATUS.NEW) {
+    return setStatus(leaveId, STATUS.REJECTED, approver.id);
+  }
+  if (leave.status === STATUS.PENDED_REVOKE) {
+    // Rejecting a revoke request keeps the leave approved.
+    return setStatus(leaveId, STATUS.APPROVED, approver.id);
+  }
+  throw new LeaveActionError(409, 'This request is not awaiting a decision.');
+}
+
+/** Owner cancels their own request (whether pending or approved). */
+export async function cancelLeave(leaveId: number, userId: number) {
+  const leave = await getLeaveById(leaveId);
+  if (!leave) throw new LeaveActionError(404, 'Leave not found.');
+  if (leave.user_id !== userId) throw new LeaveActionError(403, 'Not your request.');
+  if (![STATUS.NEW, STATUS.APPROVED].includes(leave.status as any)) {
+    throw new LeaveActionError(409, 'This request cannot be cancelled.');
+  }
+  return setStatus(leaveId, STATUS.CANCELED, null);
+}
+
+/**
+ * Owner revokes an approved leave. If the user/type auto-approves, it is
+ * cancelled immediately; otherwise it goes to PENDED_REVOKE for a supervisor.
+ */
+export async function revokeLeave(leaveId: number, userId: number) {
+  const leave = await getLeaveById(leaveId);
+  if (!leave) throw new LeaveActionError(404, 'Leave not found.');
+  if (leave.user_id !== userId) throw new LeaveActionError(403, 'Not your request.');
+  if (leave.status !== STATUS.APPROVED) {
+    throw new LeaveActionError(409, 'Only approved leave can be revoked.');
+  }
+  const user = await findById(userId);
+  const type = (await getLeaveTypes()).find((t) => t.id === leave.leave_type_id);
+  const autoApprove = (user?.auto_approve ?? false) || (type?.auto_approve ?? false);
+  return setStatus(leaveId, autoApprove ? STATUS.CANCELED : STATUS.PENDED_REVOKE, null);
+}
+
+export async function deleteLeave(userId: number, leaveId: number): Promise<boolean> {
+  const { rowCount } = await query('DELETE FROM leaves WHERE id=$1 AND user_id=$2', [
+    leaveId,
+    userId,
+  ]);
+  return (rowCount ?? 0) > 0;
+}
+
+// --- Requests view ---
+
+export async function getRequests(user: { id: number; is_admin: boolean }) {
+  const mine = await getUserLeaves(user.id);
+
+  // Leaves awaiting this user's decision: those whose owner is approved by them.
+  let toApprove: LeaveRow[] = [];
+  const { rows } = await query<LeaveRow>(
+    `SELECT l.*, lt.name AS type_name, lt.color, u.name AS user_name
+       FROM leaves l
+       JOIN leave_types lt ON lt.id = l.leave_type_id
+       JOIN users u ON u.id = l.user_id
+      WHERE l.status = ANY($1) AND l.user_id <> $2
+      ORDER BY l.created_at DESC`,
+    [[STATUS.NEW, STATUS.PENDED_REVOKE], user.id],
+  );
+  if (user.is_admin) {
+    toApprove = rows;
+  } else {
+    const filtered: LeaveRow[] = [];
+    for (const r of rows) {
+      const approvers = await approversForUser(r.user_id);
+      if (approvers.includes(user.id)) filtered.push(r);
+    }
+    toApprove = filtered;
+  }
+  return { mine, toApprove };
+}
+
+// --- Comments ---
+
+export async function addComment(leaveId: number, userId: number, comment: string) {
+  await query(
+    `INSERT INTO comments (entity_type, entity_id, user_id, comment)
+     VALUES ('LEAVE', $1, $2, $3)`,
+    [leaveId, userId, comment],
+  );
+}
+
+export async function getComments(leaveId: number) {
+  const { rows } = await query(
+    `SELECT c.id, c.comment, c.created_at, u.name AS user_name
+       FROM comments c LEFT JOIN users u ON u.id = c.user_id
+      WHERE c.entity_type='LEAVE' AND c.entity_id=$1
+      ORDER BY c.created_at`,
+    [leaveId],
+  );
+  return rows;
+}
