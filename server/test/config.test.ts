@@ -75,7 +75,7 @@ describe('work schedules affect day counting', () => {
       .send({ email: EMPLOYEE_USER.email, password: EMPLOYEE_USER.password });
 
     const annual = await leaveTypeId('Annual Leave');
-    // Mon 2026-07-06 .. Fri 2026-07-10 — Fri now off -> 4 working days.
+    // Mon 2026-07-06 to Fri 2026-07-10, with Fri now off, so 4 working days.
     const booked = await aliceAgent
       .post('/api/leaves')
       .send({ leaveTypeId: annual, start: '2026-07-06', end: '2026-07-10' });

@@ -36,21 +36,20 @@ async function onSubmit() {
         </span>
       </div>
       <div class="hero-mid rise">
-        <p class="kicker">Time off, beautifully tracked</p>
+        <p class="kicker">Leave management</p>
         <h1>
-          Book the days<br />that are<br /><span class="hl">truly yours.</span>
+          Plan and request<br />your <span class="hl">time off.</span>
         </h1>
         <p class="lede">
-          Annual leave, the odd free half-day, and your birthday off - counted to
-          the working day, never the weekend.
+          Annual leave, half-days and birthday leave, costed in working days and
+          routed through your team's approval process.
         </p>
       </div>
       <div class="hero-foot">
         <span class="chip"><i class="d d1"></i> Annual leave</span>
-        <span class="chip"><i class="d d2"></i> Free half-day</span>
+        <span class="chip"><i class="d d2"></i> Half-day</span>
         <span class="chip"><i class="d d3"></i> Birthday</span>
       </div>
-      <div class="sun" aria-hidden="true"></div>
     </aside>
 
     <section class="panel">
@@ -59,8 +58,8 @@ async function onSubmit() {
       </div>
 
       <form class="form rise" @submit.prevent="onSubmit">
-        <h2>Welcome back</h2>
-        <p class="muted sub">Sign in to manage your time off.</p>
+        <h2>Sign in</h2>
+        <p class="muted sub">Access your account to manage your time off.</p>
 
         <div v-if="error" class="alert alert--error">{{ error }}</div>
 
@@ -85,7 +84,7 @@ async function onSubmit() {
           <div class="divider"><span>or</span></div>
           <a class="btn btn--ghost sso" href="/api/auth/oidc/login">
             <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4 5 3-5 3-5-3 5-3Zm-5 5 5 3 5-3v3l-5 3-5-3v-3Z"/></svg>
-            Login with authentik
+            Sign in with SSO
           </a>
         </template>
       </form>
@@ -183,17 +182,6 @@ async function onSubmit() {
 .d1 { background: #2563eb; }
 .d2 { background: #16a34a; }
 .d3 { background: #9333ea; }
-.sun {
-  position: absolute;
-  right: -120px;
-  top: -120px;
-  width: 360px;
-  height: 360px;
-  border-radius: 999px;
-  background: radial-gradient(circle at 40% 40%, var(--accent-soft), var(--accent) 60%, transparent 72%);
-  opacity: 0.45;
-  filter: blur(6px);
-}
 
 /* ---- panel ---- */
 .panel {

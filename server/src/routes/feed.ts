@@ -23,10 +23,10 @@ feedRouter.get('/:token/ical.ics', async (req, res) => {
   let calName: string;
   if (feed.feed_type === 'teamview') {
     leaves = await teamLeavesForFeedOwner(feed.user_id, start, end);
-    calName = feed.name ?? 'HoliCal — Team';
+    calName = feed.name ?? 'HoliCal: Team';
   } else {
     leaves = await userLeavesForFeed(feed.user_id, start, end);
-    calName = feed.name ?? 'HoliCal — My time off';
+    calName = feed.name ?? 'HoliCal: My time off';
   }
 
   const ics = buildIcal(
@@ -35,7 +35,7 @@ feedRouter.get('/:token/ical.ics', async (req, res) => {
       uid: `holical-${l.id}@holical`,
       summary:
         feed.feed_type === 'teamview'
-          ? `${l.user_name} — ${l.type_name}`
+          ? `${l.user_name}: ${l.type_name}`
           : l.type_name,
       start: l.date_start,
       end: l.date_end,

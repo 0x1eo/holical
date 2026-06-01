@@ -37,7 +37,7 @@ const isSingle = computed(
   () => !!selectedType.value && (selectedType.value.single_day || selectedType.value.half_day),
 );
 
-// Switching leave type clears the selected dates — a range picked for annual
+// Switching leave type clears the selected dates: a range picked for annual
 // leave shouldn't carry over to a single-day type like Birthday or a half-day.
 watch(
   () => form.leaveTypeId,
@@ -110,8 +110,8 @@ async function onBook() {
     balance.value = res.balance;
     const pending = res.leave.status === 'new';
     formOk.value = pending
-      ? `Requested ${res.leave.type_name} — ${Number(res.leave.working_days)} day(s), awaiting approval.`
-      : `Booked ${res.leave.type_name} — ${Number(res.leave.working_days)} day(s).`;
+      ? `Requested ${res.leave.type_name}: ${Number(res.leave.working_days)} day(s), awaiting approval.`
+      : `Booked ${res.leave.type_name}: ${Number(res.leave.working_days)} day(s).`;
     form.start = '';
     form.end = '';
     form.dayPartStart = 1;
@@ -137,8 +137,8 @@ onActivated(loadAll);
   <div class="dash">
     <header class="head rise">
       <div>
-        <p class="kicker">{{ year }} · your year</p>
-        <h1>Hello, {{ auth.user?.name.split(' ')[0] }}.</h1>
+        <p class="kicker">{{ year }} overview</p>
+        <h1>Welcome, {{ auth.user?.name.split(' ')[0] }}.</h1>
       </div>
     </header>
 
@@ -170,7 +170,7 @@ onActivated(loadAll);
           </header>
 
           <p v-if="!loading && !leaves.length" class="empty muted">
-            Nothing booked yet — your time off will appear here.
+            Nothing booked yet. Your time off will appear here.
           </p>
 
           <ul v-else class="rows">

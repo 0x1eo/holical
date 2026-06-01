@@ -99,7 +99,8 @@ function pick(c: Cell) {
     start.value = c.iso;
     end.value = '';
   } else if (c.iso < start.value) {
-    start.value = c.iso; // dragged before the anchor — move the start
+    // clicked before the current start, so move the start back
+    start.value = c.iso;
   } else {
     end.value = c.iso;
   }

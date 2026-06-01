@@ -1,0 +1,57 @@
+# Build the production image and push it to the Forgejo container registry.
+#
+# Runs on pushes to main and on version tags (v1.2.3 -> tags 1.2.3 + latest).
+# Pushing uses the auto-injected GITHUB_TOKEN, which has write access to the
+# repo owner's packages. If your instance doesn't grant package writes to that
+# token, create a PAT with package:write and use it via a secret instead, e.g.
+# `password: ${{ secrets.REGISTRY_TOKEN }}`.
+name: Docker image
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The registry lives on the Forgejo host itself, so derive it from the
+      # server URL. The image path must be lowercase.
+      - name: Resolve registry and image name
+        run: |
+          REGISTRY="${GITHUB_SERVER_URL#http://}"
+          REGISTRY="${REGISTRY#https://}"
+          IMAGE="$REGISTRY/$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
+          echo "REGISTRY=$REGISTRY" >> "$GITHUB_ENV"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Log in to the container registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Derive tags and labels
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=sha,format=short
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}

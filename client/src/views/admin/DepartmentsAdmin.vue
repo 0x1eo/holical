@@ -178,7 +178,7 @@ onActivated(load);
           <div class="field">
             <label>Manager (boss)</label>
             <select class="input" v-model="addForm.boss_id">
-              <option :value="null">— None —</option>
+              <option :value="null">No manager</option>
               <option v-for="u in users" :key="u.id" :value="u.id">{{ u.name }}</option>
             </select>
           </div>
@@ -218,7 +218,7 @@ onActivated(load);
           <tr v-for="d in departments" :key="d.id">
             <td><strong>{{ d.name }}</strong></td>
             <td>{{ d.allowance }}</td>
-            <td>{{ d.boss_name || '—' }}</td>
+            <td>{{ d.boss_name || '–' }}</td>
             <td><span class="tag">{{ d.user_count }}</span></td>
             <td><span class="tag">{{ d.supervisor_ids.length }}</span></td>
             <td class="row-actions">
@@ -245,7 +245,7 @@ onActivated(load);
           <div class="field">
             <label>Manager (boss)</label>
             <select class="input" v-model="editForm.boss_id">
-              <option :value="null">— None —</option>
+              <option :value="null">No manager</option>
               <option v-for="u in users" :key="u.id" :value="u.id">{{ u.name }}</option>
             </select>
           </div>

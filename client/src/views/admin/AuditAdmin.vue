@@ -78,8 +78,8 @@ onActivated(loadChanges);
             <td><span class="tag">{{ a.entity_type }} #{{ a.entity_id }}</span></td>
             <td>
               <strong>{{ a.attribute }}</strong>:
-              <span class="muted">{{ a.old_value ?? '—' }}</span> →
-              <span>{{ a.new_value ?? '—' }}</span>
+              <span class="muted">{{ a.old_value ?? '–' }}</span> →
+              <span>{{ a.new_value ?? '–' }}</span>
             </td>
           </tr>
         </tbody>
@@ -97,7 +97,7 @@ onActivated(loadChanges);
           <tr v-for="e in emails" :key="e.id">
             <td class="nowrap">{{ when(e.created_at) }}</td>
             <td>{{ e.email }}</td>
-            <td>{{ e.user_name || '—' }}</td>
+            <td>{{ e.user_name || '–' }}</td>
             <td>{{ e.subject }}</td>
           </tr>
         </tbody>

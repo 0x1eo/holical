@@ -17,7 +17,7 @@ import { notifyNewUser } from '../email/notify.js';
 
 export const usersRouter = Router();
 
-// Mounted at /api/users — admin only.
+// Mounted at /api/users. Admin only.
 usersRouter.use(requireAdmin);
 
 usersRouter.get('/', async (_req, res) => {

@@ -1,0 +1,78 @@
+# Build and test on every push and pull request.
+#
+# `runs-on: ubuntu-latest` must match a label your Forgejo runner was
+# registered with. If your runner uses a different label (e.g. `docker`),
+# change it here and in docker.yml.
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+jobs:
+  # Type-check (vue-tsc) and build the SPA.
+  client:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install
+        working-directory: client
+        run: npm ci
+
+      - name: Build
+        working-directory: client
+        run: npm run build
+
+  # Compile the API and run the Vitest suite against a real Postgres.
+  server:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: holical
+          POSTGRES_PASSWORD: holical
+          POSTGRES_DB: holical_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U holical"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # The suite reads TEST_DATABASE_URL first (see vitest.config.ts). On the
+      # runner the Postgres service is reachable by its service name, not
+      # localhost, so point at `postgres` rather than the local default.
+      TEST_DATABASE_URL: postgres://holical:holical@postgres:5432/holical_test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install
+        working-directory: server
+        run: npm ci
+
+      - name: Build
+        working-directory: server
+        run: npm run build
+
+      - name: Test
+        working-directory: server
+        run: npm test

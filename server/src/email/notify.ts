@@ -26,7 +26,7 @@ export async function notifyNewUser(user: {
   password?: string;
 }): Promise<void> {
   const creds = user.password
-    ? `<p>Your temporary password is <strong>${user.password}</strong> — please change it after signing in.</p>`
+    ? `<p>Your temporary password is <strong>${user.password}</strong>. Please change it after signing in.</p>`
     : `<p>Sign in using your single sign-on provider.</p>`;
   await sendMail({
     to: user.email,

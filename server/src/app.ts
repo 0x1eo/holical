@@ -57,8 +57,8 @@ export function createApp(): Express {
     if (fs.existsSync(indexHtml)) {
       return res.sendFile(indexHtml);
     }
-    // Build not present yet — still return a 200 HTML shell so the SPA contract
-    // (and its fallback) holds in environments without a built client.
+    // No client build yet. Return a 200 HTML shell anyway so the SPA contract
+    // (and its fallback) still holds where the client hasn't been built.
     res
       .status(200)
       .type('html')

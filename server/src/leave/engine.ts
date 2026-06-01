@@ -39,7 +39,7 @@ export function scheduleFraction(code: number): number {
   return 0;
 }
 
-/** A date string is a weekend (Sat/Sun) — used only for messaging. */
+/** True if the date falls on a Sat/Sun. Only used to word error messages. */
 export function isWeekend(date: string): boolean {
   const d = dayjs(date).day();
   return d === 0 || d === 6;
@@ -162,7 +162,7 @@ export function computeBooking(args: ComputeArgs): ComputeResult {
     );
   }
 
-  // Rule: a booking may not START on a public holiday — reject by name.
+  // Rule: a booking may not START on a public holiday. Reject it by name.
   if (holidayByDate.has(start)) {
     throw new LeaveValidationError(
       `Leave cannot start on a public holiday: ${holidayByDate.get(start)}.`,

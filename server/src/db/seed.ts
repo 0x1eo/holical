@@ -4,7 +4,7 @@ import { pool, query } from './pool.js';
 import { migrate } from './migrate.js';
 
 // Production seed: the minimum configuration a fresh install needs.
-// No demo users and no public holidays are created — an admin adds those.
+// No demo users and no public holidays are created; an admin adds those later.
 // An initial admin is bootstrapped only if ADMIN_EMAIL + ADMIN_PASSWORD are set.
 
 export const LEAVE_TYPES = [

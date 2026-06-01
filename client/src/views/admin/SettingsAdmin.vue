@@ -97,7 +97,7 @@ async function runCarryOver() {
   carryOverResult.value = '';
   try {
     const { results } = await api.carryOver(Number(fromYear.value));
-    carryOverResult.value = `Carry-over complete — ${results.length} user${results.length === 1 ? '' : 's'} processed.`;
+    carryOverResult.value = `Carry-over complete: ${results.length} user${results.length === 1 ? '' : 's'} processed.`;
     success.value = carryOverResult.value;
   } catch (e: any) {
     error.value = e.message;

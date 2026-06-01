@@ -39,9 +39,9 @@ const adjustYear = ref<number>(currentYear);
 const adjustValue = ref<string>('');
 
 const deptName = (id: number | null): string => {
-  if (id == null) return '—';
+  if (id == null) return '–';
   const d = departments.value.find((x) => x.id === id);
-  return d ? d.name : '—';
+  return d ? d.name : '–';
 };
 
 function clearMessages() {
@@ -198,7 +198,7 @@ const userCount = computed(() => users.value.length);
         <div class="field">
           <label>Department</label>
           <select class="input" v-model="addForm.department_id">
-            <option value="">— None —</option>
+            <option value="">No department</option>
             <option v-for="d in departments" :key="d.id" :value="String(d.id)">{{ d.name }}</option>
           </select>
         </div>
@@ -266,7 +266,7 @@ const userCount = computed(() => users.value.length);
                     <div class="field">
                       <label>Department</label>
                       <select class="input" v-model="editForm.department_id">
-                        <option value="">— None —</option>
+                        <option value="">No department</option>
                         <option v-for="d in departments" :key="d.id" :value="String(d.id)">{{ d.name }}</option>
                       </select>
                     </div>
