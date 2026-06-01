@@ -5,6 +5,12 @@
 # repo owner's packages. If your instance doesn't grant package writes to that
 # token, create a PAT with package:write and use it via a secret instead, e.g.
 # `password: ${{ secrets.REGISTRY_TOKEN }}`.
+#
+# Build/push go through the host Docker daemon (the runner mounts the daemon
+# socket into the job via container.docker_host=automount). The registry is
+# addressed as forge.0x1eo.dev so it matches the registry token realm Forgejo
+# advertises; on the runner host that name resolves to a local TLS proxy in
+# front of the instance (the public edge is firewalled off from the runner).
 name: Docker image
 
 on:
@@ -18,17 +24,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The registry lives on the Forgejo host itself, so derive it from the
-      # server URL. The image path must be lowercase.
+      # Address the registry by the host that matches its auth realm. The image
+      # path must be lowercase.
       - name: Resolve registry and image name
         run: |
-          REGISTRY="${GITHUB_SERVER_URL#http://}"
-          REGISTRY="${REGISTRY#https://}"
+          REGISTRY="forge.0x1eo.dev"
           IMAGE="$REGISTRY/$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
           echo "REGISTRY=$REGISTRY" >> "$GITHUB_ENV"
           echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
 
-      - uses: docker/setup-buildx-action@v3
+      # The job image (node) has no docker client; fetch a static one. The
+      # daemon itself comes from the mounted host socket.
+      - name: Install docker CLI
+        run: |
+          curl -fsSL https://download.docker.com/linux/static/stable/x86_64/docker-28.3.2.tgz \
+            | tar -xz -C /usr/local/bin --strip-components=1 docker/docker
+          docker --version
 
       - name: Log in to the container registry
         uses: docker/login-action@v3
@@ -49,9 +60,17 @@ jobs:
             type=raw,value=latest,enable={{is_default_branch}}
 
       - name: Build and push
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+          LABELS: ${{ steps.meta.outputs.labels }}
+        run: |
+          set -eu
+          tagargs=""
+          for t in $TAGS; do tagargs="$tagargs -t $t"; done
+          printf '%s\n' "$LABELS" > /tmp/labels
+          labelargs=""
+          while IFS= read -r line; do
+            [ -n "$line" ] && labelargs="$labelargs --label=$line"
+          done < /tmp/labels
+          docker build $tagargs $labelargs -f Dockerfile .
+          for t in $TAGS; do docker push "$t"; done
