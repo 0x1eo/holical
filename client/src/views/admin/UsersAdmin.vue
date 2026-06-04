@@ -164,294 +164,197 @@ const userCount = computed(() => users.value.length);
 </script>
 
 <template>
-  <div class="rise">
-    <header class="head">
-      <p class="kicker">People</p>
-      <h1>Users</h1>
+  <div class="space-y-8">
+    <header>
+      <p class="text-brand-600 font-bold uppercase tracking-widest text-xs mb-1">People</p>
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Users</h1>
     </header>
 
-    <p v-if="error" class="alert alert--error">{{ error }}</p>
-    <p v-if="success" class="alert alert--ok">{{ success }}</p>
+    <div v-if="error" class="p-4 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30 rounded-xl text-sm font-semibold text-red-600 dark:text-red-400">
+      {{ error }}
+    </div>
+    <div v-if="success" class="p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-900/30 rounded-xl text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+      {{ success }}
+    </div>
 
-    <div class="toolbar">
-      <span class="muted">{{ userCount }} user{{ userCount === 1 ? '' : 's' }}</span>
-      <button class="btn" @click="showAdd = !showAdd">
-        {{ showAdd ? 'Close' : 'Add user' }}
+    <div class="card flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <span v-if="loading" class="text-sm text-slate-400 dark:text-slate-500 italic">Loading users…</span>
+        <span v-else class="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded-full text-[0.7rem] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+          {{ userCount }} total
+        </span>
+      </div>
+      <button class="btn btn-primary sm" @click="showAdd = !showAdd">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" v-if="!showAdd"><path d="M12 5v14M5 12h14"/></svg>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" v-else><path d="M18 6 6 18M6 6l12 12"/></svg>
+        {{ showAdd ? 'Cancel' : 'Add user' }}
       </button>
     </div>
 
-    <section v-if="showAdd" class="card">
-      <h2 class="card-title">New user</h2>
-      <form class="form-grid" @submit.prevent="createUser">
-        <div class="field">
-          <label>Email</label>
-          <input class="input" type="email" required v-model="addForm.email" placeholder="person@example.com" />
-        </div>
-        <div class="field">
-          <label>Name</label>
-          <input class="input" type="text" required v-model="addForm.name" placeholder="Full name" />
-        </div>
-        <div class="field">
-          <label>Password (optional)</label>
-          <input class="input" type="password" v-model="addForm.password" placeholder="Leave blank to auto-set" />
-        </div>
-        <div class="field">
-          <label>Department</label>
-          <select class="input" v-model="addForm.department_id">
-            <option value="">No department</option>
-            <option v-for="d in departments" :key="d.id" :value="String(d.id)">{{ d.name }}</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Allowance (optional)</label>
-          <input class="input" type="number" step="0.5" v-model="addForm.allowance" placeholder="Default" />
-        </div>
-        <div class="field checks">
-          <label class="check"><input type="checkbox" v-model="addForm.is_admin" /> Admin</label>
-          <label class="check"><input type="checkbox" v-model="addForm.auto_approve" /> Auto-approve</label>
-        </div>
-        <div class="form-actions">
-          <button class="btn" type="submit">Create user</button>
-          <button class="btn btn--ghost" type="button" @click="showAdd = false">Cancel</button>
-        </div>
-      </form>
-    </section>
+    <transition name="pop">
+      <div v-if="showAdd" class="card space-y-6 bg-brand-50/30 dark:bg-brand-900/5 border-brand-100 dark:border-brand-900/30">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white">New user</h3>
+        <form class="space-y-6" @submit.prevent="createUser">
+          <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
+            <div class="space-y-1.5">
+              <label class="label">Email address</label>
+              <input class="input" type="email" required v-model="addForm.email" placeholder="person@example.com" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="label">Full Name</label>
+              <input class="input" type="text" required v-model="addForm.name" placeholder="John Doe" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="label">Initial Password</label>
+              <input class="input" type="password" v-model="addForm.password" placeholder="Leave blank to auto-set" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="label">Department</label>
+              <select class="input" v-model="addForm.department_id">
+                <option value="">No department</option>
+                <option v-for="d in departments" :key="d.id" :value="String(d.id)">{{ d.name }}</option>
+              </select>
+            </div>
+            <div class="space-y-1.5">
+              <label class="label">Annual Allowance (optional)</label>
+              <input class="input" type="number" step="0.5" v-model="addForm.allowance" placeholder="Company default" />
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-6">
+            <label class="flex items-center gap-2 cursor-pointer group">
+              <input type="checkbox" v-model="addForm.is_admin" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500" />
+              <span class="text-sm font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">Administrator</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer group">
+              <input type="checkbox" v-model="addForm.auto_approve" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500" />
+              <span class="text-sm font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">Auto-approve requests</span>
+            </label>
+          </div>
+          <div class="flex gap-2">
+            <button class="btn btn-primary" type="submit">Create User</button>
+            <button class="btn btn-ghost" type="button" @click="showAdd = false">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </transition>
 
-    <section class="card">
-      <p v-if="loading" class="muted">Loading…</p>
-      <p v-else-if="!users.length" class="muted">No users found.</p>
-      <table v-else class="table">
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Department</th>
-            <th>Status</th>
-            <th class="actions-col">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <template v-for="u in users" :key="u.id">
+    <div class="card !p-0 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-50/50 dark:bg-slate-800/30 border-b border-slate-100 dark:border-slate-800">
             <tr>
-              <td>
-                <span class="uname">{{ u.name }}</span>
-                <span v-if="u.is_admin" class="tag">Admin</span>
-                <span v-if="u.auto_approve" class="tag">Auto-approve</span>
-              </td>
-              <td>{{ u.email }}</td>
-              <td>{{ u.department_name || deptName(u.department_id) }}</td>
-              <td>
-                <span class="dot" :class="u.activated ? 'dot--on' : 'dot--off'"></span>
-                {{ u.activated ? 'Active' : 'Inactive' }}
-              </td>
-              <td class="actions-col">
-                <button class="btn btn--ghost sm" @click="editingId === u.id ? cancelEdit() : startEdit(u)">
-                  {{ editingId === u.id ? 'Close' : 'Edit' }}
-                </button>
-                <button class="btn btn--ghost sm danger" @click="removeUser(u)">Delete</button>
-              </td>
+              <th class="px-6 py-4 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">User</th>
+              <th class="px-6 py-4 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Department</th>
+              <th class="px-6 py-4 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Status</th>
+              <th class="px-6 py-4 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider text-right">Actions</th>
             </tr>
-            <tr v-if="editingId === u.id" class="edit-row">
-              <td colspan="5">
-                <div class="edit-panel">
-                  <div class="form-grid">
-                    <div class="field">
-                      <label>Name</label>
-                      <input class="input" type="text" v-model="editForm.name" />
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+            <template v-for="u in users" :key="u.id">
+              <tr class="group hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
+                <td class="px-6 py-4">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-bold text-slate-600 dark:text-slate-400 text-xs">
+                      {{ u.name.charAt(0) }}
                     </div>
-                    <div class="field">
-                      <label>Email</label>
-                      <input class="input" type="email" v-model="editForm.email" />
-                    </div>
-                    <div class="field">
-                      <label>Department</label>
-                      <select class="input" v-model="editForm.department_id">
-                        <option value="">No department</option>
-                        <option v-for="d in departments" :key="d.id" :value="String(d.id)">{{ d.name }}</option>
-                      </select>
-                    </div>
-                    <div class="field">
-                      <label>Allowance</label>
-                      <input class="input" type="number" step="0.5" v-model="editForm.allowance" />
-                    </div>
-                    <div class="field checks">
-                      <label class="check"><input type="checkbox" v-model="editForm.is_admin" /> Admin</label>
-                      <label class="check"><input type="checkbox" v-model="editForm.auto_approve" /> Auto-approve</label>
-                      <label class="check"><input type="checkbox" v-model="editForm.activated" /> Activated</label>
+                    <div>
+                      <div class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        {{ u.name }}
+                        <span v-if="u.is_admin" class="px-1.5 py-0.5 bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400 rounded text-[0.6rem] font-black uppercase">Admin</span>
+                      </div>
+                      <div class="text-[0.7rem] text-slate-400 dark:text-slate-500 font-mono">{{ u.email }}</div>
                     </div>
                   </div>
-                  <div class="form-actions">
-                    <button class="btn" @click="saveEdit(u.id)">Save</button>
-                    <button class="btn btn--ghost" @click="cancelEdit">Cancel</button>
+                </td>
+                <td class="px-6 py-4 text-sm font-medium text-slate-600 dark:text-slate-400">
+                  {{ u.department_name || deptName(u.department_id) }}
+                </td>
+                <td class="px-6 py-4">
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[0.65rem] font-black uppercase" :class="u.activated ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-500'">
+                    <span class="w-1.5 h-1.5 rounded-full" :class="u.activated ? 'bg-emerald-500' : 'bg-slate-400'"></span>
+                    {{ u.activated ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 text-right">
+                  <div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button class="btn btn-ghost sm !py-1 !px-3" @click="editingId === u.id ? cancelEdit() : startEdit(u)">
+                      {{ editingId === u.id ? 'Close' : 'Edit' }}
+                    </button>
+                    <button class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-100 dark:border-slate-800 text-slate-400 hover:text-red-600 hover:border-red-100 dark:hover:border-red-900/30 transition-all" @click="removeUser(u)" title="Delete User">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
                   </div>
+                </td>
+              </tr>
 
-                  <div class="adjust">
-                    <p class="adjust-title">Adjust allowance</p>
-                    <div class="adjust-row">
-                      <div class="field">
-                        <label>Year</label>
-                        <input class="input" type="number" v-model.number="adjustYear" />
-                      </div>
-                      <div class="field">
-                        <label>Adjustment</label>
-                        <input class="input" type="number" step="0.5" v-model="adjustValue" placeholder="e.g. 1 or -1" />
-                      </div>
-                      <div class="field adjust-action">
-                        <button class="btn btn--ghost" @click="applyAdjustment(u.id)">Apply</button>
+              <!-- Inline Editor -->
+              <transition name="pop">
+                <tr v-if="editingId === u.id" class="bg-slate-50/50 dark:bg-slate-900/50">
+                  <td colspan="4" class="px-6 py-8">
+                    <div class="space-y-8">
+                      <form class="space-y-6" @submit.prevent="saveEdit(u.id)">
+                        <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
+                          <div class="space-y-1.5">
+                            <label class="label">Full Name</label>
+                            <input class="input" type="text" v-model="editForm.name" />
+                          </div>
+                          <div class="space-y-1.5">
+                            <label class="label">Email address</label>
+                            <input class="input" type="email" v-model="editForm.email" />
+                          </div>
+                          <div class="space-y-1.5">
+                            <label class="label">Department</label>
+                            <select class="input" v-model="editForm.department_id">
+                              <option value="">No department</option>
+                              <option v-for="d in departments" :key="d.id" :value="String(d.id)">{{ d.name }}</option>
+                            </select>
+                          </div>
+                          <div class="space-y-1.5">
+                            <label class="label">Allowance</label>
+                            <input class="input" type="number" step="0.5" v-model="editForm.allowance" />
+                          </div>
+                        </div>
+                        <div class="flex flex-wrap gap-6">
+                          <label v-for="chk in [
+                            { key: 'is_admin', label: 'Administrator' },
+                            { key: 'auto_approve', label: 'Auto-approve requests' },
+                            { key: 'activated', label: 'Account activated' }
+                          ]" :key="chk.key" class="flex items-center gap-2 cursor-pointer group">
+                            <input v-model="(editForm as any)[chk.key]" type="checkbox" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500" />
+                            <span class="text-sm font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">{{ chk.label }}</span>
+                          </label>
+                        </div>
+                        <div class="flex gap-2">
+                          <button class="btn btn-primary" type="submit">Save Changes</button>
+                          <button class="btn btn-ghost" type="button" @click="cancelEdit">Cancel</button>
+                        </div>
+                      </form>
+
+                      <div class="pt-8 border-t border-slate-200 dark:border-slate-800 space-y-4">
+                        <h4 class="text-xs font-black text-slate-400 uppercase tracking-widest">Manual Allowance Adjustment</h4>
+                        <div class="flex items-end gap-4 max-w-lg">
+                          <div class="space-y-1.5">
+                            <label class="label">Year</label>
+                            <input class="input !w-24" type="number" v-model.number="adjustYear" />
+                          </div>
+                          <div class="space-y-1.5 flex-grow">
+                            <label class="label">Adjustment (days)</label>
+                            <input class="input" type="number" step="0.5" v-model="adjustValue" placeholder="e.g. 1 or -1" />
+                          </div>
+                          <button class="btn btn-ghost" @click="applyAdjustment(u.id)">Apply</button>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </div>
-              </td>
+                  </td>
+                </tr>
+              </transition>
+            </template>
+            <tr v-if="!loading && !users.length">
+              <td colspan="4" class="px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400 italic">No users found.</td>
             </tr>
-          </template>
-        </tbody>
-      </table>
-    </section>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </template>
-
-<style scoped>
-.kicker {
-  text-transform: uppercase;
-  letter-spacing: .2em;
-  font-size: .72rem;
-  font-weight: 700;
-  color: var(--accent-ink);
-  margin: 0 0 .4rem;
-}
-.head h1 {
-  font-size: clamp(2rem, 4vw, 2.6rem);
-  margin-bottom: 1.5rem;
-}
-.card {
-  padding: 1.5rem;
-  margin-bottom: 1.25rem;
-}
-
-.toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
-}
-
-.card-title {
-  font-size: 1.1rem;
-  margin: 0 0 1rem;
-  color: var(--ink);
-}
-
-.form-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1rem;
-}
-
-.field.checks {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1.25rem;
-  align-self: end;
-}
-.check {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
-  color: var(--ink-soft);
-  font-size: .9rem;
-  cursor: pointer;
-}
-
-.form-actions {
-  grid-column: 1 / -1;
-  display: flex;
-  gap: .75rem;
-  margin-top: .5rem;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-}
-.table th,
-.table td {
-  text-align: left;
-  padding: .7rem .75rem;
-  border-bottom: 1px solid var(--border);
-  vertical-align: top;
-}
-.table th {
-  font-size: .72rem;
-  text-transform: uppercase;
-  letter-spacing: .12em;
-  color: var(--ink-mute);
-  font-weight: 700;
-}
-.table tbody tr:hover {
-  background: var(--surface-2);
-}
-
-.uname {
-  color: var(--ink);
-  font-weight: 600;
-  margin-right: .5rem;
-}
-.tag {
-  margin-left: .35rem;
-}
-
-.dot {
-  display: inline-block;
-  width: .55rem;
-  height: .55rem;
-  border-radius: 50%;
-  margin-right: .4rem;
-  vertical-align: middle;
-}
-.dot--on { background: var(--accent); }
-.dot--off { background: var(--ink-mute); }
-
-.actions-col {
-  white-space: nowrap;
-}
-.actions-col .btn {
-  margin-left: .4rem;
-}
-
-.edit-row td {
-  background: var(--surface-2);
-}
-.edit-panel {
-  padding: .5rem 0;
-}
-
-.adjust {
-  margin-top: 1.25rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border);
-}
-.adjust-title {
-  font-size: .8rem;
-  text-transform: uppercase;
-  letter-spacing: .12em;
-  color: var(--ink-mute);
-  font-weight: 700;
-  margin: 0 0 .6rem;
-}
-.adjust-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 1rem;
-}
-.adjust-row .field {
-  min-width: 140px;
-}
-.adjust-action {
-  align-self: end;
-}
-</style>

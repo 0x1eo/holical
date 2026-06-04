@@ -148,164 +148,177 @@ onActivated(load);
 </script>
 
 <template>
-  <div class="rise">
-    <header class="head">
-      <p class="kicker">Structure</p>
-      <h1>Departments</h1>
+  <div class="space-y-8">
+    <header>
+      <p class="text-brand-600 font-bold uppercase tracking-widest text-xs mb-1">Structure</p>
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Departments</h1>
     </header>
 
-    <div v-if="error" class="alert alert--error">{{ error }}</div>
-    <div v-if="notice" class="alert alert--ok">{{ notice }}</div>
-
-    <div class="card toolbar">
-      <p class="muted" v-if="loading">Loading…</p>
-      <p class="muted" v-else>{{ departments.length }} department(s)</p>
-      <button class="btn" @click="toggleAdd">{{ showAdd ? 'Cancel' : '+ Add department' }}</button>
+    <div v-if="error" class="p-4 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30 rounded-xl text-sm font-semibold text-red-600 dark:text-red-400">
+      {{ error }}
+    </div>
+    <div v-if="notice" class="p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-900/30 rounded-xl text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+      {{ notice }}
     </div>
 
-    <div v-if="showAdd" class="card">
-      <h3>New department</h3>
-      <form @submit.prevent="create">
-        <div class="grid">
-          <div class="field">
-            <label>Name</label>
-            <input class="input" v-model="addForm.name" required />
-          </div>
-          <div class="field">
-            <label>Allowance</label>
-            <input class="input" type="number" step="0.5" v-model.number="addForm.allowance" />
-          </div>
-          <div class="field">
-            <label>Manager (boss)</label>
-            <select class="input" v-model="addForm.boss_id">
-              <option :value="null">No manager</option>
-              <option v-for="u in users" :key="u.id" :value="u.id">{{ u.name }}</option>
-            </select>
-          </div>
-        </div>
-        <div class="checks">
-          <label class="check">
-            <input type="checkbox" v-model="addForm.include_public_holidays" />
-            Include public holidays
-          </label>
-          <label class="check">
-            <input type="checkbox" v-model="addForm.is_accrued_allowance" />
-            Accrued allowance
-          </label>
-        </div>
-        <div class="actions">
-          <button class="btn" type="submit">Create</button>
-          <button class="btn btn--ghost" type="button" @click="toggleAdd">Cancel</button>
-        </div>
-      </form>
+    <div class="card flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <span v-if="loading" class="text-sm text-slate-400 dark:text-slate-500 italic">Loading departments…</span>
+        <span v-else class="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded-full text-[0.7rem] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+          {{ departments.length }} total
+        </span>
+      </div>
+      <button class="btn btn-primary sm" @click="toggleAdd">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" v-if="!showAdd"><path d="M12 5v14M5 12h14"/></svg>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" v-else><path d="M18 6 6 18M6 6l12 12"/></svg>
+        {{ showAdd ? 'Cancel' : 'Add department' }}
+      </button>
     </div>
 
-    <div class="card">
-      <h3>All departments</h3>
-      <p v-if="!loading && !departments.length" class="muted">No departments yet.</p>
-      <table v-else class="tbl">
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Allowance</th>
-            <th>Manager</th>
-            <th>Members</th>
-            <th>Supervisors</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="d in departments" :key="d.id">
-            <td><strong>{{ d.name }}</strong></td>
-            <td>{{ d.allowance }}</td>
-            <td>{{ d.boss_name || '–' }}</td>
-            <td><span class="tag">{{ d.user_count }}</span></td>
-            <td><span class="tag">{{ d.supervisor_ids.length }}</span></td>
-            <td class="row-actions">
-              <button class="btn btn--ghost sm" @click="startEdit(d)">Edit</button>
-              <button class="del" title="Delete" @click="remove(d)">×</button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <transition name="pop">
+      <div v-if="showAdd" class="card space-y-6 bg-brand-50/30 dark:bg-brand-900/5 border-brand-100 dark:border-brand-900/30">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white">New department</h3>
+        <form class="space-y-6" @submit.prevent="create">
+          <div class="grid sm:grid-cols-3 gap-6">
+            <div class="space-y-1.5">
+              <label class="label">Name</label>
+              <input class="input" v-model="addForm.name" required placeholder="e.g. Engineering" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="label">Allowance (days)</label>
+              <input class="input" type="number" step="0.5" v-model.number="addForm.allowance" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="label">Manager (Boss)</label>
+              <select class="input" v-model="addForm.boss_id">
+                <option :value="null">No manager</option>
+                <option v-for="u in users" :key="u.id" :value="u.id">{{ u.name }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-6">
+            <label class="flex items-center gap-2 cursor-pointer group">
+              <input type="checkbox" v-model="addForm.include_public_holidays" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500" />
+              <span class="text-sm font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">Include public holidays</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer group">
+              <input type="checkbox" v-model="addForm.is_accrued_allowance" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500" />
+              <span class="text-sm font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">Accrued allowance</span>
+            </label>
+          </div>
+          <div class="flex gap-2">
+            <button class="btn btn-primary" type="submit">Create Department</button>
+            <button class="btn btn-ghost" type="button" @click="toggleAdd">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </transition>
 
-    <div v-if="editingId != null" class="card">
-      <h3>Edit department</h3>
-      <form @submit.prevent="saveEdit">
-        <div class="grid">
-          <div class="field">
-            <label>Name</label>
-            <input class="input" v-model="editForm.name" required />
-          </div>
-          <div class="field">
-            <label>Allowance</label>
-            <input class="input" type="number" step="0.5" v-model.number="editForm.allowance" />
-          </div>
-          <div class="field">
-            <label>Manager (boss)</label>
-            <select class="input" v-model="editForm.boss_id">
-              <option :value="null">No manager</option>
-              <option v-for="u in users" :key="u.id" :value="u.id">{{ u.name }}</option>
-            </select>
-          </div>
-        </div>
-        <div class="checks">
-          <label class="check">
-            <input type="checkbox" v-model="editForm.include_public_holidays" />
-            Include public holidays
-          </label>
-          <label class="check">
-            <input type="checkbox" v-model="editForm.is_accrued_allowance" />
-            Accrued allowance
-          </label>
-        </div>
-        <div class="actions">
-          <button class="btn" type="submit">Save changes</button>
-          <button class="btn btn--ghost" type="button" @click="cancelEdit">Close</button>
-        </div>
-      </form>
-
-      <div class="supervisors">
-        <h3>Supervisors</h3>
-        <p class="muted" v-if="!users.length">No users available.</p>
-        <div class="sup-grid">
-          <label v-for="u in users" :key="u.id" class="check">
-            <input
-              type="checkbox"
-              :checked="editSupervisors.includes(u.id)"
-              @change="toggleSupervisor(u.id)"
-            />
-            {{ u.name }}
-          </label>
-        </div>
-        <div class="actions">
-          <button class="btn" type="button" @click="saveSupervisors">Save supervisors</button>
-        </div>
+    <div class="card !p-0 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-50/50 dark:bg-slate-800/30 border-b border-slate-100 dark:border-slate-800">
+            <tr>
+              <th class="px-6 py-4 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Name</th>
+              <th class="px-6 py-4 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Allowance</th>
+              <th class="px-6 py-4 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Manager</th>
+              <th class="px-6 py-4 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Members</th>
+              <th class="px-6 py-4 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+            <tr v-for="d in departments" :key="d.id" class="group hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
+              <td class="px-6 py-4">
+                <span class="font-bold text-slate-900 dark:text-white">{{ d.name }}</span>
+              </td>
+              <td class="px-6 py-4 text-sm font-medium text-slate-600 dark:text-slate-400">
+                {{ d.allowance }} <span class="text-[0.6rem] uppercase opacity-50 ml-0.5">days</span>
+              </td>
+              <td class="px-6 py-4 text-sm font-medium text-slate-600 dark:text-slate-400">{{ d.boss_name || '–' }}</td>
+              <td class="px-6 py-4">
+                <div class="flex items-center gap-3">
+                  <span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-[0.65rem] font-black text-slate-500 dark:text-slate-400 uppercase" title="Department members">{{ d.user_count }} members</span>
+                  <span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-[0.65rem] font-black text-slate-500 dark:text-slate-400 uppercase" title="Department supervisors">{{ d.supervisor_ids.length }} supervisors</span>
+                </div>
+              </td>
+              <td class="px-6 py-4 text-right">
+                <div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <button class="btn btn-ghost sm !py-1 !px-3" @click="startEdit(d)">Edit</button>
+                  <button class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-100 dark:border-slate-800 text-slate-400 hover:text-red-600 hover:border-red-100 dark:hover:border-red-900/30 transition-all" @click="remove(d)" title="Delete">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr v-if="!loading && !departments.length">
+              <td colspan="5" class="px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400 italic">No departments yet.</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
+
+    <!-- Edit Section -->
+    <transition name="pop">
+      <div v-if="editingId != null" class="card space-y-8 border-brand-200 dark:border-brand-800">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xl font-bold text-slate-900 dark:text-white">Edit: {{ editForm.name }}</h3>
+          <button class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" @click="cancelEdit">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <form class="space-y-6" @submit.prevent="saveEdit">
+          <div class="grid sm:grid-cols-3 gap-6">
+            <div class="space-y-1.5">
+              <label class="label">Name</label>
+              <input class="input" v-model="editForm.name" required />
+            </div>
+            <div class="space-y-1.5">
+              <label class="label">Allowance (days)</label>
+              <input class="input" type="number" step="0.5" v-model.number="editForm.allowance" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="label">Manager (Boss)</label>
+              <select class="input" v-model="editForm.boss_id">
+                <option :value="null">No manager</option>
+                <option v-for="u in users" :key="u.id" :value="u.id">{{ u.name }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-6">
+            <label class="flex items-center gap-2 cursor-pointer group">
+              <input type="checkbox" v-model="editForm.include_public_holidays" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500" />
+              <span class="text-sm font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">Include public holidays</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer group">
+              <input type="checkbox" v-model="editForm.is_accrued_allowance" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500" />
+              <span class="text-sm font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">Accrued allowance</span>
+            </label>
+          </div>
+          <div class="flex gap-2">
+            <button class="btn btn-primary" type="submit">Save Settings</button>
+          </div>
+        </form>
+
+        <div class="pt-8 border-t border-slate-100 dark:border-slate-800 space-y-6">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Supervisors</h3>
+            <button class="btn btn-ghost sm" type="button" @click="saveSupervisors">Save supervisors</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl">
+            <label v-for="u in users" :key="u.id" class="flex items-center gap-2 cursor-pointer group">
+              <input
+                type="checkbox"
+                :checked="editSupervisors.includes(u.id)"
+                @change="toggleSupervisor(u.id)"
+                class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500"
+              />
+              <span class="text-xs font-medium text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">{{ u.name }}</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </transition>
   </div>
 </template>
-
-<style scoped>
-.kicker { text-transform: uppercase; letter-spacing: .2em; font-size: .72rem; font-weight: 700; color: var(--accent-ink); margin: 0 0 .4rem; }
-.head h1 { font-size: clamp(2rem, 4vw, 2.6rem); margin-bottom: 1.5rem; }
-.card { padding: 1.5rem; margin-bottom: 1.25rem; }
-.card h3 { font-size: 1.2rem; margin-bottom: 1rem; color: var(--ink); }
-.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.toolbar p { margin: 0; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
-.checks { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-bottom: 1rem; }
-.check { display: flex; align-items: center; gap: .5rem; color: var(--ink-soft); font-size: .92rem; cursor: pointer; }
-.actions { display: flex; gap: .75rem; flex-wrap: wrap; }
-.tbl { width: 100%; border-collapse: collapse; }
-.tbl th { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-mute); padding: .5rem .6rem; border-bottom: 1px solid var(--border); }
-.tbl td { padding: .7rem .6rem; border-bottom: 1px solid var(--border); color: var(--ink-soft); }
-.tbl tr:last-child td { border-bottom: none; }
-.tbl td strong { color: var(--ink); }
-.row-actions { display: flex; gap: .6rem; align-items: center; justify-content: flex-end; }
-.del { width: 30px; height: 30px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-size: 1.2rem; color: var(--ink-mute); line-height: 1; }
-.del:hover { border-color: #d9483b; color: #d9483b; }
-.supervisors { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
-.sup-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: .6rem 1.25rem; margin-bottom: 1rem; }
-</style>

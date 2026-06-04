@@ -86,22 +86,34 @@ function shift(n: number) {
   cursor.value = new Date(cursor.value.getFullYear(), cursor.value.getMonth() + n, 1);
 }
 
+function selectable(c: Cell): boolean {
+  return !c.past && !c.weekend && !c.holiday && !c.booked;
+}
+
+function reason(c: Cell): string {
+  if (c.booked) return 'You already have leave on this day';
+  if (c.holiday) return `${c.holiday} — public holiday`;
+  if (c.weekend) return "Weekends can't be selected";
+  if (c.past) return 'This date has already passed';
+  return '';
+}
+
 function pick(c: Cell) {
-  if (c.past) return;
+  if (!selectable(c)) return;
   if (props.single) {
     start.value = c.iso;
     end.value = c.iso;
     return;
   }
-  // range selection
   if (!start.value || (start.value && end.value)) {
-    // begin a fresh range
     start.value = c.iso;
     end.value = '';
   } else if (c.iso < start.value) {
-    // clicked before the current start, so move the start back
     start.value = c.iso;
   } else {
+    for (const d of bookedSet.value) {
+      if (d > start.value && d < c.iso) return;
+    }
     end.value = c.iso;
   }
 }
@@ -114,10 +126,24 @@ function clear() {
 function state(c: Cell) {
   const s = start.value;
   const e = end.value || (props.single ? start.value : '');
-  if (s && c.iso === s) return 'sel sel-start';
-  if (e && c.iso === e) return 'sel sel-end';
-  if (s && e && c.iso > s && c.iso < e) return 'in-range';
+  if (s && c.iso === s) {
+    return e && e !== s ? 'rounded-l-xl bg-brand-600 text-white' : 'rounded-xl bg-brand-600 text-white';
+  }
+  if (e && c.iso === e) return e === s ? 'rounded-xl bg-brand-600 text-white' : 'rounded-r-xl bg-brand-600 text-white';
+  if (s && e && c.iso > s && c.iso < e) return 'bg-brand-50 text-brand-700 dark:bg-brand-500/20 dark:text-brand-300';
   return '';
+}
+
+const todayLabel = (c: Cell) => (c.iso === todayIso ? ', today' : '');
+function ariaLabel(c: Cell): string {
+  const full = parse(c.iso).toLocaleDateString(undefined, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+  const r = reason(c);
+  return `${full}${todayLabel(c)}${r ? `, ${r}` : ''}`;
 }
 
 const dows = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -134,189 +160,61 @@ const summary = computed(() => {
 </script>
 
 <template>
-  <div class="dp">
-    <div class="dp-head">
-      <button type="button" class="nav" @click="shift(-1)" aria-label="Previous month">‹</button>
-      <strong>{{ monthLabel }}</strong>
-      <button type="button" class="nav" @click="shift(1)" aria-label="Next month">›</button>
+  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-soft p-4 max-w-sm">
+    <div class="flex items-center justify-between mb-4">
+      <button type="button" class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" @click="shift(-1)" aria-label="Previous month">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <span class="font-bold text-slate-900 dark:text-white">{{ monthLabel }}</span>
+      <button type="button" class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" @click="shift(1)" aria-label="Next month">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
     </div>
 
-    <div class="dp-dow">
-      <span v-for="d in dows" :key="d">{{ d }}</span>
+    <div class="grid grid-cols-7 gap-1 mb-2">
+      <span v-for="d in dows" :key="d" class="text-center text-[0.65rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+        {{ d }}
+      </span>
     </div>
 
-    <div class="dp-weeks">
-      <div v-for="(w, wi) in weeks" :key="wi" class="dp-week">
+    <div class="grid grid-cols-7 gap-y-1" role="group" :aria-label="monthLabel">
+      <template v-for="(w, wi) in weeks" :key="wi">
         <button
           v-for="c in w"
           :key="c.iso"
           type="button"
-          class="dp-cell"
+          class="h-10 w-full flex items-center justify-center text-sm font-semibold transition-all relative"
           :class="[
             state(c),
             {
-              out: !c.inMonth,
-              weekend: c.weekend,
-              holiday: !!c.holiday,
-              booked: c.booked,
-              today: c.iso === todayIso,
-              past: c.past,
+              'text-slate-300 dark:text-slate-700': !c.inMonth && !state(c),
+              'text-slate-400 dark:text-slate-600': c.weekend && !state(c),
+              'bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400 rounded-lg': c.holiday && !state(c),
+              'line-through text-slate-300 dark:text-slate-700': c.booked && !state(c),
+              'ring-1 ring-inset ring-brand-500 rounded-lg': c.iso === todayIso && !state(c),
+              'opacity-30': c.past && !state(c),
+              'cursor-not-allowed': !selectable(c),
+              'hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg': selectable(c) && !state(c)
             },
           ]"
-          :disabled="c.past"
-          :title="c.holiday || (c.booked ? 'You already have leave on this day' : '')"
+          :disabled="!selectable(c)"
+          :aria-pressed="state(c).includes('bg-brand-600')"
+          :aria-label="ariaLabel(c)"
+          :title="reason(c)"
           @click="pick(c)"
         >
           {{ c.day }}
         </button>
-      </div>
+      </template>
     </div>
 
-    <div class="dp-foot">
-      <span class="sum">{{ summary }}</span>
-      <button v-if="start" type="button" class="clear" @click="clear">Clear</button>
+    <p class="mt-4 text-[0.7rem] text-slate-400 dark:text-slate-500 text-center">
+      Weekends and public holidays can’t be booked.
+    </p>
+
+    <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+      <span class="text-xs font-bold text-slate-500 dark:text-slate-400 tracking-tight uppercase">{{ summary }}</span>
+      <button v-if="start" type="button" class="text-xs font-bold text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300 transition-colors uppercase" @click="clear">Clear</button>
     </div>
   </div>
 </template>
-
-<style scoped>
-.dp {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface-2);
-  padding: 0.75rem;
-}
-.dp-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.6rem;
-}
-.dp-head strong {
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-}
-.nav {
-  width: 2rem;
-  height: 2rem;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--ink);
-  cursor: pointer;
-  font-size: 1.1rem;
-  line-height: 1;
-  transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease);
-}
-.nav:hover {
-  border-color: var(--accent);
-}
-.dp-dow {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
-  margin-bottom: 4px;
-}
-.dp-dow span {
-  text-align: center;
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-mute);
-}
-.dp-weeks {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.dp-week {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
-}
-.dp-cell {
-  height: 2.4rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--ink);
-  font-weight: 600;
-  font-size: 0.85rem;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  transition: background-color 0.14s var(--ease), color 0.14s var(--ease);
-}
-.dp-cell:hover:not(:disabled) {
-  background: color-mix(in oklab, var(--accent) 16%, transparent);
-}
-.dp-cell.past {
-  color: var(--ink-mute);
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-.dp-cell.out {
-  color: var(--ink-mute);
-  opacity: 0.5;
-}
-.dp-cell.weekend {
-  color: var(--ink-mute);
-}
-.dp-cell.today {
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-.dp-cell.holiday {
-  background: color-mix(in oklab, var(--accent) 10%, transparent);
-}
-.dp-cell.booked {
-  text-decoration: line-through;
-  color: var(--ink-mute);
-}
-.dp-cell.in-range {
-  background: color-mix(in oklab, var(--accent) 18%, transparent);
-  border-radius: 0;
-}
-.dp-cell.sel {
-  background: var(--accent);
-  color: #fff8ef;
-}
-.dp-cell.sel-start {
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-}
-.dp-cell.sel-end {
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
-}
-.dp-cell.sel.sel-start.sel-end {
-  border-radius: var(--radius-sm);
-}
-.dp-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 0.6rem;
-  padding-top: 0.6rem;
-  border-top: 1px dashed var(--border);
-}
-.sum {
-  font-weight: 600;
-  font-size: 0.9rem;
-  color: var(--ink-soft);
-}
-.clear {
-  border: none;
-  background: transparent;
-  color: var(--accent-ink);
-  font-weight: 600;
-  font-size: 0.85rem;
-  cursor: pointer;
-}
-.clear:hover {
-  text-decoration: underline;
-}
-</style>

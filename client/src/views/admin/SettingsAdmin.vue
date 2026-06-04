@@ -128,234 +128,136 @@ async function disableToken() {
 </script>
 
 <template>
-  <div class="rise">
-    <header class="head">
-      <p class="kicker">Administration</p>
-      <h1>Company settings</h1>
+  <div class="space-y-12">
+    <header>
+      <p class="text-brand-600 font-bold uppercase tracking-widest text-xs mb-1">Administration</p>
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Company settings</h1>
     </header>
 
-    <p v-if="error" class="alert alert--error">{{ error }}</p>
-    <p v-if="success" class="alert alert--ok">{{ success }}</p>
+    <div v-if="error" class="p-4 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30 rounded-xl text-sm font-semibold text-red-600 dark:text-red-400">
+      {{ error }}
+    </div>
+    <div v-if="success" class="p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-900/30 rounded-xl text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+      {{ success }}
+    </div>
 
-    <p v-if="loading" class="muted">Loading…</p>
+    <div v-if="loading" class="p-20 text-center space-y-4">
+      <div class="w-10 h-10 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin mx-auto"></div>
+      <p class="text-sm text-slate-400 font-medium italic">Loading configuration…</p>
+    </div>
 
-    <template v-else>
-      <section class="card">
-        <h2 class="card-title">General</h2>
-        <form class="form-grid" @submit.prevent="saveGeneral">
-          <div class="field">
-            <label>Company name</label>
-            <input class="input" type="text" v-model="form.name" placeholder="Acme Ltd" />
+    <div v-else class="space-y-10">
+      <!-- General Section -->
+      <section class="card space-y-8">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white">General Configuration</h2>
+        <form class="space-y-6" @submit.prevent="saveGeneral">
+          <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
+            <div class="space-y-1.5">
+              <label class="label">Company name</label>
+              <input class="input" type="text" v-model="form.name" placeholder="Acme Ltd" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="label">Country</label>
+              <input class="input" type="text" v-model="form.country" placeholder="GB / US / PT" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="label">Timezone</label>
+              <input class="input" type="text" v-model="form.timezone" placeholder="Europe/London" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="label">Date format</label>
+              <input class="input" type="text" v-model="form.date_format" placeholder="YYYY-MM-DD" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="label">Default allowance (days)</label>
+              <input class="input" type="number" step="0.5" v-model.number="form.default_allowance" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="label">Carry-over (days)</label>
+              <input class="input" type="number" step="0.5" v-model.number="form.carry_over" />
+            </div>
           </div>
-          <div class="field">
-            <label>Country</label>
-            <input class="input" type="text" v-model="form.country" placeholder="GB / US / PT" />
-          </div>
-          <div class="field">
-            <label>Timezone</label>
-            <input class="input" type="text" v-model="form.timezone" placeholder="Europe/London" />
-          </div>
-          <div class="field">
-            <label>Date format</label>
-            <input class="input" type="text" v-model="form.date_format" placeholder="YYYY-MM-DD" />
-          </div>
-          <div class="field">
-            <label>Default allowance (days)</label>
-            <input class="input" type="number" step="0.5" v-model.number="form.default_allowance" />
-          </div>
-          <div class="field">
-            <label>Carry-over (days)</label>
-            <input class="input" type="number" step="0.5" v-model.number="form.carry_over" />
-          </div>
-          <div class="form-actions">
-            <button class="btn" type="submit">Save</button>
-          </div>
+          <button class="btn btn-primary" type="submit">Save General Settings</button>
         </form>
       </section>
 
-      <section class="card">
-        <h2 class="card-title">Policies</h2>
-        <form class="form-grid" @submit.prevent="savePolicies">
-          <div class="field checks">
-            <label class="check">
-              <input type="checkbox" v-model="form.is_team_view_hidden" />
-              Hide team view from employees
-            </label>
-            <label class="check">
-              <input type="checkbox" v-model="form.share_all_absences" />
-              Share all absences across the company
-            </label>
-            <label class="check">
-              <input type="checkbox" v-model="form.is_readonly" />
-              Read-only mode (lock changes)
+      <!-- Policies Section -->
+      <section class="card space-y-8">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white">Policies & Messaging</h2>
+        <form class="space-y-8" @submit.prevent="savePolicies">
+          <div class="flex flex-wrap gap-x-12 gap-y-6">
+            <label v-for="chk in [
+              { key: 'is_team_view_hidden', label: 'Hide team view from employees' },
+              { key: 'share_all_absences', label: 'Share all absences across company' },
+              { key: 'is_readonly', label: 'Enable Read-only mode' }
+            ]" :key="chk.key" class="flex items-center gap-3 cursor-pointer group">
+              <input type="checkbox" v-model="(form as any)[chk.key]" class="w-5 h-5 rounded text-brand-600 focus:ring-brand-500" />
+              <span class="text-sm font-semibold text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">{{ chk.label }}</span>
             </label>
           </div>
-          <div class="field full">
-            <label>Company-wide message</label>
+          <div class="space-y-1.5">
+            <label class="label">Company-wide message</label>
             <textarea
-              class="input"
-              rows="4"
+              class="input min-h-[120px]"
               v-model="form.company_wide_message"
-              placeholder="Optional banner shown to everyone"
+              placeholder="Optional banner shown to everyone..."
             ></textarea>
           </div>
-          <div class="form-actions">
-            <button class="btn" type="submit">Save</button>
-          </div>
+          <button class="btn btn-primary" type="submit">Save Policies</button>
         </form>
       </section>
 
-      <section class="card">
-        <h2 class="card-title">Carry-over</h2>
-        <p class="muted hint">
-          Carries unused allowance from the selected year over into the next year for all users.
-        </p>
-        <div class="inline-row">
-          <div class="field">
-            <label>From year</label>
-            <input class="input" type="number" v-model.number="fromYear" />
+      <div class="grid lg:grid-cols-2 gap-8">
+        <!-- Carry-over Section -->
+        <section class="card space-y-6">
+          <h2 class="text-xl font-bold text-slate-900 dark:text-white">Allowance Carry-over</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">
+            Carries unused allowance from the selected year over into the next year for all users based on company limits.
+          </p>
+          <div class="flex items-end gap-4">
+            <div class="space-y-1.5">
+              <label class="label">From year</label>
+              <input class="input !w-32" type="number" v-model.number="fromYear" />
+            </div>
+            <button class="btn btn-ghost" type="button" @click="runCarryOver">Run Process</button>
           </div>
-          <div class="field inline-action">
-            <button class="btn" type="button" @click="runCarryOver">Run carry-over</button>
-          </div>
-        </div>
-        <p v-if="carryOverResult" class="muted result">{{ carryOverResult }}</p>
-      </section>
+          <p v-if="carryOverResult" class="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg text-xs font-mono text-slate-600 dark:text-slate-400 border border-slate-100 dark:border-slate-800">
+            {{ carryOverResult }}
+          </p>
+        </section>
 
-      <section class="card">
-        <h2 class="card-title">Integration API</h2>
-        <p class="muted hint">
-          The integration API base URL is <code>/integration/v1</code>. Use the token below as a Bearer
-          credential to authenticate requests.
-        </p>
-        <div class="field full">
-          <label>Current token</label>
-          <div class="token-row">
-            <code v-if="integrationToken" class="token">{{ integrationToken }}</code>
-            <span v-else class="muted">Not enabled</span>
-            <span v-if="integrationToken" class="tag">Active</span>
+        <!-- Integration API Section -->
+        <section class="card space-y-6">
+          <h2 class="text-xl font-bold text-slate-900 dark:text-white">Integration API</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">
+            The integration API base URL is <code class="text-xs bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">/integration/v1</code>. 
+            Use the token as a Bearer credential.
+          </p>
+          <div class="space-y-2">
+            <label class="label">Active API Token</label>
+            <div class="flex items-center gap-3">
+              <code v-if="integrationToken" class="flex-grow p-3 bg-slate-50 dark:bg-slate-800/50 rounded-xl text-xs font-mono text-brand-600 dark:text-brand-400 border border-slate-100 dark:border-slate-800 break-all">
+                {{ integrationToken }}
+              </code>
+              <span v-else class="text-sm text-slate-400 italic">No token active</span>
+              <span v-if="integrationToken" class="flex-shrink-0 px-2 py-0.5 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 rounded text-[0.6rem] font-black uppercase">Active</span>
+            </div>
           </div>
-        </div>
-        <div class="form-actions">
-          <button class="btn" type="button" @click="generateToken">
-            {{ integrationToken ? 'Regenerate token' : 'Generate token' }}
-          </button>
-          <button
-            class="btn btn--ghost"
-            type="button"
-            :disabled="!integrationToken"
-            @click="disableToken"
-          >
-            Disable
-          </button>
-        </div>
-      </section>
-    </template>
+          <div class="flex gap-2">
+            <button class="btn btn-primary" type="button" @click="generateToken">
+              {{ integrationToken ? 'Regenerate' : 'Generate Token' }}
+            </button>
+            <button
+              class="btn btn-ghost"
+              type="button"
+              :disabled="!integrationToken"
+              @click="disableToken"
+            >
+              Disable
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
   </div>
 </template>
-
-<style scoped>
-.kicker {
-  text-transform: uppercase;
-  letter-spacing: .2em;
-  font-size: .72rem;
-  font-weight: 700;
-  color: var(--accent-ink);
-  margin: 0 0 .4rem;
-}
-.head h1 {
-  font-size: clamp(2rem, 4vw, 2.6rem);
-  margin-bottom: 1.5rem;
-}
-.card {
-  padding: 1.5rem;
-  margin-bottom: 1.25rem;
-}
-
-.card-title {
-  font-size: 1.1rem;
-  margin: 0 0 1rem;
-  color: var(--ink);
-}
-
-.form-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1rem;
-}
-
-.field.full {
-  grid-column: 1 / -1;
-}
-
-.field.checks {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-direction: column;
-  gap: .75rem;
-}
-.check {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  color: var(--ink-soft);
-  font-size: .9rem;
-  cursor: pointer;
-}
-
-textarea.input {
-  resize: vertical;
-  font: inherit;
-}
-
-.form-actions {
-  grid-column: 1 / -1;
-  display: flex;
-  gap: .75rem;
-  margin-top: .5rem;
-}
-
-.inline-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 1rem;
-}
-.inline-row .field {
-  min-width: 160px;
-}
-.inline-action {
-  align-self: end;
-}
-
-.hint {
-  margin: 0 0 1rem;
-}
-.result {
-  margin: 1rem 0 0;
-  color: var(--ink-soft);
-}
-
-.token-row {
-  display: flex;
-  align-items: center;
-  gap: .6rem;
-  flex-wrap: wrap;
-}
-.token {
-  display: inline-block;
-  padding: .45rem .65rem;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface-2);
-  color: var(--ink);
-  font-size: .85rem;
-  word-break: break-all;
-}
-code {
-  background: var(--surface-2);
-  padding: .1rem .35rem;
-  border-radius: 4px;
-  color: var(--ink);
-}
-</style>

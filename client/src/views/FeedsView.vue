@@ -25,47 +25,55 @@ onActivated(load);
 </script>
 
 <template>
-  <div class="rise">
-    <header class="head">
-      <p class="kicker">Calendar feeds</p>
-      <h1>Subscribe in your calendar</h1>
+  <div class="space-y-8">
+    <header>
+      <p class="text-brand-600 font-bold uppercase tracking-widest text-xs mb-1">Calendar feeds</p>
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Subscribe in your calendar</h1>
     </header>
 
-    <div class="card block">
-      <p class="muted">
-        Add a private iCal link to Google Calendar, Outlook or Apple Calendar to see time off automatically.
+    <div class="card space-y-6">
+      <p class="text-slate-500 dark:text-slate-400 max-w-2xl">
+        Add a private iCal link to Google Calendar, Outlook or Apple Calendar to see time off automatically in your preferred calendar app.
       </p>
-      <div class="actions">
-        <button class="btn" @click="add('calendar')">+ My time off feed</button>
-        <button class="btn btn--ghost" @click="add('teamview')">+ Team feed</button>
+      <div class="flex flex-wrap gap-3">
+        <button class="btn btn-primary" @click="add('calendar')">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          My time off feed
+        </button>
+        <button class="btn btn-ghost" @click="add('teamview')">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          Team feed
+        </button>
       </div>
     </div>
 
-    <div class="card block">
-      <h3>Your feeds</h3>
-      <p v-if="!feeds.length" class="muted">No feeds yet.</p>
-      <ul class="rows">
-        <li v-for="f in feeds" :key="f.id" class="row">
-          <span class="tag">{{ f.feed_type === 'teamview' ? 'Team' : 'Personal' }}</span>
-          <code class="url">{{ f.url }}</code>
-          <button class="btn btn--ghost sm" @click="copy(f)">{{ copied === f.id ? 'Copied!' : 'Copy' }}</button>
-          <button class="del" @click="remove(f.id)" title="Delete">×</button>
+    <div class="card space-y-6">
+      <h3 class="text-xl font-bold text-slate-900 dark:text-white">Your active feeds</h3>
+      <div v-if="!feeds.length" class="py-12 text-center space-y-4">
+        <div class="w-12 h-12 bg-slate-50 dark:bg-slate-900 rounded-2xl flex items-center justify-center mx-auto text-slate-300 dark:text-slate-700">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        <p class="text-sm text-slate-500 dark:text-slate-400">No feeds yet.</p>
+      </div>
+      
+      <ul v-else class="divide-y divide-slate-100 dark:divide-slate-800">
+        <li v-for="f in feeds" :key="f.id" class="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center gap-4 group">
+          <span class="text-[0.65rem] font-black px-1.5 py-0.5 rounded uppercase self-start sm:self-auto" :class="f.feed_type === 'teamview' ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400' : 'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400'">
+            {{ f.feed_type === 'teamview' ? 'Team' : 'Personal' }}
+          </span>
+          <code class="flex-grow min-w-0 bg-slate-50 dark:bg-slate-800/50 px-3 py-1.5 rounded-lg text-xs font-mono text-slate-500 dark:text-slate-400 truncate">
+            {{ f.url }}
+          </code>
+          <div class="flex items-center gap-2">
+            <button class="btn btn-ghost !py-1.5 !px-3 !text-xs font-bold uppercase tracking-widest" @click="copy(f)">
+              {{ copied === f.id ? 'Copied!' : 'Copy' }}
+            </button>
+            <button class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-100 dark:border-slate-800 text-slate-400 hover:text-red-600 hover:border-red-100 dark:hover:border-red-900/30 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100" @click="remove(f.id)" title="Delete">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
         </li>
       </ul>
     </div>
   </div>
 </template>
-
-<style scoped>
-.kicker { text-transform: uppercase; letter-spacing: .2em; font-size: .72rem; font-weight: 700; color: var(--accent-ink); margin: 0 0 .4rem; }
-.head h1 { font-size: clamp(2rem, 4vw, 2.6rem); margin-bottom: 1.5rem; }
-.block { padding: 1.5rem; margin-bottom: 1.25rem; }
-.block h3 { font-size: 1.2rem; margin-bottom: 1rem; }
-.actions { display: flex; gap: .75rem; margin-top: 1rem; flex-wrap: wrap; }
-.rows { list-style: none; margin: 0; padding: 0; }
-.row { display: flex; align-items: center; gap: .75rem; padding: .7rem 0; border-bottom: 1px solid var(--border); }
-.row:last-child { border-bottom: none; }
-.url { flex: 1; font-size: .8rem; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--surface-2); padding: .35rem .6rem; border-radius: 8px; }
-.del { width: 30px; height: 30px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-size: 1.2rem; color: var(--ink-mute); }
-.del:hover { border-color: #d9483b; color: #d9483b; }
-</style>

@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, onActivated, ref } from 'vue';
-import { api, type Holiday, type Leave } from '../api';
+import { api, type Holiday, type Leave, type LeaveType } from '../api';
 
 const cursor = ref(new Date());
 const leaves = ref<Leave[]>([]);
 const holidays = ref<Holiday[]>([]);
+const leaveTypes = ref<LeaveType[]>([]);
+const loaded = ref(false);
 
 const monthLabel = computed(() =>
   cursor.value.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }),
@@ -13,6 +15,22 @@ const monthLabel = computed(() =>
 function iso(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
+
+const leavesByDay = computed(() => {
+  const map = new Map<string, Leave[]>();
+  for (const l of leaves.value) {
+    if (l.status === 'canceled' || l.status === 'rejected') continue;
+    const a = new Date(l.date_start + 'T00:00:00');
+    const b = new Date(l.date_end + 'T00:00:00');
+    for (let d = new Date(a); d <= b; d.setDate(d.getDate() + 1)) {
+      const k = iso(d);
+      const arr = map.get(k);
+      if (arr) arr.push(l);
+      else map.set(k, [l]);
+    }
+  }
+  return map;
+});
 
 interface Cell {
   date: Date;
@@ -27,7 +45,6 @@ const weeks = computed<Cell[][]>(() => {
   const y = cursor.value.getFullYear();
   const m = cursor.value.getMonth();
   const first = new Date(y, m, 1);
-  // Monday-first grid
   const startOffset = (first.getDay() + 6) % 7;
   const start = new Date(y, m, 1 - startOffset);
   const holiMap = new Map(holidays.value.map((h) => [h.date, h.name]));
@@ -43,7 +60,7 @@ const weeks = computed<Cell[][]>(() => {
       inMonth: d.getMonth() === m,
       weekend: d.getDay() === 0 || d.getDay() === 6,
       holiday: holiMap.get(key),
-      leaves: leaves.value.filter((l) => key >= l.date_start && key <= l.date_end),
+      leaves: leavesByDay.value.get(key) ?? [],
     });
   }
   const rows: Cell[][] = [];
@@ -59,203 +76,108 @@ function today() {
 }
 
 async function load() {
-  const [lv, h] = await Promise.all([api.leaves(), api.holidays()]);
+  const [lv, h, lt] = await Promise.all([api.leaves(), api.holidays(), api.leaveTypes()]);
   leaves.value = lv.leaves;
   holidays.value = h.holidays;
+  leaveTypes.value = lt.leaveTypes;
+  loaded.value = true;
 }
 onActivated(load);
 
 const dows = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const todayIso = iso(new Date());
+
+function readableOn(hex: string): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
+  if (!m) return 'white';
+  const n = parseInt(m[1], 16);
+  const r = (n >> 16) & 255;
+  const g = (n >> 8) & 255;
+  const b = n & 255;
+  const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  return luminance > 0.6 ? '#0f172a' : 'white';
+}
 </script>
 
 <template>
-  <div class="cal rise">
-    <header class="cal-head">
+  <div class="space-y-8">
+    <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
       <div>
-        <p class="kicker">Calendar</p>
-        <h1>{{ monthLabel }}</h1>
+        <p class="text-brand-600 font-bold uppercase tracking-widest text-xs mb-1">Calendar</p>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">{{ monthLabel }}</h1>
       </div>
-      <div class="controls">
-        <button class="btn btn--ghost sm" @click="shift(-1)">‹</button>
-        <button class="btn btn--ghost sm" @click="today">Today</button>
-        <button class="btn btn--ghost sm" @click="shift(1)">›</button>
+      <div class="flex items-center gap-2">
+        <button class="w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" @click="shift(-1)" aria-label="Previous month">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button class="btn btn-ghost !py-2 sm !text-xs !font-black uppercase tracking-widest" @click="today">Today</button>
+        <button class="w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" @click="shift(1)" aria-label="Next month">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
       </div>
     </header>
 
-    <div class="card grid-card">
-      <div class="dow">
-        <span v-for="d in dows" :key="d">{{ d }}</span>
+    <div class="card !p-2 sm:!p-4">
+      <div class="grid grid-cols-7 gap-1 sm:gap-2 mb-2 sm:mb-4">
+        <span v-for="d in dows" :key="d" class="text-center text-[0.65rem] sm:text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          {{ d }}
+        </span>
       </div>
-      <div class="weeks">
-        <div v-for="(w, wi) in weeks" :key="wi" class="week">
+      
+      <div v-if="!loaded" class="space-y-1 sm:space-y-2">
+        <div v-for="r in 6" :key="r" class="grid grid-cols-7 gap-1 sm:gap-2">
+          <div v-for="c in 7" :key="c" class="h-20 sm:h-32 bg-slate-50 dark:bg-slate-900/50 rounded-xl animate-pulse border border-slate-100 dark:border-slate-800/50"></div>
+        </div>
+      </div>
+      
+      <div v-else class="space-y-1 sm:space-y-2">
+        <div v-for="(w, wi) in weeks" :key="wi" class="grid grid-cols-7 gap-1 sm:gap-2">
           <div
             v-for="c in w"
             :key="c.iso"
-            class="cell"
-            :class="{
-              out: !c.inMonth,
-              weekend: c.weekend,
-              holiday: !!c.holiday,
-              today: c.iso === todayIso,
-            }"
+            class="h-20 sm:h-32 bg-white dark:bg-slate-900 border rounded-xl p-1.5 sm:p-2.5 flex flex-col gap-1 transition-all"
+            :class="[
+              c.iso === todayIso ? 'border-brand-500 ring-1 ring-inset ring-brand-500' : 'border-slate-100 dark:border-slate-800',
+              {
+                'opacity-40': !c.inMonth,
+                'bg-slate-50/50 dark:bg-slate-800/20': c.weekend,
+                'bg-brand-50/30 dark:bg-brand-900/10 !border-brand-200/50 dark:!border-brand-800/50': c.holiday
+              }
+            ]"
           >
-            <span class="num">{{ c.date.getDate() }}</span>
-            <span v-if="c.holiday" class="holi" :title="c.holiday">{{ c.holiday }}</span>
-            <div class="pills">
+            <span class="text-xs sm:text-sm font-black" :class="c.iso === todayIso ? 'text-brand-600 dark:text-brand-400' : 'text-slate-900 dark:text-white'">
+              {{ c.date.getDate() }}
+            </span>
+            <span v-if="c.holiday" class="text-[0.6rem] sm:text-[0.65rem] font-bold text-brand-700 dark:text-brand-400 leading-tight truncate" :title="c.holiday">
+              {{ c.holiday }}
+            </span>
+            <div class="mt-auto space-y-1 overflow-hidden">
               <span
                 v-for="l in c.leaves"
                 :key="l.id"
-                class="pill"
-                :style="{ background: l.color }"
+                class="block h-3 sm:h-4 text-[0.5rem] sm:text-[0.6rem] font-black px-1 sm:px-1.5 rounded uppercase tracking-tighter truncate leading-3 sm:leading-4"
+                :style="{ background: l.color, color: readableOn(l.color) }"
                 :title="l.type_name"
-              ></span>
+              >{{ l.type_name }}</span>
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="legend">
-      <span class="lg"><i class="sw weekend"></i> Weekend</span>
-      <span class="lg"><i class="sw holiday"></i> Public holiday</span>
-      <span class="lg"><i class="sw" style="background: var(--accent)"></i> Your leave</span>
+    <div class="flex flex-wrap gap-x-6 gap-y-3 pt-2">
+      <div class="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
+        <div class="w-3 h-3 bg-slate-50 dark:bg-slate-800/20 border border-slate-200 dark:border-slate-700 rounded-sm"></div>
+        <span>Weekend</span>
+      </div>
+      <div class="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
+        <div class="w-3 h-3 bg-brand-50 dark:bg-brand-900/10 border border-brand-200 dark:border-brand-800 rounded-sm"></div>
+        <span>Public holiday</span>
+      </div>
+      <div v-for="t in leaveTypes" :key="t.id" class="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
+        <div class="w-3 h-3 rounded-sm" :style="{ background: t.color }"></div>
+        <span>{{ t.name }}</span>
+      </div>
     </div>
   </div>
 </template>
-
-<style scoped>
-.kicker {
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--accent-ink);
-  margin: 0 0 0.4rem;
-}
-.cal-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  margin-bottom: 1.5rem;
-}
-.cal-head h1 {
-  font-size: clamp(2rem, 4vw, 2.6rem);
-}
-.controls {
-  display: flex;
-  gap: 0.5rem;
-}
-.grid-card {
-  padding: 1rem;
-  overflow: hidden;
-}
-.dow {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
-  padding: 0 0 0.6rem;
-}
-.dow span {
-  text-align: center;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-mute);
-}
-.weeks {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.week {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
-}
-.cell {
-  position: relative;
-  min-height: 84px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  padding: 0.4rem 0.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-.cell.out {
-  opacity: 0.4;
-}
-.cell.weekend {
-  background: var(--surface-2);
-}
-.cell.holiday {
-  background: color-mix(in oklab, var(--accent) 12%, var(--surface));
-  border-color: color-mix(in oklab, var(--accent) 40%, var(--border));
-}
-.cell.today {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-.num {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  font-size: 0.9rem;
-}
-.holi {
-  font-size: 0.68rem;
-  font-weight: 600;
-  color: var(--accent-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.pills {
-  margin-top: auto;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-}
-.pill {
-  height: 6px;
-  flex: 1 1 auto;
-  min-width: 14px;
-  border-radius: 999px;
-}
-.legend {
-  display: flex;
-  gap: 1.5rem;
-  margin-top: 1rem;
-  font-size: 0.85rem;
-  color: var(--ink-soft);
-}
-.lg {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-.sw {
-  width: 0.85rem;
-  height: 0.85rem;
-  border-radius: 4px;
-  display: inline-block;
-  border: 1px solid var(--border);
-}
-.sw.weekend {
-  background: var(--surface-2);
-}
-.sw.holiday {
-  background: color-mix(in oklab, var(--accent) 35%, var(--surface));
-}
-
-@media (max-width: 640px) {
-  .cell {
-    min-height: 60px;
-  }
-  .holi {
-    display: none;
-  }
-}
-</style>

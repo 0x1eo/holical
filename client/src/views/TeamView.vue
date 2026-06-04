@@ -16,6 +16,19 @@ const monthLabel = computed(() =>
 function iso(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
+const todayIso = iso(new Date());
+
+const leaveLookup = computed(() => {
+  const map = new Map<string, any>();
+  for (const l of leaves.value) {
+    const a = new Date(l.date_start + 'T00:00:00');
+    const b = new Date(l.date_end + 'T00:00:00');
+    for (let d = new Date(a); d <= b; d.setDate(d.getDate() + 1)) {
+      map.set(`${l.user_id}:${iso(d)}`, l);
+    }
+  }
+  return map;
+});
 
 const days = computed(() => {
   const y = cursor.value.getFullYear();
@@ -25,8 +38,7 @@ const days = computed(() => {
 });
 
 function leaveOn(userId: number, d: Date) {
-  const key = iso(d);
-  return leaves.value.find((l) => l.user_id === userId && key >= l.date_start && key <= l.date_end);
+  return leaveLookup.value.get(`${userId}:${iso(d)}`);
 }
 function isWeekend(d: Date) {
   return d.getDay() === 0 || d.getDay() === 6;
@@ -51,58 +63,54 @@ onActivated(load);
 </script>
 
 <template>
-  <div class="rise">
-    <header class="head">
+  <div class="space-y-8">
+    <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
       <div>
-        <p class="kicker">Team</p>
-        <h1>{{ monthLabel }}</h1>
+        <p class="text-brand-600 font-bold uppercase tracking-widest text-xs mb-1">Team</p>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">{{ monthLabel }}</h1>
       </div>
-      <div class="controls">
-        <button class="btn btn--ghost sm" @click="shift(-1)">‹</button>
-        <button class="btn btn--ghost sm" @click="shift(1)">›</button>
+      <div class="flex items-center gap-2">
+        <button class="w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" @click="shift(-1)">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button class="w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" @click="shift(1)">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
       </div>
     </header>
 
-    <div v-if="hidden" class="card empty">The team view has been hidden by your administrator.</div>
+    <div v-if="hidden" class="card p-12 text-center text-slate-500 dark:text-slate-400 font-medium">
+      The team view has been hidden by your administrator.
+    </div>
 
-    <div v-else class="card chart">
-      <div class="grid" :style="{ gridTemplateColumns: `160px repeat(${days.length}, 1fr)` }">
-        <div class="corner">Member</div>
-        <div v-for="d in days" :key="'h' + d.getDate()" class="dh" :class="{ we: isWeekend(d), hol: holidays.has(iso(d)) }">
-          {{ d.getDate() }}
+    <div v-else class="card !p-0 overflow-hidden">
+      <div class="overflow-x-auto">
+        <div class="min-w-max p-4 sm:p-6">
+          <div class="grid gap-1 sm:gap-1.5" :style="{ gridTemplateColumns: `180px repeat(${days.length}, 30px)` }">
+            <div class="text-[0.65rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-2">Member</div>
+            <div v-for="d in days" :key="'h' + d.getDate()" class="text-center text-[0.65rem] font-bold text-slate-400 dark:text-slate-500 mb-2" :class="{ '!text-brand-600 dark:!text-brand-400 ring-1 ring-brand-500 rounded-sm': iso(d) === todayIso }">
+              {{ d.getDate() }}
+            </div>
+
+            <template v-for="m in members" :key="m.id">
+              <div class="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center pr-4 truncate">{{ m.name }}</div>
+              <div
+                v-for="d in days"
+                :key="m.id + '-' + d.getDate()"
+                class="h-8 rounded-lg border transition-all"
+                :class="[
+                  iso(d) === todayIso ? 'border-brand-500 ring-1 ring-inset ring-brand-500/20' : 'border-slate-50 dark:border-slate-800',
+                  leaveOn(m.id, d) ? '' : (isWeekend(d) ? 'bg-slate-100 dark:bg-slate-800/50' : 'bg-slate-50 dark:bg-slate-900/50'),
+                  { 'ring-1 ring-brand-400 dark:ring-brand-700': holidays.has(iso(d)) && !leaveOn(m.id, d) }
+                ]"
+                :style="leaveOn(m.id, d) ? { background: leaveOn(m.id, d).color } : {}"
+                :title="leaveOn(m.id, d) ? leaveOn(m.id, d).type_name : (holidays.has(iso(d)) ? 'Public holiday' : '')"
+              ></div>
+            </template>
+          </div>
         </div>
-
-        <template v-for="m in members" :key="m.id">
-          <div class="who">{{ m.name }}</div>
-          <div
-            v-for="d in days"
-            :key="m.id + '-' + d.getDate()"
-            class="cell"
-            :class="{ we: isWeekend(d), hol: holidays.has(iso(d)) }"
-            :style="leaveOn(m.id, d) ? { background: leaveOn(m.id, d).color } : {}"
-            :title="leaveOn(m.id, d) ? leaveOn(m.id, d).type_name : ''"
-          ></div>
-        </template>
       </div>
-      <p v-if="!members.length" class="muted" style="padding:1rem">No team members to show.</p>
+      <p v-if="!members.length" class="p-8 text-center text-slate-500 dark:text-slate-400 italic">No team members to show.</p>
     </div>
   </div>
 </template>
-
-<style scoped>
-.kicker { text-transform: uppercase; letter-spacing: .2em; font-size: .72rem; font-weight: 700; color: var(--accent-ink); margin: 0 0 .4rem; }
-.head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 1.5rem; }
-.head h1 { font-size: clamp(2rem, 4vw, 2.6rem); }
-.controls { display: flex; gap: .5rem; }
-.chart { padding: 1rem; overflow-x: auto; }
-.empty { padding: 2rem; text-align: center; }
-.grid { display: grid; gap: 2px; min-width: 700px; }
-.corner { font-size: .72rem; font-weight: 700; text-transform: uppercase; color: var(--ink-mute); }
-.dh { text-align: center; font-size: .68rem; font-weight: 700; color: var(--ink-mute); }
-.dh.we { color: var(--ink-mute); opacity: .6; }
-.dh.hol { color: var(--accent-ink); }
-.who { font-size: .85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: .5rem; display: flex; align-items: center; }
-.cell { height: 26px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--border); }
-.cell.we { background: color-mix(in oklab, var(--ink) 6%, var(--surface-2)); }
-.cell.hol { outline: 1px solid color-mix(in oklab, var(--accent) 40%, transparent); }
-</style>

@@ -84,142 +84,112 @@ onActivated(load)
 </script>
 
 <template>
-  <div class="rise">
-    <header class="head">
-      <p class="kicker">Calendar</p>
-      <h1>Bank holidays</h1>
+  <div class="space-y-8">
+    <header>
+      <p class="text-brand-600 font-bold uppercase tracking-widest text-xs mb-1">Calendar</p>
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Bank holidays</h1>
     </header>
 
-    <div v-if="error" class="alert alert--error">{{ error }}</div>
-    <div v-if="success" class="alert alert--ok">{{ success }}</div>
+    <div v-if="error" class="p-4 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30 rounded-xl text-sm font-semibold text-red-600 dark:text-red-400">
+      {{ error }}
+    </div>
+    <div v-if="success" class="p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-900/30 rounded-xl text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+      {{ success }}
+    </div>
 
-    <section class="card">
-      <h2 class="card-title">Add holiday</h2>
-      <form class="form-row" @submit.prevent="addHoliday">
-        <div class="field grow">
-          <label for="h-name">Name</label>
-          <input
-            id="h-name"
-            class="input"
-            v-model="newName"
-            type="text"
-            placeholder="e.g. New Year's Day"
-          />
-        </div>
-        <div class="field">
-          <label for="h-date">Date</label>
-          <input id="h-date" class="input" v-model="newDate" type="date" />
-        </div>
-        <button class="btn" type="submit">Add</button>
-      </form>
-    </section>
+    <div class="grid lg:grid-cols-2 gap-8">
+      <!-- Add Holiday Form -->
+      <section class="card space-y-6">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <svg class="w-5 h-5 text-brand-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          Add holiday
+        </h2>
+        <form class="space-y-4" @submit.prevent="addHoliday">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="h-name" class="label">Name</label>
+              <input id="h-name" class="input" v-model="newName" type="text" placeholder="e.g. New Year's Day" />
+            </div>
+            <div class="space-y-1.5">
+              <label for="h-date" class="label">Date</label>
+              <input id="h-date" class="input" v-model="newDate" type="date" />
+            </div>
+          </div>
+          <button class="btn btn-primary w-full py-2.5" type="submit">Add Holiday</button>
+        </form>
+      </section>
 
-    <section class="card">
-      <h2 class="card-title">Import defaults</h2>
-      <form class="form-row" @submit.prevent="importDefaults">
-        <div class="field">
-          <label for="h-country">Country</label>
-          <select id="h-country" class="input" v-model="importCountry">
-            <option value="GB">United Kingdom (GB)</option>
-            <option value="US">United States (US)</option>
-            <option value="PT">Portugal (PT)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="h-year">Year</label>
-          <input
-            id="h-year"
-            class="input"
-            v-model.number="importYear"
-            type="number"
-            min="1970"
-            max="2999"
-          />
-        </div>
-        <button class="btn btn--ghost" type="submit">Import</button>
-      </form>
-    </section>
+      <!-- Import Defaults Form -->
+      <section class="card space-y-6">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <svg class="w-5 h-5 text-brand-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          Import defaults
+        </h2>
+        <form class="space-y-4" @submit.prevent="importDefaults">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="h-country" class="label">Country</label>
+              <select id="h-country" class="input" v-model="importCountry">
+                <option value="GB">United Kingdom (GB)</option>
+                <option value="US">United States (US)</option>
+                <option value="PT">Portugal (PT)</option>
+              </select>
+            </div>
+            <div class="space-y-1.5">
+              <label for="h-year" class="label">Year</label>
+              <input id="h-year" class="input" v-model.number="importYear" type="number" min="1970" max="2999" />
+            </div>
+          </div>
+          <button class="btn btn-ghost w-full py-2.5" type="submit">Import for {{ importYear }}</button>
+        </form>
+      </section>
+    </div>
 
-    <section class="card">
-      <h2 class="card-title">Holidays</h2>
-      <p v-if="loading" class="muted">Loading…</p>
-      <p v-else-if="!sorted.length" class="muted">No holidays yet.</p>
-      <ul v-else class="list">
-        <li v-for="h in sorted" :key="h.id ?? h.date + h.name" class="row">
-          <span class="tag">{{ fmtDate(h.date) }}</span>
-          <span class="name">{{ h.name }}</span>
-          <button
-            v-if="h.id != null"
-            class="btn btn--ghost sm del"
-            type="button"
-            @click="remove(h)"
-          >
-            Delete
-          </button>
-        </li>
-      </ul>
+    <!-- Holidays List -->
+    <section class="card !p-0 overflow-hidden">
+      <div class="p-4 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Active Holidays</h2>
+        <span class="text-xs font-mono text-slate-400 dark:text-slate-500">{{ sorted.length }} total</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-50/50 dark:bg-slate-800/30">
+            <tr>
+              <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Date</th>
+              <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Name</th>
+              <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+            <tr v-for="h in sorted" :key="h.id ?? h.date + h.name" class="group hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
+              <td class="px-6 py-4">
+                <span class="px-3 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-mono font-bold text-slate-600 dark:text-slate-400">
+                  {{ fmtDate(h.date) }}
+                </span>
+              </td>
+              <td class="px-6 py-4 text-sm font-bold text-slate-900 dark:text-white">{{ h.name }}</td>
+              <td class="px-6 py-4 text-right">
+                <button
+                  v-if="h.id != null"
+                  class="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-slate-100 dark:border-slate-800 text-slate-400 hover:text-red-600 hover:border-red-100 dark:hover:border-red-900/30 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+                  type="button"
+                  @click="remove(h)"
+                  title="Delete Holiday"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+              </td>
+            </tr>
+            <tr v-if="!loading && !sorted.length">
+              <td colspan="3" class="px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400 italic">No holidays yet.</td>
+            </tr>
+            <tr v-if="loading">
+              <td colspan="3" class="px-6 py-12 text-center text-sm text-slate-400 dark:text-slate-600 animate-pulse font-medium italic">Loading holidays…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
   </div>
 </template>
-
-<style scoped>
-.kicker {
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--accent-ink);
-  margin: 0 0 0.4rem;
-}
-.head h1 {
-  font-size: clamp(2rem, 4vw, 2.6rem);
-  margin-bottom: 1.5rem;
-}
-.card {
-  padding: 1.5rem;
-  margin-bottom: 1.25rem;
-}
-.card-title {
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--ink);
-  margin: 0 0 1rem;
-}
-.form-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.85rem;
-}
-.field.grow {
-  flex: 1 1 16rem;
-}
-.list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-}
-.row {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  padding: 0.7rem 0;
-  border-bottom: 1px solid var(--border);
-}
-.row:last-child {
-  border-bottom: none;
-}
-.name {
-  flex: 1 1 auto;
-  color: var(--ink);
-  font-weight: 600;
-}
-.del {
-  flex: 0 0 auto;
-}
-.muted {
-  color: var(--ink-mute);
-}
-</style>

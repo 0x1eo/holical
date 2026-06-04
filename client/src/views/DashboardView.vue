@@ -37,8 +37,6 @@ const isSingle = computed(
   () => !!selectedType.value && (selectedType.value.single_day || selectedType.value.half_day),
 );
 
-// Switching leave type clears the selected dates: a range picked for annual
-// leave shouldn't carry over to a single-day type like Birthday or a half-day.
 watch(
   () => form.leaveTypeId,
   () => {
@@ -48,6 +46,22 @@ watch(
     form.dayPartEnd = 1;
   },
 );
+
+function onTypeKey(e: KeyboardEvent) {
+  const nav = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'];
+  if (!nav.includes(e.key)) return;
+  const types = leaveTypes.value;
+  if (!types.length) return;
+  e.preventDefault();
+  let i = types.findIndex((t) => t.id === form.leaveTypeId);
+  if (i < 0) i = 0;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') i = (i + 1) % types.length;
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') i = (i - 1 + types.length) % types.length;
+  else if (e.key === 'Home') i = 0;
+  else if (e.key === 'End') i = types.length - 1;
+  form.leaveTypeId = types[i].id;
+  (e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="radio"]')[i]?.focus();
+}
 
 const pct = computed(() =>
   balance.value
@@ -134,359 +148,211 @@ onActivated(loadAll);
 </script>
 
 <template>
-  <div class="dash">
-    <header class="head rise">
+  <div class="space-y-10">
+    <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
       <div>
-        <p class="kicker">{{ year }} overview</p>
-        <h1>Welcome, {{ auth.user?.name.split(' ')[0] }}.</h1>
+        <p class="text-brand-600 font-bold uppercase tracking-widest text-xs mb-1">{{ year }} overview</p>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+          Welcome, {{ auth.user?.name.split(' ')[0] }}.
+        </h1>
       </div>
     </header>
 
-    <section class="grid">
-      <div class="col">
-        <!-- Balance -->
-        <article class="card balance rise" style="animation-delay: 0.05s">
-          <div class="ring" :style="{ '--p': pct }">
-            <div class="ring-inner">
-              <strong>{{ balance?.remaining ?? '–' }}</strong>
-              <span>days left</span>
+    <div class="grid lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-5 space-y-8">
+        <!-- Balance Card -->
+        <article class="card flex items-center gap-8 overflow-hidden relative">
+          <!-- Decorative subtle ring in background -->
+          <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-brand-500/5 rounded-full blur-3xl" aria-hidden="true"></div>
+          
+          <div class="relative flex-shrink-0">
+            <svg class="w-32 h-32 transform -rotate-90">
+              <circle
+                class="text-slate-100 dark:text-slate-800"
+                stroke-width="10"
+                stroke="currentColor"
+                fill="transparent"
+                r="56"
+                cx="64"
+                cy="64"
+              />
+              <circle
+                class="transition-all duration-1000 ease-out"
+                :class="(balance?.remaining ?? 1) <= 0 ? 'text-red-500' : 'text-brand-500'"
+                stroke-width="10"
+                :stroke-dasharray="351.85"
+                :stroke-dashoffset="351.85 - (351.85 * pct) / 100"
+                stroke-linecap="round"
+                stroke="currentColor"
+                fill="transparent"
+                r="56"
+                cx="64"
+                cy="64"
+              />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span class="text-3xl font-black text-slate-900 dark:text-white leading-none">{{ balance?.remaining ?? '–' }}</span>
+              <span class="text-[0.6rem] font-bold uppercase tracking-tighter text-slate-400 dark:text-slate-500 mt-1">days left</span>
             </div>
           </div>
-          <div class="bal-meta">
-            <h3>Annual allowance</h3>
-            <ul>
-              <li><span>Allowance</span><b>{{ balance?.allowance ?? '–' }}</b></li>
-              <li><span>Used</span><b>{{ balance?.used ?? '–' }}</b></li>
-              <li><span>Remaining</span><b class="accent">{{ balance?.remaining ?? '–' }}</b></li>
-            </ul>
+
+          <div class="flex-grow">
+            <h3 class="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-4">Annual allowance</h3>
+            <div class="space-y-3">
+              <div v-for="item in [
+                { label: 'Allowance', val: balance?.allowance, color: '' },
+                { label: 'Used', val: balance?.used, color: '' },
+                { label: 'Remaining', val: balance?.remaining, color: 'text-brand-600 dark:text-brand-400 font-bold' }
+              ]" :key="item.label" class="flex justify-between items-center text-sm border-b border-slate-50 dark:border-slate-800 pb-2 last:border-0 last:pb-0">
+                <span class="text-slate-600 dark:text-slate-400">{{ item.label }}</span>
+                <span class="text-slate-900 dark:text-white" :class="item.color">{{ item.val ?? '–' }}</span>
+              </div>
+            </div>
           </div>
         </article>
 
-        <!-- Bookings -->
-        <section class="card list rise" style="animation-delay: 0.15s">
-          <header class="list-head">
-            <h3>Your bookings</h3>
-            <span class="muted">{{ leaves.length }} total</span>
-          </header>
+        <!-- Bookings List -->
+        <section class="card space-y-6">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Your bookings</h3>
+            <span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded-full text-[0.7rem] font-bold text-slate-500 dark:text-slate-400 uppercase">{{ leaves.length }} total</span>
+          </div>
 
-          <p v-if="!loading && !leaves.length" class="empty muted">
-            Nothing booked yet. Your time off will appear here.
-          </p>
-
-          <ul v-else class="rows">
-            <li v-for="l in leaves" :key="l.id" class="row">
-              <span class="bar" :style="{ background: l.color }"></span>
-              <div class="row-main">
-                <strong>{{ l.type_name }}</strong>
-                <span class="muted">
-                  {{ fmt(l.date_start) }}
-                  <template v-if="l.date_end !== l.date_start"> → {{ fmt(l.date_end) }}</template>
-                </span>
-                <span v-if="l.note" class="row-note muted">“{{ l.note }}”</span>
+          <div v-if="loading && !balance" class="space-y-4" aria-hidden="true">
+            <div v-for="n in 3" :key="n" class="flex items-center gap-4">
+              <div class="w-1 h-10 bg-slate-100 dark:bg-slate-800 rounded-full"></div>
+              <div class="flex-grow space-y-2">
+                <div class="h-4 bg-slate-100 dark:bg-slate-800 rounded w-1/3"></div>
+                <div class="h-3 bg-slate-100 dark:bg-slate-800 rounded w-1/2"></div>
               </div>
-              <span class="badge" :class="l.status">{{ STATUS_LABEL[l.status] ?? l.status }}</span>
-              <span class="cost tag">{{ Number(l.working_days) }} d</span>
-              <button class="del" title="Cancel" @click="onDelete(l.id)" aria-label="Cancel booking">×</button>
+            </div>
+          </div>
+
+          <div v-else-if="!leaves.length" class="py-10 text-center space-y-4">
+            <div class="w-12 h-12 bg-slate-50 dark:bg-slate-900 rounded-2xl flex items-center justify-center mx-auto text-slate-300 dark:text-slate-700">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>
+            </div>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Nothing booked yet. Your time off will appear here.</p>
+          </div>
+
+          <ul v-else class="divide-y divide-slate-100 dark:divide-slate-800">
+            <li v-for="l in leaves" :key="l.id" class="py-4 first:pt-0 last:pb-0 group flex items-center gap-4">
+              <div class="w-1 self-stretch rounded-full" :style="{ background: l.color }"></div>
+              <div class="flex-grow min-w-0">
+                <div class="flex items-center gap-2 mb-0.5">
+                  <span class="font-bold text-slate-900 dark:text-white truncate">{{ l.type_name }}</span>
+                  <span class="flex-shrink-0 text-[0.65rem] font-black px-1.5 py-0.5 rounded uppercase" :class="{
+                    'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400': l.status === 'new',
+                    'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400': l.status === 'approved',
+                    'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400': ['rejected', 'canceled'].includes(l.status),
+                    'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400': l.status === 'pended_revoke'
+                  }">{{ STATUS_LABEL[l.status] ?? l.status }}</span>
+                </div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap gap-x-2 gap-y-1">
+                  <span>{{ fmt(l.date_start) }}<template v-if="l.date_end !== l.date_start"> → {{ fmt(l.date_end) }}</template></span>
+                  <span class="font-bold text-slate-400 dark:text-slate-600">·</span>
+                  <span class="font-bold text-slate-700 dark:text-slate-300">{{ Number(l.working_days) }} day(s)</span>
+                </div>
+                <p v-if="l.note" class="mt-1.5 text-xs italic text-slate-400 dark:text-slate-500 truncate">“{{ l.note }}”</p>
+              </div>
+              <button
+                class="w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-lg border border-slate-100 dark:border-slate-800 text-slate-400 hover:text-red-600 hover:border-red-100 dark:hover:border-red-900/30 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+                :title="`Cancel ${l.type_name}`"
+                @click="onDelete(l.id)"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
             </li>
           </ul>
         </section>
       </div>
 
-      <!-- Booking -->
-      <article class="card book rise" style="animation-delay: 0.1s">
-        <h3>Book time off</h3>
-        <form @submit.prevent="onBook">
-          <div class="field">
-            <label>Type</label>
-            <div class="types">
+      <!-- Booking Form -->
+      <article class="lg:col-span-7 card">
+        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-6">Book time off</h3>
+        
+        <form class="space-y-6" @submit.prevent="onBook">
+          <div class="space-y-3">
+            <label class="label">Leave Type</label>
+            <div class="flex flex-wrap gap-2" role="radiogroup" @keydown="onTypeKey">
               <button
                 v-for="t in leaveTypes"
                 :key="t.id"
                 type="button"
-                class="type"
-                :class="{ active: t.id === form.leaveTypeId }"
+                role="radio"
+                :aria-checked="t.id === form.leaveTypeId"
+                :tabindex="t.id === form.leaveTypeId ? 0 : -1"
+                class="px-4 py-2 rounded-xl border text-sm font-bold flex items-center gap-2 transition-all"
+                :class="t.id === form.leaveTypeId 
+                  ? 'bg-brand-50 border-brand-500 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400' 
+                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700'"
                 @click="form.leaveTypeId = t.id"
               >
-                <span class="dot" :style="{ background: t.color }"></span>
+                <div class="w-2 h-2 rounded-full" :style="{ background: t.color }"></div>
                 {{ t.name }}
-                <em v-if="t.half_day">½ day</em>
-                <em v-else-if="t.single_day">1 day</em>
+                <span v-if="t.half_day || t.single_day" class="text-[0.65rem] opacity-60 uppercase tracking-tighter ml-1">
+                  {{ t.half_day ? '½ day' : '1 day' }}
+                </span>
               </button>
             </div>
           </div>
 
-          <div class="field">
-            <label>{{ isSingle ? 'Date' : 'Dates' }}</label>
-            <DatePicker
-              v-model:start="form.start"
-              v-model:end="form.end"
-              :single="isSingle"
-              :holidays="holidays"
-              :leaves="leaves"
-            />
-          </div>
-
-          <div class="dates" v-if="selectedType && !(selectedType.single_day && !selectedType.half_day)">
-            <div class="field">
-              <label>{{ isSingle ? 'Portion' : 'First day' }}</label>
-              <select v-model.number="form.dayPartStart" class="input">
-                <option v-if="!selectedType?.half_day" :value="1">All day</option>
-                <option :value="2">Morning</option>
-                <option :value="3">Afternoon</option>
-              </select>
+          <div class="grid sm:grid-cols-2 gap-8 items-start">
+            <div class="space-y-1.5">
+              <label class="label">{{ isSingle ? 'Select Date' : 'Select Dates' }}</label>
+              <DatePicker
+                v-model:start="form.start"
+                v-model:end="form.end"
+                :single="isSingle"
+                :holidays="holidays"
+                :leaves="leaves"
+              />
             </div>
-            <div class="field" v-if="!isSingle">
-              <label>Last day</label>
-              <select v-model.number="form.dayPartEnd" class="input">
-                <option :value="1">All day</option>
-                <option :value="2">Morning only</option>
-              </select>
+
+            <div class="space-y-6">
+              <div v-if="selectedType && !(selectedType.single_day && !selectedType.half_day)" class="grid grid-cols-2 gap-4">
+                <div class="space-y-1.5">
+                  <label for="part-start" class="label">{{ isSingle ? 'Portion' : 'First day' }}</label>
+                  <select id="part-start" v-model.number="form.dayPartStart" class="input">
+                    <option v-if="!selectedType?.half_day" :value="1">All day</option>
+                    <option :value="2">Morning</option>
+                    <option :value="3">Afternoon</option>
+                  </select>
+                </div>
+                <div v-if="!isSingle" class="space-y-1.5">
+                  <label for="part-end" class="label">Last day</label>
+                  <select id="part-end" v-model.number="form.dayPartEnd" class="input">
+                    <option :value="1">All day</option>
+                    <option :value="2">Morning only</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="note" class="label">Note (optional)</label>
+                <textarea id="note" v-model="form.note" class="input min-h-[100px] resize-none" placeholder="e.g. family trip"></textarea>
+              </div>
+
+              <div v-if="formError" class="p-4 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30 rounded-xl text-sm font-semibold text-red-600 dark:text-red-400">
+                {{ formError }}
+              </div>
+              <div v-if="formOk" class="p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-900/30 rounded-xl text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+                {{ formOk }}
+              </div>
+
+              <div class="pt-4 space-y-4">
+                <button class="btn btn-primary w-full py-3.5" type="submit" :disabled="submitting">
+                  <span v-if="submitting" class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" aria-hidden="true"></span>
+                  {{ submitting ? 'Booking…' : 'Request leave' }}
+                </button>
+                <p v-if="selectedType && !selectedType.deducts_allowance" class="text-xs text-slate-400 dark:text-slate-500 text-center italic">
+                  Note: {{ selectedType.name }} doesn’t count against your annual allowance.
+                </p>
+              </div>
             </div>
           </div>
-
-          <div class="field">
-            <label>Note (optional)</label>
-            <input v-model="form.note" class="input" type="text" placeholder="e.g. family trip" />
-          </div>
-
-          <div v-if="formError" class="alert alert--error">{{ formError }}</div>
-          <div v-if="formOk" class="alert alert--ok">{{ formOk }}</div>
-
-          <button class="btn" type="submit" :disabled="submitting">
-            {{ submitting ? 'Booking…' : 'Request leave' }}
-          </button>
-          <p class="note-hint muted" v-if="selectedType && !selectedType.deducts_allowance">
-            {{ selectedType.name }} doesn’t count against your annual allowance.
-          </p>
         </form>
       </article>
-    </section>
+    </div>
   </div>
 </template>
-
-<style scoped>
-.kicker {
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--accent-ink);
-  margin: 0 0 0.4rem;
-}
-.head h1 {
-  font-size: clamp(2rem, 4vw, 2.8rem);
-}
-.grid {
-  display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  align-items: start;
-  gap: 1.25rem;
-  margin: 1.75rem 0;
-}
-.col {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-.card {
-  padding: 1.5rem;
-}
-.card h3 {
-  font-size: 1.3rem;
-  margin-bottom: 1rem;
-}
-
-/* balance */
-.balance {
-  display: flex;
-  gap: 1.5rem;
-  align-items: center;
-}
-.ring {
-  --p: 0;
-  flex: none;
-  width: 132px;
-  height: 132px;
-  border-radius: 999px;
-  display: grid;
-  place-items: center;
-  background: conic-gradient(
-    var(--accent) calc(var(--p) * 1%),
-    var(--surface-2) 0
-  );
-  transition: background 0.6s var(--ease);
-}
-.ring-inner {
-  width: 104px;
-  height: 104px;
-  border-radius: 999px;
-  background: var(--surface);
-  display: grid;
-  place-items: center;
-  text-align: center;
-  box-shadow: var(--shadow);
-}
-.ring-inner strong {
-  font-family: var(--font-display);
-  font-size: 2.2rem;
-  line-height: 1;
-}
-.ring-inner span {
-  font-size: 0.74rem;
-  color: var(--ink-mute);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-.bal-meta {
-  flex: 1;
-}
-.bal-meta ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.bal-meta li {
-  display: flex;
-  justify-content: space-between;
-  padding: 0.5rem 0;
-  border-bottom: 1px dashed var(--border);
-  font-size: 0.95rem;
-}
-.bal-meta li:last-child {
-  border-bottom: none;
-}
-.bal-meta b.accent {
-  color: var(--accent-ink);
-}
-
-/* booking */
-.types {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-.type {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.45rem 0.75rem;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 0.9rem;
-  transition: all 0.18s var(--ease);
-}
-.type em {
-  font-style: normal;
-  color: var(--ink-mute);
-  font-size: 0.78rem;
-}
-.type:hover {
-  border-color: var(--accent);
-}
-.type.active {
-  border-color: var(--accent);
-  background: color-mix(in oklab, var(--accent) 14%, transparent);
-}
-.dates {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.8rem;
-}
-form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-}
-.note-hint {
-  font-size: 0.82rem;
-  margin: 0;
-}
-
-/* list */
-.list-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-}
-.empty {
-  padding: 1.5rem 0;
-}
-.rows {
-  list-style: none;
-  margin: 0.5rem 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-}
-.row {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 0.85rem 0;
-  border-bottom: 1px solid var(--border);
-}
-.row:last-child {
-  border-bottom: none;
-}
-.bar {
-  width: 4px;
-  align-self: stretch;
-  border-radius: 999px;
-  min-height: 34px;
-}
-.row-main {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  flex: 1;
-}
-.row-main strong {
-  font-weight: 600;
-}
-.row-note {
-  font-size: 0.84rem;
-}
-.cost {
-  font-variant-numeric: tabular-nums;
-}
-.badge {
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-}
-.badge.new { background: color-mix(in oklab, #d99a1e 18%, var(--surface)); color: color-mix(in oklab, #d99a1e 70%, var(--ink)); }
-.badge.approved { background: color-mix(in oklab, var(--teal) 16%, var(--surface)); color: color-mix(in oklab, var(--teal) 70%, var(--ink)); }
-.badge.rejected, .badge.canceled { background: color-mix(in oklab, #d9483b 14%, var(--surface)); color: color-mix(in oklab, #d9483b 65%, var(--ink)); }
-.badge.pended_revoke { background: color-mix(in oklab, #9333ea 16%, var(--surface)); color: color-mix(in oklab, #9333ea 70%, var(--ink)); }
-.del {
-  width: 30px;
-  height: 30px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  cursor: pointer;
-  font-size: 1.2rem;
-  line-height: 1;
-  color: var(--ink-mute);
-  transition: all 0.18s var(--ease);
-}
-.del:hover {
-  border-color: #d9483b;
-  color: #d9483b;
-}
-
-@media (max-width: 820px) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
-  .balance {
-    flex-direction: column;
-    text-align: center;
-  }
-}
-</style>

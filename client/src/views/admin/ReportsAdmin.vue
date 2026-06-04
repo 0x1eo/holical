@@ -96,184 +96,160 @@ onActivated(async () => {
 </script>
 
 <template>
-  <div class="rise">
-    <header class="head">
-      <p class="kicker">Insights</p>
-      <h1>Reports</h1>
+  <div class="space-y-12">
+    <header>
+      <p class="text-brand-600 font-bold uppercase tracking-widest text-xs mb-1">Insights</p>
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Reports</h1>
     </header>
 
-    <p v-if="error" class="alert alert--error">{{ error }}</p>
+    <div v-if="error" class="p-4 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30 rounded-xl text-sm font-semibold text-red-600 dark:text-red-400">
+      {{ error }}
+    </div>
 
-    <section class="card">
-      <h2 class="card-title">Allowance report</h2>
-      <form class="filters" @submit.prevent="runAllowance">
-        <div class="field">
-          <label>Year</label>
-          <input class="input" type="number" v-model.number="allowanceYear" />
-        </div>
-        <div class="field">
-          <label>Department</label>
-          <select class="input" v-model="allowanceDept">
-            <option value="">All departments</option>
-            <option v-for="d in departments" :key="d.id" :value="String(d.id)">{{ d.name }}</option>
-          </select>
-        </div>
-        <div class="field actions">
-          <button class="btn" type="submit">Run</button>
-          <a class="btn btn--ghost" :href="allowanceCsvHref" download>Download CSV</a>
-        </div>
-      </form>
+    <!-- Allowance Report Section -->
+    <section class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white">Allowance report</h2>
+        <form class="flex flex-wrap items-end gap-3" @submit.prevent="runAllowance">
+          <div class="space-y-1.5">
+            <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-widest">Year</label>
+            <input class="input !py-1.5 !px-3 !w-24 !text-xs font-bold" type="number" v-model.number="allowanceYear" />
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-widest">Department</label>
+            <select class="input !py-1.5 !px-3 !w-40 !text-xs font-bold" v-model="allowanceDept">
+              <option value="">All departments</option>
+              <option v-for="d in departments" :key="d.id" :value="String(d.id)">{{ d.name }}</option>
+            </select>
+          </div>
+          <div class="flex gap-2">
+            <button class="btn btn-primary !py-1.5 !px-4 !text-xs font-bold uppercase" type="submit">Run</button>
+            <a class="btn btn-ghost !py-1.5 !px-4 !text-xs font-bold uppercase" :href="allowanceCsvHref" download>CSV</a>
+          </div>
+        </form>
+      </div>
 
-      <p v-if="allowanceLoading" class="muted">Loading…</p>
-      <template v-else>
-        <p class="muted count">
-          {{ allowanceRows.length }} row{{ allowanceRows.length === 1 ? '' : 's' }}
-        </p>
-        <p v-if="!allowanceRows.length" class="muted">No allowance data for this selection.</p>
-        <table v-else>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Department</th>
-              <th>Allowance</th>
-              <th>Used</th>
-              <th>Remaining</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(r, i) in allowanceRows" :key="i">
-              <td>{{ r.name }}</td>
-              <td>{{ r.email }}</td>
-              <td>{{ r.department }}</td>
-              <td>{{ r.allowance }}</td>
-              <td>{{ r.used }}</td>
-              <td>{{ r.remaining }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
+      <div class="card !p-0 overflow-hidden min-h-[200px]">
+        <div v-if="allowanceLoading" class="p-20 text-center space-y-4">
+          <div class="w-10 h-10 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin mx-auto"></div>
+          <p class="text-sm text-slate-400 font-medium italic">Generating allowance report…</p>
+        </div>
+        
+        <template v-else>
+          <div class="p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex items-center justify-between">
+            <span class="text-xs font-mono text-slate-400 dark:text-slate-500">{{ allowanceRows.length }} rows found</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/50 dark:bg-slate-800/30 border-b border-slate-100 dark:border-slate-800">
+                  <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Name</th>
+                  <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Department</th>
+                  <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider text-right">Allowance</th>
+                  <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider text-right">Used</th>
+                  <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider text-right">Remaining</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                <tr v-for="(r, i) in allowanceRows" :key="i" class="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
+                  <td class="px-6 py-4">
+                    <div class="text-sm font-bold text-slate-900 dark:text-white">{{ r.name }}</div>
+                    <div class="text-[0.7rem] text-slate-400 dark:text-slate-500 font-mono">{{ r.email }}</div>
+                  </td>
+                  <td class="px-6 py-4 text-sm font-medium text-slate-600 dark:text-slate-400">{{ r.department }}</td>
+                  <td class="px-6 py-4 text-sm font-mono text-right text-slate-500 dark:text-slate-400">{{ r.allowance }}</td>
+                  <td class="px-6 py-4 text-sm font-mono text-right text-slate-500 dark:text-slate-400">{{ r.used }}</td>
+                  <td class="px-6 py-4 text-sm font-mono text-right font-bold text-brand-600 dark:text-brand-400">{{ r.remaining }}</td>
+                </tr>
+                <tr v-if="!allowanceRows.length">
+                  <td colspan="5" class="px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400 italic">No allowance data for this selection.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </template>
+      </div>
     </section>
 
-    <section class="card">
-      <h2 class="card-title">Leaves report</h2>
-      <form class="filters" @submit.prevent="runLeaves">
-        <div class="field">
-          <label>Start</label>
-          <input class="input" type="date" v-model="leavesStart" />
-        </div>
-        <div class="field">
-          <label>End</label>
-          <input class="input" type="date" v-model="leavesEnd" />
-        </div>
-        <div class="field">
-          <label>Department</label>
-          <select class="input" v-model="leavesDept">
-            <option value="">All departments</option>
-            <option v-for="d in departments" :key="d.id" :value="String(d.id)">{{ d.name }}</option>
-          </select>
-        </div>
-        <div class="field actions">
-          <button class="btn" type="submit">Run</button>
-          <a class="btn btn--ghost" :href="leavesCsvHref" download>Download CSV</a>
-        </div>
-      </form>
+    <!-- Leaves Report Section -->
+    <section class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white">Leaves report</h2>
+        <form class="flex flex-wrap items-end gap-3" @submit.prevent="runLeaves">
+          <div class="space-y-1.5">
+            <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-widest">Start</label>
+            <input class="input !py-1.5 !px-3 !w-32 !text-xs font-bold" type="date" v-model="leavesStart" />
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-widest">End</label>
+            <input class="input !py-1.5 !px-3 !w-32 !text-xs font-bold" type="date" v-model="leavesEnd" />
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-widest">Department</label>
+            <select class="input !py-1.5 !px-3 !w-40 !text-xs font-bold" v-model="leavesDept">
+              <option value="">All departments</option>
+              <option v-for="d in departments" :key="d.id" :value="String(d.id)">{{ d.name }}</option>
+            </select>
+          </div>
+          <div class="flex gap-2">
+            <button class="btn btn-primary !py-1.5 !px-4 !text-xs font-bold uppercase" type="submit">Run</button>
+            <a class="btn btn-ghost !py-1.5 !px-4 !text-xs font-bold uppercase" :href="leavesCsvHref" download>CSV</a>
+          </div>
+        </form>
+      </div>
 
-      <p v-if="leavesLoading" class="muted">Loading…</p>
-      <template v-else-if="leavesRan">
-        <p class="muted count">
-          {{ leavesRows.length }} row{{ leavesRows.length === 1 ? '' : 's' }}
-        </p>
-        <p v-if="!leavesRows.length" class="muted">No leaves found for this range.</p>
-        <table v-else>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Type</th>
-              <th>Dates</th>
-              <th>Days</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(r, i) in leavesRows" :key="i">
-              <td>{{ r.name }}</td>
-              <td>{{ r.type }}</td>
-              <td>{{ r.date_start }} → {{ r.date_end }}</td>
-              <td>{{ r.working_days }}</td>
-              <td><span class="tag">{{ r.status }}</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-      <p v-else class="muted">Choose a range and run the report.</p>
+      <div class="card !p-0 overflow-hidden min-h-[200px]">
+        <div v-if="leavesLoading" class="p-20 text-center space-y-4">
+          <div class="w-10 h-10 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin mx-auto"></div>
+          <p class="text-sm text-slate-400 font-medium italic">Generating leaves report…</p>
+        </div>
+        
+        <template v-else-if="leavesRan">
+          <div class="p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex items-center justify-between">
+            <span class="text-xs font-mono text-slate-400 dark:text-slate-500">{{ leavesRows.length }} rows found</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/50 dark:bg-slate-800/30 border-b border-slate-100 dark:border-slate-800">
+                  <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Name</th>
+                  <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Type</th>
+                  <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Dates</th>
+                  <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider text-right">Days</th>
+                  <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                <tr v-for="(r, i) in leavesRows" :key="i" class="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
+                  <td class="px-6 py-4">
+                    <div class="text-sm font-bold text-slate-900 dark:text-white">{{ r.name }}</div>
+                  </td>
+                  <td class="px-6 py-4 text-sm font-medium text-slate-600 dark:text-slate-400">{{ r.type }}</td>
+                  <td class="px-6 py-4 text-xs font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                    {{ r.date_start }} <span class="mx-1 text-slate-300">→</span> {{ r.date_end }}
+                  </td>
+                  <td class="px-6 py-4 text-sm font-mono text-right text-slate-500 dark:text-slate-400">{{ r.working_days }}</td>
+                  <td class="px-6 py-4">
+                    <span class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-[0.65rem] font-black text-slate-500 dark:text-slate-400 uppercase tracking-tighter">{{ r.status }}</span>
+                  </td>
+                </tr>
+                <tr v-if="!leavesRows.length">
+                  <td colspan="5" class="px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400 italic">No leaves found for this range.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </template>
+        
+        <div v-else class="p-20 text-center space-y-4">
+          <div class="w-12 h-12 bg-slate-50 dark:bg-slate-900 rounded-2xl flex items-center justify-center mx-auto text-slate-300 dark:text-slate-700">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg>
+          </div>
+          <p class="text-sm text-slate-400 font-medium italic">Choose a range and run the report.</p>
+        </div>
+      </div>
     </section>
   </div>
 </template>
-
-<style scoped>
-.kicker {
-  text-transform: uppercase;
-  letter-spacing: .2em;
-  font-size: .72rem;
-  font-weight: 700;
-  color: var(--accent-ink);
-  margin: 0 0 .4rem;
-}
-.head h1 {
-  font-size: clamp(2rem, 4vw, 2.6rem);
-  margin-bottom: 1.5rem;
-}
-.card {
-  padding: 1.5rem;
-  margin-bottom: 1.25rem;
-}
-
-.card-title {
-  font-size: 1.1rem;
-  margin: 0 0 1rem;
-  color: var(--ink);
-}
-
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
-}
-.filters .field {
-  min-width: 160px;
-}
-.filters .actions {
-  flex-direction: row;
-  align-items: center;
-  gap: .6rem;
-}
-
-.count {
-  margin: 0 0 .75rem;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-th,
-td {
-  text-align: left;
-  padding: .5rem;
-  border-bottom: 1px solid var(--border);
-  color: var(--ink);
-}
-th {
-  font-size: .72rem;
-  text-transform: uppercase;
-  letter-spacing: .12em;
-  color: var(--ink-mute);
-  font-weight: 700;
-}
-tbody tr:hover {
-  background: var(--surface-2);
-}
-</style>

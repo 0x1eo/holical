@@ -43,82 +43,101 @@ onActivated(loadChanges);
 </script>
 
 <template>
-  <div class="rise">
-    <header class="head">
-      <p class="kicker">Compliance</p>
-      <h1>Audit log</h1>
+  <div class="space-y-8">
+    <header>
+      <p class="text-brand-600 font-bold uppercase tracking-widest text-xs mb-1">Compliance</p>
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Audit log</h1>
     </header>
 
-    <div class="tabs">
-      <button class="tab" :class="{ on: tab === 'changes' }" @click="switchTab('changes')">Changes</button>
-      <button class="tab" :class="{ on: tab === 'emails' }" @click="switchTab('emails')">Emails</button>
+    <div class="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-xl w-fit">
+      <button 
+        v-for="t in (['changes', 'emails'] as const)" 
+        :key="t"
+        class="px-4 py-2 rounded-lg text-sm font-bold transition-all"
+        :class="tab === t 
+          ? 'bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400 shadow-sm' 
+          : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'"
+        @click="switchTab(t)"
+      >
+        {{ t.charAt(0).toUpperCase() + t.slice(1) }}
+      </button>
     </div>
 
-    <div v-if="error" class="alert alert--error" style="margin-bottom:1rem">{{ error }}</div>
+    <div v-if="error" class="p-4 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30 rounded-xl text-sm font-semibold text-red-600 dark:text-red-400">
+      {{ error }}
+    </div>
 
-    <!-- Changes -->
-    <div v-if="tab === 'changes'" class="card">
-      <div class="filters">
-        <label class="muted">Entity</label>
-        <select v-model="entityType" class="input" @change="loadChanges">
-          <option v-for="t in ENTITY_TYPES" :key="t" :value="t">{{ t || 'All' }}</option>
-        </select>
-        <span class="muted count">{{ changes.length }} entries</span>
+    <!-- Changes Tab -->
+    <div v-if="tab === 'changes'" class="card !p-0 overflow-hidden">
+      <div class="p-4 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <label class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">Filter by Entity</label>
+          <select v-model="entityType" class="input !py-1 !px-3 !w-auto !text-xs" @change="loadChanges">
+            <option v-for="t in ENTITY_TYPES" :key="t" :value="t">{{ t || 'All' }}</option>
+          </select>
+        </div>
+        <span class="text-xs font-mono text-slate-400 dark:text-slate-500">{{ changes.length }} entries</span>
       </div>
 
-      <p v-if="!changes.length" class="muted empty">No changes recorded.</p>
-      <table v-else>
-        <thead>
-          <tr><th>When</th><th>Who</th><th>Entity</th><th>Change</th></tr>
-        </thead>
-        <tbody>
-          <tr v-for="a in changes" :key="a.id">
-            <td class="nowrap">{{ when(a.created_at) }}</td>
-            <td>{{ a.by_user_name || 'system' }}</td>
-            <td><span class="tag">{{ a.entity_type }} #{{ a.entity_id }}</span></td>
-            <td>
-              <strong>{{ a.attribute }}</strong>:
-              <span class="muted">{{ a.old_value ?? '–' }}</span> →
-              <span>{{ a.new_value ?? '–' }}</span>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-50/50 dark:bg-slate-800/30">
+            <tr>
+              <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">When</th>
+              <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Who</th>
+              <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Entity</th>
+              <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Change</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+            <tr v-for="a in changes" :key="a.id" class="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
+              <td class="px-6 py-4 text-xs font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap">{{ when(a.created_at) }}</td>
+              <td class="px-6 py-4 text-sm font-semibold text-slate-700 dark:text-slate-300">{{ a.by_user_name || 'system' }}</td>
+              <td class="px-6 py-4">
+                <span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-[0.65rem] font-black text-slate-500 dark:text-slate-400 uppercase">
+                  {{ a.entity_type }} #{{ a.entity_id }}
+                </span>
+              </td>
+              <td class="px-6 py-4 text-sm">
+                <span class="font-bold text-slate-700 dark:text-slate-300">{{ a.attribute }}</span>:
+                <span class="text-slate-400 dark:text-slate-500 line-through mx-1">{{ a.old_value ?? '–' }}</span>
+                <span class="text-brand-600 dark:text-brand-400 font-bold">→ {{ a.new_value ?? '–' }}</span>
+              </td>
+            </tr>
+            <tr v-if="!changes.length">
+              <td colspan="4" class="px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400 italic">No changes recorded.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
 
-    <!-- Emails -->
-    <div v-else class="card">
-      <p v-if="!emails.length" class="muted empty">No emails sent yet.</p>
-      <table v-else>
-        <thead>
-          <tr><th>When</th><th>To</th><th>Recipient</th><th>Subject</th></tr>
-        </thead>
-        <tbody>
-          <tr v-for="e in emails" :key="e.id">
-            <td class="nowrap">{{ when(e.created_at) }}</td>
-            <td>{{ e.email }}</td>
-            <td>{{ e.user_name || '–' }}</td>
-            <td>{{ e.subject }}</td>
-          </tr>
-        </tbody>
-      </table>
+    <!-- Emails Tab -->
+    <div v-else class="card !p-0 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-50/50 dark:bg-slate-800/30">
+            <tr>
+              <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">When</th>
+              <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Recipient</th>
+              <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Subject</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+            <tr v-for="e in emails" :key="e.id" class="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
+              <td class="px-6 py-4 text-xs font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap">{{ when(e.created_at) }}</td>
+              <td class="px-6 py-4">
+                <div class="text-sm font-bold text-slate-700 dark:text-slate-300">{{ e.user_name || '–' }}</div>
+                <div class="text-xs text-slate-400 dark:text-slate-500">{{ e.email }}</div>
+              </td>
+              <td class="px-6 py-4 text-sm font-medium text-slate-600 dark:text-slate-400">{{ e.subject }}</td>
+            </tr>
+            <tr v-if="!emails.length">
+              <td colspan="3" class="px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400 italic">No emails sent yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 </template>
-
-<style scoped>
-.kicker { text-transform: uppercase; letter-spacing: .2em; font-size: .72rem; font-weight: 700; color: var(--accent-ink); margin: 0 0 .4rem; }
-.head h1 { font-size: clamp(2rem, 4vw, 2.6rem); margin-bottom: 1.5rem; }
-.card { padding: 1.5rem; margin-bottom: 1.25rem; }
-.tabs { display: flex; gap: .5rem; margin-bottom: 1rem; }
-.tab { border: 1px solid var(--border-strong); background: var(--surface); border-radius: 999px; padding: .5rem 1rem; font-weight: 600; cursor: pointer; color: var(--ink-soft); }
-.tab.on { background: color-mix(in oklab, var(--accent) 14%, transparent); border-color: var(--accent); color: var(--accent-ink); }
-.filters { display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; }
-.filters .input { width: auto; }
-.count { margin-left: auto; }
-.empty { padding: 1rem 0; }
-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-th { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-mute); padding: .5rem; border-bottom: 1px solid var(--border); }
-td { padding: .55rem .5rem; border-bottom: 1px solid var(--border); vertical-align: top; }
-.nowrap { white-space: nowrap; color: var(--ink-soft); }
-</style>

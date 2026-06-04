@@ -27,7 +27,7 @@ const saving = ref(false);
 function blankForm(): FormState {
   return {
     name: '',
-    color: '#2563eb',
+    color: '#14b8a6',
     deducts_allowance: true,
     auto_approve: true,
     half_day: false,
@@ -104,7 +104,7 @@ function startEdit(t: LeaveType) {
   showAdd.value = false;
   Object.assign(editForm, {
     name: t.name,
-    color: t.color || '#2563eb',
+    color: t.color || '#14b8a6',
     deducts_allowance: t.deducts_allowance,
     auto_approve: t.auto_approve,
     half_day: t.half_day,
@@ -154,153 +154,163 @@ onActivated(load);
 </script>
 
 <template>
-  <div class="rise">
-    <header class="head">
-      <p class="kicker">Configuration</p>
-      <h1>Leave types</h1>
+  <div class="space-y-8">
+    <header>
+      <p class="text-brand-600 font-bold uppercase tracking-widest text-xs mb-1">Configuration</p>
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Leave types</h1>
     </header>
 
-    <div v-if="error" class="alert alert--error">{{ error }}</div>
-    <div v-if="ok" class="alert alert--ok">{{ ok }}</div>
-
-    <div class="card">
-      <div class="bar">
-        <h3>Defined types</h3>
-        <button class="btn" @click="showAdd ? cancelAdd() : openAdd()">
-          {{ showAdd ? 'Cancel' : '+ Add leave type' }}
-        </button>
-      </div>
-
-      <p v-if="loading" class="muted">Loading…</p>
-      <p v-else-if="!types.length" class="muted">No leave types defined yet.</p>
-
-      <ul v-else class="rows">
-        <template v-for="t in types" :key="t.id">
-          <li class="row">
-            <span class="dot" :style="{ background: t.color }"></span>
-            <span class="name">{{ t.name }}</span>
-            <span class="tags">
-              <span v-if="t.deducts_allowance" class="tag">Deducts allowance</span>
-              <span v-if="t.auto_approve" class="tag">Auto-approve</span>
-              <span v-if="t.half_day" class="tag">Half-day</span>
-              <span v-if="t.single_day" class="tag">Single day</span>
-              <span v-if="t.limit_period" class="tag">Max {{ t.limit_count }}/{{ t.limit_period }}</span>
-            </span>
-            <span class="row-actions">
-              <button class="btn btn--ghost sm" @click="startEdit(t)">Edit</button>
-              <button class="btn btn--ghost sm danger" @click="remove(t)">Delete</button>
-            </span>
-          </li>
-
-          <li v-if="editingId === t.id" class="editor">
-            <form class="form" @submit.prevent="submitEdit(t.id)">
-              <div class="field grow">
-                <label>Name</label>
-                <input v-model="editForm.name" class="input" type="text" placeholder="e.g. Holiday" />
-              </div>
-              <div class="field">
-                <label>Color</label>
-                <input v-model="editForm.color" class="input color" type="color" />
-              </div>
-
-              <div class="checks">
-                <label class="check"><input v-model="editForm.deducts_allowance" type="checkbox" /> Deducts allowance</label>
-                <label class="check"><input v-model="editForm.auto_approve" type="checkbox" /> Auto-approve</label>
-                <label class="check"><input v-model="editForm.half_day" type="checkbox" /> Half-day</label>
-                <label class="check"><input v-model="editForm.single_day" type="checkbox" /> Single day</label>
-              </div>
-
-              <div class="field">
-                <label>Limit period</label>
-                <select v-model="editForm.limit_period" class="input">
-                  <option value="none">No limit</option>
-                  <option value="month">Per month</option>
-                  <option value="year">Per year</option>
-                </select>
-              </div>
-              <div v-if="editForm.limit_period !== 'none'" class="field">
-                <label>Max count</label>
-                <input v-model.number="editForm.limit_count" class="input" type="number" min="1" />
-              </div>
-
-              <div class="form-actions">
-                <button class="btn" type="submit" :disabled="saving">{{ saving ? 'Saving…' : 'Save changes' }}</button>
-                <button class="btn btn--ghost" type="button" @click="cancelEdit">Cancel</button>
-              </div>
-            </form>
-          </li>
-        </template>
-      </ul>
+    <div v-if="error" class="p-4 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30 rounded-xl text-sm font-semibold text-red-600 dark:text-red-400">
+      {{ error }}
+    </div>
+    <div v-if="ok" class="p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-900/30 rounded-xl text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+      {{ ok }}
     </div>
 
-    <div v-if="showAdd" class="card">
-      <h3>New leave type</h3>
-      <form class="form" @submit.prevent="submitAdd">
-        <div class="field grow">
-          <label>Name</label>
-          <input v-model="addForm.name" class="input" type="text" placeholder="e.g. Holiday" />
-        </div>
-        <div class="field">
-          <label>Color</label>
-          <input v-model="addForm.color" class="input color" type="color" />
+    <div class="card flex items-center justify-between gap-4">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white">Defined types</h3>
+      <button class="btn btn-primary sm" @click="showAdd ? cancelAdd() : openAdd()">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" v-if="!showAdd"><path d="M12 5v14M5 12h14"/></svg>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" v-else><path d="M18 6 6 18M6 6l12 12"/></svg>
+        {{ showAdd ? 'Cancel' : 'Add leave type' }}
+      </button>
+    </div>
+
+    <!-- Add Form -->
+    <transition name="pop">
+      <div v-if="showAdd" class="card space-y-6 bg-brand-50/30 dark:bg-brand-900/5 border-brand-100 dark:border-brand-900/30">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white">New leave type</h3>
+        <form class="space-y-6" @submit.prevent="submitAdd">
+          <div class="grid sm:grid-cols-2 gap-6">
+            <div class="space-y-1.5">
+              <label class="label">Name</label>
+              <input v-model="addForm.name" class="input" type="text" placeholder="e.g. Holiday" required />
+            </div>
+            <div class="space-y-1.5">
+              <label class="label">Color</label>
+              <div class="flex items-center gap-3">
+                <input v-model="addForm.color" class="w-12 h-10 rounded-lg cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1" type="color" />
+                <code class="text-xs font-mono text-slate-400 uppercase tracking-widest">{{ addForm.color }}</code>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-6">
+            <label v-for="chk in [
+              { key: 'deducts_allowance', label: 'Deducts allowance' },
+              { key: 'auto_approve', label: 'Auto-approve' },
+              { key: 'half_day', label: 'Allow half-days' },
+              { key: 'single_day', label: 'Single day only' }
+            ]" :key="chk.key" class="flex items-center gap-2 cursor-pointer group">
+              <input v-model="(addForm as any)[chk.key]" type="checkbox" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500" />
+              <span class="text-sm font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">{{ chk.label }}</span>
+            </label>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-6 items-end">
+            <div class="space-y-1.5">
+              <label class="label">Limit period</label>
+              <select v-model="addForm.limit_period" class="input">
+                <option value="none">No limit</option>
+                <option value="month">Per month</option>
+                <option value="year">Per year</option>
+              </select>
+            </div>
+            <div v-if="addForm.limit_period !== 'none'" class="space-y-1.5">
+              <label class="label">Max count</label>
+              <input v-model.number="addForm.limit_count" class="input" type="number" min="1" />
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button class="btn btn-primary" type="submit" :disabled="saving">{{ saving ? 'Creating…' : 'Create Leave Type' }}</button>
+            <button class="btn btn-ghost" type="button" @click="cancelAdd">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </transition>
+
+    <div v-if="loading" class="p-12 text-center text-slate-400 animate-pulse font-medium italic">Loading leave types…</div>
+    
+    <div v-else class="space-y-4">
+      <div v-for="t in types" :key="t.id" class="space-y-4">
+        <div class="card !p-4 group hover:border-brand-300 dark:hover:border-brand-800 transition-colors">
+          <div class="flex items-center gap-4">
+            <div class="w-1 h-10 rounded-full" :style="{ background: t.color }"></div>
+            <div class="flex-grow">
+              <div class="flex items-center gap-2">
+                <h4 class="font-bold text-slate-900 dark:text-white">{{ t.name }}</h4>
+                <div class="flex flex-wrap gap-1">
+                  <span v-if="t.deducts_allowance" class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-[0.6rem] font-black text-slate-500 dark:text-slate-400 uppercase tracking-tighter">Deducts allowance</span>
+                  <span v-if="t.auto_approve" class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-[0.6rem] font-black text-slate-500 dark:text-slate-400 uppercase tracking-tighter">Auto-approve</span>
+                  <span v-if="t.half_day" class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-[0.6rem] font-black text-slate-500 dark:text-slate-400 uppercase tracking-tighter">Half-day</span>
+                  <span v-if="t.single_day" class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-[0.6rem] font-black text-slate-500 dark:text-slate-400 uppercase tracking-tighter">Single day</span>
+                  <span v-if="t.limit_period" class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-[0.6rem] font-black text-slate-500 dark:text-slate-400 uppercase tracking-tighter">Max {{ t.limit_count }}/{{ t.limit_period }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+              <button class="btn btn-ghost sm !py-1.5 !px-3" @click="startEdit(t)">Edit</button>
+              <button class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-100 dark:border-slate-800 text-slate-400 hover:text-red-600 hover:border-red-100 dark:hover:border-red-900/30 transition-all" @click="remove(t)" title="Delete Type">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div class="checks">
-          <label class="check"><input v-model="addForm.deducts_allowance" type="checkbox" /> Deducts allowance</label>
-          <label class="check"><input v-model="addForm.auto_approve" type="checkbox" /> Auto-approve</label>
-          <label class="check"><input v-model="addForm.half_day" type="checkbox" /> Half-day</label>
-          <label class="check"><input v-model="addForm.single_day" type="checkbox" /> Single day</label>
-        </div>
+        <!-- Inline Editor -->
+        <transition name="pop">
+          <div v-if="editingId === t.id" class="card !p-6 bg-slate-50/50 dark:bg-slate-900/50 border-brand-200 dark:border-brand-800">
+            <form class="space-y-6" @submit.prevent="submitEdit(t.id)">
+              <div class="grid sm:grid-cols-2 gap-6">
+                <div class="space-y-1.5">
+                  <label class="label">Name</label>
+                  <input v-model="editForm.name" class="input" type="text" placeholder="e.g. Holiday" required />
+                </div>
+                <div class="space-y-1.5">
+                  <label class="label">Color</label>
+                  <div class="flex items-center gap-3">
+                    <input v-model="editForm.color" class="w-12 h-10 rounded-lg cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1" type="color" />
+                    <code class="text-xs font-mono text-slate-400 uppercase tracking-widest">{{ editForm.color }}</code>
+                  </div>
+                </div>
+              </div>
 
-        <div class="field">
-          <label>Limit period</label>
-          <select v-model="addForm.limit_period" class="input">
-            <option value="none">No limit</option>
-            <option value="month">Per month</option>
-            <option value="year">Per year</option>
-          </select>
-        </div>
-        <div v-if="addForm.limit_period !== 'none'" class="field">
-          <label>Max count</label>
-          <input v-model.number="addForm.limit_count" class="input" type="number" min="1" />
-        </div>
+              <div class="flex flex-wrap gap-6">
+                <label v-for="chk in [
+                  { key: 'deducts_allowance', label: 'Deducts allowance' },
+                  { key: 'auto_approve', label: 'Auto-approve' },
+                  { key: 'half_day', label: 'Allow half-days' },
+                  { key: 'single_day', label: 'Single day only' }
+                ]" :key="chk.key" class="flex items-center gap-2 cursor-pointer group">
+                  <input v-model="(editForm as any)[chk.key]" type="checkbox" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500" />
+                  <span class="text-sm font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">{{ chk.label }}</span>
+                </label>
+              </div>
 
-        <div class="form-actions">
-          <button class="btn" type="submit" :disabled="saving">{{ saving ? 'Creating…' : 'Create leave type' }}</button>
-          <button class="btn btn--ghost" type="button" @click="cancelAdd">Cancel</button>
-        </div>
-      </form>
+              <div class="grid sm:grid-cols-2 gap-6 items-end">
+                <div class="space-y-1.5">
+                  <label class="label">Limit period</label>
+                  <select v-model="editForm.limit_period" class="input">
+                    <option value="none">No limit</option>
+                    <option value="month">Per month</option>
+                    <option value="year">Per year</option>
+                  </select>
+                </div>
+                <div v-if="editForm.limit_period !== 'none'" class="space-y-1.5">
+                  <label class="label">Max count</label>
+                  <input v-model.number="editForm.limit_count" class="input" type="number" min="1" />
+                </div>
+              </div>
+
+              <div class="flex gap-2">
+                <button class="btn btn-primary" type="submit" :disabled="saving">{{ saving ? 'Saving…' : 'Save Changes' }}</button>
+                <button class="btn btn-ghost" type="button" @click="cancelEdit">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </transition>
+      </div>
     </div>
   </div>
 </template>
-
-<style scoped>
-.kicker { text-transform: uppercase; letter-spacing: .2em; font-size: .72rem; font-weight: 700; color: var(--accent-ink); margin: 0 0 .4rem; }
-.head h1 { font-size: clamp(2rem, 4vw, 2.6rem); margin-bottom: 1.5rem; }
-.card { padding: 1.5rem; margin-bottom: 1.25rem; }
-.card h3 { font-size: 1.2rem; margin: 0 0 1rem; color: var(--ink); }
-
-.bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
-.bar h3 { margin: 0; }
-
-.rows { list-style: none; margin: 0; padding: 0; }
-.row { display: flex; align-items: center; gap: .75rem; padding: .85rem 0; border-bottom: 1px solid var(--border); }
-.row:last-child { border-bottom: none; }
-.name { font-weight: 600; color: var(--ink); }
-.tags { display: flex; flex-wrap: wrap; gap: .4rem; flex: 1; }
-.row-actions { display: flex; gap: .5rem; flex-shrink: 0; }
-
-
-.editor { padding: 1rem; margin: 0 0 .5rem; background: var(--surface-2); border-radius: 12px; border: 1px solid var(--border); }
-
-.form { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; }
-.field { display: flex; flex-direction: column; gap: .35rem; }
-.field label { font-size: .8rem; font-weight: 600; color: var(--ink-soft); }
-.field.grow { flex: 1; min-width: 200px; }
-.input.color { padding: .2rem; height: 42px; width: 60px; cursor: pointer; }
-
-.checks { display: flex; flex-wrap: wrap; gap: .9rem; align-items: center; flex-basis: 100%; }
-.check { display: flex; align-items: center; gap: .4rem; font-size: .9rem; color: var(--ink); cursor: pointer; }
-
-.form-actions { display: flex; gap: .6rem; flex-basis: 100%; margin-top: .25rem; }
-</style>

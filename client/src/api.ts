@@ -118,6 +118,15 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
+// Public holidays change only via the admin screen, yet the dashboard, calendar
+// and team views each re-fetch them on every visit (they're kept alive). Cache
+// the single request for the session and drop it whenever an admin mutates the
+// holiday list, so navigation between those tabs stops hitting the network.
+let holidaysCache: Promise<{ holidays: Holiday[] }> | null = null;
+function invalidateHolidays() {
+  holidaysCache = null;
+}
+
 export const api = {
   // auth
   authConfig: () => req<{ oidcEnabled: boolean }>('/auth/config'),
@@ -132,7 +141,15 @@ export const api = {
 
   // leave (self)
   leaveTypes: () => req<{ leaveTypes: LeaveType[] }>('/leave-types'),
-  holidays: () => req<{ holidays: Holiday[] }>('/holidays'),
+  holidays: () => {
+    if (!holidaysCache) {
+      holidaysCache = req<{ holidays: Holiday[] }>('/holidays').catch((e) => {
+        holidaysCache = null; // don't cache a failed request
+        throw e;
+      });
+    }
+    return holidaysCache;
+  },
   leaves: () => req<{ leaves: Leave[] }>('/leaves'),
   balance: (year: number) => req<{ balance: Balance }>(`/balance?year=${year}`),
   book: (p: { leaveTypeId: number; start: string; end: string; dayPartStart?: number; dayPartEnd?: number; note?: string }) =>
@@ -185,12 +202,15 @@ export const api = {
   setAllowanceAdjustment: (id: number, year: number, adjustment: number) =>
     req<{ balance: Balance }>(`/users/${id}/allowance`, { method: 'PUT', body: JSON.stringify({ year, adjustment }) }),
 
-  // holidays (admin)
+  // holidays (admin) — each mutation invalidates the read cache above
   createHoliday: (name: string, date: string) =>
-    req<{ holiday: Holiday }>('/holidays', { method: 'POST', body: JSON.stringify({ name, date }) }),
-  deleteHoliday: (id: number) => req<{ ok: true }>(`/holidays/${id}`, { method: 'DELETE' }),
+    req<{ holiday: Holiday }>('/holidays', { method: 'POST', body: JSON.stringify({ name, date }) })
+      .then((r) => (invalidateHolidays(), r)),
+  deleteHoliday: (id: number) =>
+    req<{ ok: true }>(`/holidays/${id}`, { method: 'DELETE' }).then((r) => (invalidateHolidays(), r)),
   importHolidays: (country: string, year: number) =>
-    req<{ imported: number; holidays: Holiday[] }>(`/holidays/import?country=${country}&year=${year}`, { method: 'POST', body: '{}' }),
+    req<{ imported: number; holidays: Holiday[] }>(`/holidays/import?country=${country}&year=${year}`, { method: 'POST', body: '{}' })
+      .then((r) => (invalidateHolidays(), r)),
 
   // leave types (admin)
   createLeaveType: (p: any) => req<{ leaveType: LeaveType }>('/leave-types', { method: 'POST', body: JSON.stringify(p) }),
