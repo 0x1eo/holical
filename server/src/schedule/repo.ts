@@ -16,7 +16,6 @@ export interface ScheduleRow {
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 export type DayKey = (typeof DAYS)[number];
 
-/** Convert a DB row to a JS-weekday-indexed array (0=Sun .. 6=Sat). */
 export function scheduleToWeek(row: ScheduleRow): WeekSchedule {
   return [row.sun, row.mon, row.tue, row.wed, row.thu, row.fri, row.sat];
 }
@@ -36,7 +35,6 @@ export async function getUserSchedule(userId: number): Promise<ScheduleRow | nul
   return rows[0] ?? null;
 }
 
-/** The schedule that applies to a user: their own, else the company default. */
 export async function getEffectiveSchedule(userId: number): Promise<WeekSchedule> {
   const own = await getUserSchedule(userId);
   if (own) return scheduleToWeek(own);

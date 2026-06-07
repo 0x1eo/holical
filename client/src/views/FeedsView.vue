@@ -28,7 +28,7 @@ onActivated(load);
   <div class="space-y-8">
     <header>
       <p class="eyebrow mb-1">Calendar feeds</p>
-      <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Subscribe in your calendar</h1>
+      <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">Subscribe in your calendar</h1>
       <p class="text-slate-500 dark:text-slate-400 mt-2 max-w-2xl">
         Keep time off in sync with the calendar app you already use every day.
       </p>
@@ -58,7 +58,7 @@ onActivated(load);
     <div class="card space-y-6">
       <h3 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Your active feeds</h3>
       <div v-if="!feeds.length" class="py-12 text-center space-y-4">
-        <div class="w-14 h-14 bg-brand-50 dark:bg-brand-500/10 rounded-2xl flex items-center justify-center mx-auto text-brand-400 dark:text-brand-500">
+        <div class="w-14 h-14 bg-brand-50 dark:bg-brand-500/10 rounded-2xl flex items-center justify-center mx-auto text-brand-500 dark:text-brand-400">
           <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         </div>
         <p class="text-sm text-slate-500 dark:text-slate-400">No feeds yet — create one above to get started.</p>

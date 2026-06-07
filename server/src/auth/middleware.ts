@@ -10,7 +10,6 @@ declare global {
   }
 }
 
-/** Load the session user (if any) onto req.currentUser. */
 export async function loadUser(
   req: Request,
   _res: Response,
@@ -19,12 +18,11 @@ export async function loadUser(
   if (req.session.userId) {
     const user = await findById(req.session.userId);
     if (user) req.currentUser = user;
-    else req.session.userId = undefined; // stale session
+    else req.session.userId = undefined;
   }
   next();
 }
 
-/** Gate that returns 401 when there is no authenticated user. */
 export function requireAuth(
   req: Request,
   res: Response,
@@ -36,7 +34,6 @@ export function requireAuth(
   next();
 }
 
-/** Gate that requires an authenticated admin (401 then 403). */
 export function requireAdmin(
   req: Request,
   res: Response,

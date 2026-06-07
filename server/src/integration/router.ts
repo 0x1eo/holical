@@ -6,7 +6,6 @@ import { listAudit } from '../audit/repo.js';
 
 export const integrationRouter = Router();
 
-// Bearer-token auth against the company's integration_api_token.
 async function bearerAuth(req: Request, res: Response, next: NextFunction) {
   const header = req.headers.authorization ?? '';
   const match = /^Bearer\s+(.+)$/i.exec(header);

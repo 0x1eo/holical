@@ -14,10 +14,10 @@ import { RouterLink } from 'vue-router';
         </svg>
       </div>
       <p class="eyebrow mb-2">Error 404</p>
-      <span class="text-[clamp(4.5rem,16vw,9rem)] font-extrabold leading-none tracking-tight text-brand-600 dark:text-brand-500 mb-4 select-none">
+      <span class="text-[clamp(4.5rem,16vw,9rem)] font-bold leading-none tracking-tight text-brand-600 dark:text-brand-500 mb-4 select-none">
         404
       </span>
-      <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-2">
+      <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight mb-2">
         Page not found
       </h1>
       <p class="text-slate-500 dark:text-slate-400 max-w-md mb-8">

@@ -67,7 +67,7 @@ onActivated(load);
     <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
       <div>
         <p class="eyebrow mb-1">Team</p>
-        <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">{{ monthLabel }}</h1>
+        <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">{{ monthLabel }}</h1>
         <p class="text-slate-500 dark:text-slate-400 mt-1">Who is away across the team this month.</p>
       </div>
       <div class="flex items-center gap-2">

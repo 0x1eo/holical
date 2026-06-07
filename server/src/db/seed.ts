@@ -3,16 +3,12 @@ import { fileURLToPath } from 'node:url';
 import { pool, query } from './pool.js';
 import { migrate } from './migrate.js';
 
-// Production seed: the minimum configuration a fresh install needs.
-// No demo users and no public holidays are created; an admin adds those later.
-// An initial admin is bootstrapped only if ADMIN_EMAIL + ADMIN_PASSWORD are set.
-
 export const LEAVE_TYPES = [
   {
     name: 'Annual Leave',
     color: '#2563eb',
     deducts_allowance: true,
-    auto_approve: false, // routed to a supervisor for approval
+    auto_approve: false,
     half_day: false,
     single_day: false,
     limit_period: null as string | null,
@@ -44,7 +40,6 @@ export const LEAVE_TYPES = [
 ];
 
 export async function seed(): Promise<void> {
-  // Company (single row).
   await query(
     `INSERT INTO company (id, name, default_allowance, country, timezone)
      VALUES (1, $1, 22, 'GB', 'Europe/London')
@@ -52,7 +47,6 @@ export async function seed(): Promise<void> {
     [process.env.COMPANY_NAME ?? 'My Company'],
   );
 
-  // Company-wide default schedule: Mon–Fri working, weekend off.
   await query(
     `INSERT INTO schedules (user_id, mon, tue, wed, thu, fri, sat, sun)
      VALUES (NULL, 1,1,1,1,1,0,0)
@@ -76,7 +70,6 @@ export async function seed(): Promise<void> {
     );
   }
 
-  // Optional: bootstrap the first admin from the environment.
   await bootstrapAdmin();
 }
 

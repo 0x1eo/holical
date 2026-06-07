@@ -120,17 +120,12 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
-// Public holidays change only via the admin screen, yet the dashboard, calendar
-// and team views each re-fetch them on every visit (they're kept alive). Cache
-// the single request for the session and drop it whenever an admin mutates the
-// holiday list, so navigation between those tabs stops hitting the network.
 let holidaysCache: Promise<{ holidays: Holiday[] }> | null = null;
 function invalidateHolidays() {
   holidaysCache = null;
 }
 
 export const api = {
-  // auth
   authConfig: () => req<{ oidcEnabled: boolean }>('/auth/config'),
   branding: () => req<{ name: string; brand_color: string; accent_color: string }>('/branding'),
   me: () => req<{ user: User }>('/me'),
@@ -142,12 +137,11 @@ export const api = {
   resetPassword: (token: string, password: string) =>
     req<{ ok: true }>('/auth/reset-password', { method: 'POST', body: JSON.stringify({ token, password }) }),
 
-  // leave (self)
   leaveTypes: () => req<{ leaveTypes: LeaveType[] }>('/leave-types'),
   holidays: () => {
     if (!holidaysCache) {
       holidaysCache = req<{ holidays: Holiday[] }>('/holidays').catch((e) => {
-        holidaysCache = null; // don't cache a failed request
+        holidaysCache = null; // don't cache a rejected promise
         throw e;
       });
     }
@@ -159,7 +153,6 @@ export const api = {
     req<{ leave: Leave; balance: Balance }>('/leaves', { method: 'POST', body: JSON.stringify(p) }),
   deleteLeave: (id: number) => req<{ ok: true }>(`/leaves/${id}`, { method: 'DELETE' }),
 
-  // requests + workflow
   requests: () => req<{ mine: Leave[]; toApprove: Leave[] }>('/requests'),
   approve: (id: number, comment?: string) =>
     req<{ leave: Leave }>(`/leaves/${id}/approve`, { method: 'POST', body: JSON.stringify({ comment }) }),
@@ -171,7 +164,6 @@ export const api = {
   addComment: (id: number, comment: string) =>
     req<{ comments: any[] }>(`/leaves/${id}/comments`, { method: 'POST', body: JSON.stringify({ comment }) }),
 
-  // team + feeds
   team: (start: string, end: string) =>
     req<{ hidden: boolean; members: any[]; leaves: any[] }>(`/team?start=${start}&end=${end}`),
   feeds: () => req<{ feeds: Feed[] }>('/feeds'),
@@ -179,7 +171,6 @@ export const api = {
     req<{ feed: Feed }>('/feeds', { method: 'POST', body: JSON.stringify({ type, name }) }),
   deleteFeed: (id: number) => req<{ ok: true }>(`/feeds/${id}`, { method: 'DELETE' }),
 
-  // company
   company: () => req<{ company: Company }>('/company'),
   updateCompany: (patch: Partial<Company>) =>
     req<{ company: Company }>('/company', { method: 'PUT', body: JSON.stringify(patch) }),
@@ -188,7 +179,6 @@ export const api = {
   clearIntegrationToken: () =>
     req<{ ok: true }>('/company/integration-token', { method: 'DELETE' }),
 
-  // departments
   departments: () => req<{ departments: Department[] }>('/departments'),
   createDepartment: (p: any) => req<{ department: Department }>('/departments', { method: 'POST', body: JSON.stringify(p) }),
   updateDepartment: (id: number, p: any) =>
@@ -197,7 +187,6 @@ export const api = {
     req<{ department: Department }>(`/departments/${id}/supervisors`, { method: 'PUT', body: JSON.stringify({ userIds }) }),
   deleteDepartment: (id: number) => req<{ ok: true }>(`/departments/${id}`, { method: 'DELETE' }),
 
-  // users (admin)
   users: () => req<{ users: UserListItem[] }>('/users'),
   createUser: (p: any) => req<{ user: User }>('/users', { method: 'POST', body: JSON.stringify(p) }),
   updateUser: (id: number, p: any) => req<{ user: User }>(`/users/${id}`, { method: 'PUT', body: JSON.stringify(p) }),
@@ -205,7 +194,6 @@ export const api = {
   setAllowanceAdjustment: (id: number, year: number, adjustment: number) =>
     req<{ balance: Balance }>(`/users/${id}/allowance`, { method: 'PUT', body: JSON.stringify({ year, adjustment }) }),
 
-  // holidays (admin) — each mutation invalidates the read cache above
   createHoliday: (name: string, date: string) =>
     req<{ holiday: Holiday }>('/holidays', { method: 'POST', body: JSON.stringify({ name, date }) })
       .then((r) => (invalidateHolidays(), r)),
@@ -215,19 +203,16 @@ export const api = {
     req<{ imported: number; holidays: Holiday[] }>(`/holidays/import?country=${country}&year=${year}`, { method: 'POST', body: '{}' })
       .then((r) => (invalidateHolidays(), r)),
 
-  // leave types (admin)
   createLeaveType: (p: any) => req<{ leaveType: LeaveType }>('/leave-types', { method: 'POST', body: JSON.stringify(p) }),
   updateLeaveType: (id: number, p: any) => req<{ leaveType: LeaveType }>(`/leave-types/${id}`, { method: 'PUT', body: JSON.stringify(p) }),
   deleteLeaveType: (id: number) => req<{ ok: true }>(`/leave-types/${id}`, { method: 'DELETE' }),
 
-  // schedule (admin)
   schedule: (userId?: number) => req<{ company: any; user: any }>(`/schedule${userId ? `?userId=${userId}` : ''}`),
   updateCompanySchedule: (days: any) => req<{ schedule: any }>('/schedule/company', { method: 'PUT', body: JSON.stringify(days) }),
   updateUserSchedule: (id: number, days: any) => req<{ schedule: any }>(`/schedule/user/${id}`, { method: 'PUT', body: JSON.stringify(days) }),
   deleteUserSchedule: (id: number) => req<{ ok: true }>(`/schedule/user/${id}`, { method: 'DELETE' }),
   carryOver: (fromYear: number) => req<{ results: any[] }>(`/allowance/carry-over?fromYear=${fromYear}`, { method: 'POST', body: '{}' }),
 
-  // reports + audit (admin)
   reportAllowance: (year: number, department?: number) =>
     req<{ rows: any[] }>(`/reports/allowance?year=${year}${department ? `&department=${department}` : ''}`),
   reportLeaves: (start: string, end: string, department?: number) =>

@@ -1,7 +1,4 @@
--- HoliCal schema (single-company install). migrate.ts can drop & recreate.
--- NOTE: users.department_id and departments.boss_id are intentionally NOT
--- DB-level foreign keys (they reference each other circularly); the app layer
--- maintains integrity. Everything else uses real FKs.
+-- users.department_id and departments.boss_id are intentionally NOT DB-level FKs (circular reference); app layer maintains integrity.
 
 CREATE TABLE IF NOT EXISTS company (
   id            SERIAL PRIMARY KEY,
@@ -10,14 +7,14 @@ CREATE TABLE IF NOT EXISTS company (
   timezone      TEXT NOT NULL DEFAULT 'Europe/London',
   date_format   TEXT NOT NULL DEFAULT 'YYYY-MM-DD',
   default_allowance     NUMERIC(5,1) NOT NULL DEFAULT 22,
-  carry_over            NUMERIC(5,1) NOT NULL DEFAULT 0, -- max days carried over
+  carry_over            NUMERIC(5,1) NOT NULL DEFAULT 0,
   is_team_view_hidden   BOOLEAN NOT NULL DEFAULT FALSE,
-  share_all_absences    BOOLEAN NOT NULL DEFAULT FALSE,  -- everyone sees everyone
-  is_readonly           BOOLEAN NOT NULL DEFAULT FALSE,  -- block new requests
+  share_all_absences    BOOLEAN NOT NULL DEFAULT FALSE,
+  is_readonly           BOOLEAN NOT NULL DEFAULT FALSE,
   company_wide_message  TEXT,
   integration_api_token TEXT,
-  brand_color   TEXT NOT NULL DEFAULT '#14b8a6', -- primary brand colour (hex)
-  accent_color  TEXT NOT NULL DEFAULT '#8b5cf6', -- secondary accent colour (hex)
+  brand_color   TEXT NOT NULL DEFAULT '#2552a0',
+  accent_color  TEXT NOT NULL DEFAULT '#0e7490',
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -28,11 +25,11 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash TEXT,                        -- null for OIDC-only accounts
   oidc_sub      TEXT UNIQUE,
   is_admin      BOOLEAN NOT NULL DEFAULT FALSE,
-  auto_approve  BOOLEAN NOT NULL DEFAULT FALSE, -- this user's leave is auto-approved
+  auto_approve  BOOLEAN NOT NULL DEFAULT FALSE,
   allowance     NUMERIC(5,1),                -- per-user override; null -> dept/company
-  department_id INTEGER,                      -- soft ref -> departments.id
+  department_id INTEGER,                      -- soft ref -> departments.id (no FK)
   start_date    DATE NOT NULL DEFAULT '2026-01-01',
-  end_date      DATE,                         -- when set & past -> deactivated
+  end_date      DATE,
   activated     BOOLEAN NOT NULL DEFAULT TRUE,
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -43,7 +40,7 @@ CREATE TABLE IF NOT EXISTS departments (
   allowance     NUMERIC(5,1) NOT NULL DEFAULT 22,
   include_public_holidays BOOLEAN NOT NULL DEFAULT TRUE,
   is_accrued_allowance    BOOLEAN NOT NULL DEFAULT FALSE,
-  boss_id       INTEGER,                      -- soft ref -> users.id (manager)
+  boss_id       INTEGER,                      -- soft ref -> users.id (no FK)
   sort_order    INTEGER NOT NULL DEFAULT 0,
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -59,7 +56,7 @@ CREATE TABLE IF NOT EXISTS leave_types (
   name             TEXT NOT NULL UNIQUE,
   color            TEXT NOT NULL DEFAULT '#2563eb',
   deducts_allowance BOOLEAN NOT NULL DEFAULT TRUE,
-  auto_approve     BOOLEAN NOT NULL DEFAULT TRUE,   -- this type skips approval
+  auto_approve     BOOLEAN NOT NULL DEFAULT TRUE,
   half_day         BOOLEAN NOT NULL DEFAULT FALSE,
   single_day       BOOLEAN NOT NULL DEFAULT FALSE,
   limit_period     TEXT,                            -- 'month' | 'year' | null
@@ -83,16 +80,14 @@ CREATE TABLE IF NOT EXISTS leaves (
   day_part_end   SMALLINT NOT NULL DEFAULT 1,
   working_days  NUMERIC(5,1) NOT NULL,
   status        TEXT NOT NULL DEFAULT 'approved', -- new|approved|rejected|pended_revoke|canceled
-  note          TEXT,                          -- requester comment
+  note          TEXT,
   approver_id   INTEGER REFERENCES users(id),
   decided_at    TIMESTAMPTZ,
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
   CHECK (date_end >= date_start)
 );
 
--- Work schedule: one row per user; the row with user_id IS NULL is the
--- company-wide default. Each weekday: 1 whole day, 0 non-working,
--- 2 morning only, 3 afternoon only.
+-- user_id IS NULL row is the company-wide default. Weekday values: 1 whole, 0 non-working, 2 morning, 3 afternoon.
 CREATE TABLE IF NOT EXISTS schedules (
   id      SERIAL PRIMARY KEY,
   user_id INTEGER UNIQUE REFERENCES users(id) ON DELETE CASCADE,
@@ -165,7 +160,6 @@ CREATE INDEX IF NOT EXISTS idx_leaves_dates ON leaves(date_start, date_end);
 CREATE INDEX IF NOT EXISTS idx_users_department ON users(department_id);
 CREATE INDEX IF NOT EXISTS idx_audit_entity ON audit(entity_type, entity_id);
 
--- Additive migrations for existing installs (CREATE TABLE above is a no-op once
--- the table exists, so new columns are introduced here too).
-ALTER TABLE company ADD COLUMN IF NOT EXISTS brand_color  TEXT NOT NULL DEFAULT '#14b8a6';
-ALTER TABLE company ADD COLUMN IF NOT EXISTS accent_color TEXT NOT NULL DEFAULT '#8b5cf6';
+-- New columns must be added here too: CREATE TABLE above is a no-op on existing installs.
+ALTER TABLE company ADD COLUMN IF NOT EXISTS brand_color  TEXT NOT NULL DEFAULT '#2552a0';
+ALTER TABLE company ADD COLUMN IF NOT EXISTS accent_color TEXT NOT NULL DEFAULT '#0e7490';

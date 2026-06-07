@@ -20,12 +20,11 @@ export function sessionMiddleware() {
       httpOnly: true,
       sameSite: 'lax',
       secure: config.secureCookies,
-      maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
+      maxAge: 1000 * 60 * 60 * 24 * 7,
     },
   });
 }
 
-// Augment session typing.
 declare module 'express-session' {
   interface SessionData {
     userId?: number;

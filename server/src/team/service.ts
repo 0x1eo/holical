@@ -11,7 +11,6 @@ export interface TeamMember {
   department_name: string | null;
 }
 
-/** Users visible to `viewer` for team purposes. */
 export async function teamMembers(viewer: User): Promise<TeamMember[]> {
   const company = await getCompany();
   const all = viewer.is_admin || company.share_all_absences;
@@ -19,7 +18,6 @@ export async function teamMembers(viewer: User): Promise<TeamMember[]> {
   let where = 'WHERE u.activated = TRUE';
   if (!all) {
     if (viewer.department_id == null) {
-      // No department and not sharing -> just the viewer.
       params.push(viewer.id);
       where += ` AND u.id = $${params.length}`;
     } else {
@@ -88,7 +86,6 @@ export async function getTeamView(
   return { hidden: false, members, leaves };
 }
 
-/** Approved-style leaves for one user in a window (used by the personal feed). */
 export async function userLeavesForFeed(userId: number, start: string, end: string) {
   return leavesForUsers([userId], start, end);
 }

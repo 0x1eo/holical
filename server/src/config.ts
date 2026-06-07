@@ -19,8 +19,6 @@ export const config = {
   databaseUrl:
     process.env.DATABASE_URL ??
     'postgres://holical:holical@localhost:5432/holical',
-  // Resolve the built SPA directory relative to the server package root.
-  // A getter so tests can override CLIENT_DIST at runtime.
   get clientDist() {
     return path.resolve(__dirname, '..', process.env.CLIENT_DIST ?? '../client/dist');
   },
@@ -41,11 +39,8 @@ export const config = {
       );
     },
   },
-  // Default annual allowance for newly provisioned users.
   defaultAllowance: 22,
-  // Public base URL used in email links.
   baseUrl: process.env.BASE_URL ?? 'http://localhost:3000',
-  // Secure cookies: explicit override, else on only when serving over HTTPS.
   get secureCookies() {
     if (process.env.SECURE_COOKIES !== undefined) {
       return bool(process.env.SECURE_COOKIES);
@@ -53,7 +48,6 @@ export const config = {
     return (process.env.BASE_URL ?? '').startsWith('https');
   },
   smtp: {
-    // If url/host unset, emails are logged to console + recorded only (no send).
     url: process.env.SMTP_URL ?? '',
     from: process.env.MAIL_FROM ?? 'HoliCal <no-reply@holical.local>',
     get enabled() {

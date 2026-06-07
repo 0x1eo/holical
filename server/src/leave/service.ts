@@ -11,7 +11,6 @@ import { getCompany } from '../company/repo.js';
 import { canApprove, approversForUser } from '../departments/repo.js';
 import { getEffectiveSchedule } from '../schedule/repo.js';
 
-// Leave lifecycle statuses (legacy parity).
 export const STATUS = {
   NEW: 'new',
   APPROVED: 'approved',
@@ -20,7 +19,6 @@ export const STATUS = {
   CANCELED: 'canceled',
 } as const;
 
-// Statuses that consume allowance / occupy the calendar.
 const ACTIVE_STATUSES = [STATUS.NEW, STATUS.APPROVED, STATUS.PENDED_REVOKE];
 
 export interface LeaveRow {
@@ -34,7 +32,7 @@ export interface LeaveRow {
   date_end: string;
   day_part_start: number;
   day_part_end: number;
-  working_days: string; // numeric comes back as string from pg
+  working_days: string; // pg returns numeric as string
   status: string;
   note: string | null;
   approver_id: number | null;
@@ -79,7 +77,6 @@ export async function getLeaveById(id: number): Promise<LeaveRow | null> {
   return rows[0] ?? null;
 }
 
-/** Working days used against the annual allowance for a given calendar year. */
 export async function getUsedAllowance(
   userId: number,
   year: number,
@@ -164,7 +161,6 @@ export async function bookLeave(args: BookArgs): Promise<LeaveRow> {
     remainingAllowance: balance.remaining,
   });
 
-  // Auto-approve if the user or the leave type allows it.
   const autoApprove = user.auto_approve || type.auto_approve;
   const status = autoApprove ? STATUS.APPROVED : STATUS.NEW;
 
@@ -190,8 +186,6 @@ export async function bookLeave(args: BookArgs): Promise<LeaveRow> {
   return rows[0];
 }
 
-// --- Workflow actions ---
-
 export class LeaveActionError extends Error {
   constructor(
     public status: number,
@@ -213,7 +207,6 @@ async function setStatus(
   return (await getLeaveById(leaveId))!;
 }
 
-/** Approve a pending (new) request, or a pended-revoke (-> canceled). */
 export async function approveLeave(leaveId: number, approver: { id: number; is_admin: boolean }) {
   const leave = await getLeaveById(leaveId);
   if (!leave) throw new LeaveActionError(404, 'Leave not found.');
@@ -224,7 +217,6 @@ export async function approveLeave(leaveId: number, approver: { id: number; is_a
     return setStatus(leaveId, STATUS.APPROVED, approver.id);
   }
   if (leave.status === STATUS.PENDED_REVOKE) {
-    // Approving a revoke request removes the leave from the calendar.
     return setStatus(leaveId, STATUS.CANCELED, approver.id);
   }
   throw new LeaveActionError(409, 'This request is not awaiting a decision.');
@@ -240,13 +232,11 @@ export async function rejectLeave(leaveId: number, approver: { id: number; is_ad
     return setStatus(leaveId, STATUS.REJECTED, approver.id);
   }
   if (leave.status === STATUS.PENDED_REVOKE) {
-    // Rejecting a revoke request keeps the leave approved.
     return setStatus(leaveId, STATUS.APPROVED, approver.id);
   }
   throw new LeaveActionError(409, 'This request is not awaiting a decision.');
 }
 
-/** Owner cancels their own request (whether pending or approved). */
 export async function cancelLeave(leaveId: number, userId: number) {
   const leave = await getLeaveById(leaveId);
   if (!leave) throw new LeaveActionError(404, 'Leave not found.');
@@ -257,10 +247,6 @@ export async function cancelLeave(leaveId: number, userId: number) {
   return setStatus(leaveId, STATUS.CANCELED, null);
 }
 
-/**
- * Owner revokes an approved leave. If the user/type auto-approves, it is
- * cancelled immediately; otherwise it goes to PENDED_REVOKE for a supervisor.
- */
 export async function revokeLeave(leaveId: number, userId: number) {
   const leave = await getLeaveById(leaveId);
   if (!leave) throw new LeaveActionError(404, 'Leave not found.');
@@ -282,12 +268,9 @@ export async function deleteLeave(userId: number, leaveId: number): Promise<bool
   return (rowCount ?? 0) > 0;
 }
 
-// --- Requests view ---
-
 export async function getRequests(user: { id: number; is_admin: boolean }) {
   const mine = await getUserLeaves(user.id);
 
-  // Leaves awaiting this user's decision: those whose owner is approved by them.
   let toApprove: LeaveRow[] = [];
   const { rows } = await query<LeaveRow>(
     `SELECT l.*, lt.name AS type_name, lt.color, u.name AS user_name
@@ -310,8 +293,6 @@ export async function getRequests(user: { id: number; is_admin: boolean }) {
   }
   return { mine, toApprove };
 }
-
-// --- Comments ---
 
 export async function addComment(leaveId: number, userId: number, comment: string) {
   await query(

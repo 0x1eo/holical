@@ -152,7 +152,7 @@ onActivated(loadAll);
     <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
       <div>
         <p class="eyebrow mb-1">{{ year }} overview</p>
-        <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+        <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">
           Welcome, {{ auth.user?.name.split(' ')[0] }}.
         </h1>
         <p class="text-slate-500 dark:text-slate-400 mt-1">Track your balance, review bookings, and request time off.</p>
@@ -161,12 +161,7 @@ onActivated(loadAll);
 
     <div class="grid lg:grid-cols-12 gap-8 items-start">
       <div class="lg:col-span-5 space-y-8">
-        <!-- Balance Card -->
         <article class="card flex items-center gap-8 overflow-hidden relative shadow-soft hover:shadow-soft-lg transition-shadow">
-          <!-- Decorative subtle ring in background -->
-          <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-brand-500/5 rounded-full blur-3xl" aria-hidden="true"></div>
-          <div class="absolute -left-12 -top-12 w-36 h-36 bg-accent-500/5 rounded-full blur-3xl" aria-hidden="true"></div>
-
           <div class="relative flex-shrink-0">
             <svg class="w-32 h-32 transform -rotate-90">
               <circle
@@ -193,7 +188,7 @@ onActivated(loadAll);
               />
             </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span class="text-3xl font-black text-slate-900 dark:text-white leading-none">{{ balance?.remaining ?? '–' }}</span>
+              <span class="text-3xl font-bold text-slate-900 dark:text-white leading-none">{{ balance?.remaining ?? '–' }}</span>
               <span class="text-[0.6rem] font-bold uppercase tracking-tighter text-slate-400 dark:text-slate-500 mt-1">days left</span>
             </div>
           </div>
@@ -213,7 +208,6 @@ onActivated(loadAll);
           </div>
         </article>
 
-        <!-- Bookings List -->
         <section class="card space-y-6 shadow-soft hover:shadow-soft-lg transition-shadow">
           <div class="flex items-center justify-between">
             <h3 class="text-lg font-bold text-slate-900 dark:text-white">Your bookings</h3>
@@ -269,7 +263,6 @@ onActivated(loadAll);
         </section>
       </div>
 
-      <!-- Booking Form -->
       <article class="lg:col-span-7 card shadow-soft hover:shadow-soft-lg transition-shadow">
         <p class="eyebrow mb-1">Request</p>
         <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-6">Book time off</h3>

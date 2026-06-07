@@ -13,7 +13,7 @@ const { theme, toggle } = useTheme();
     <span
       aria-hidden="true"
       :class="theme === 'dark' ? 'translate-x-6' : 'translate-x-0'"
-      class="pointer-events-none flex items-center justify-center h-6 w-6 transform rounded-full bg-white dark:bg-slate-900 shadow ring-0 transition duration-300 ease-in-out text-slate-400 dark:text-brand-400"
+      class="pointer-events-none flex items-center justify-center h-6 w-6 transform rounded-full bg-white dark:bg-slate-900 shadow ring-0 transition duration-300 ease-in-out text-slate-500 dark:text-brand-400"
     >
       <svg v-if="theme === 'dark'" viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor">
         <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />

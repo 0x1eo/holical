@@ -37,13 +37,11 @@ const STATUS_BADGE: Record<string, string> = {
 const departments = ref<Department[]>([]);
 const error = ref('');
 
-// allowance report
 const allowanceYear = ref<number>(currentYear);
 const allowanceDept = ref<string>('');
 const allowanceRows = ref<AllowanceRow[]>([]);
 const allowanceLoading = ref(false);
 
-// leaves report
 const leavesStart = ref<string>(`${currentYear}-01-01`);
 const leavesEnd = ref<string>(`${currentYear}-12-31`);
 const leavesDept = ref<string>('');
@@ -109,7 +107,7 @@ onActivated(async () => {
   <div class="space-y-12">
     <header>
       <p class="eyebrow mb-1">Insights</p>
-      <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Reports</h1>
+      <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">Reports</h1>
       <p class="text-slate-500 dark:text-slate-400 mt-2">Allowance usage and leave activity across the team — filter, review and export.</p>
     </header>
 
@@ -117,7 +115,6 @@ onActivated(async () => {
       {{ error }}
     </div>
 
-    <!-- Allowance Report Section -->
     <section class="space-y-6">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div class="flex items-center gap-3">
@@ -199,7 +196,6 @@ onActivated(async () => {
       </div>
     </section>
 
-    <!-- Leaves Report Section -->
     <section class="space-y-6">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div class="flex items-center gap-3">
@@ -287,7 +283,7 @@ onActivated(async () => {
         </template>
 
         <div v-else class="p-20 text-center space-y-4">
-          <div class="w-12 h-12 bg-accent-50 dark:bg-accent-500/10 rounded-2xl flex items-center justify-center mx-auto text-accent-400 dark:text-accent-500">
+          <div class="w-12 h-12 bg-accent-50 dark:bg-accent-500/10 rounded-2xl flex items-center justify-center mx-auto text-accent-500 dark:text-accent-400">
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
           </div>
           <p class="text-sm text-slate-400 dark:text-slate-500 font-medium">Choose a range and run the report.</p>

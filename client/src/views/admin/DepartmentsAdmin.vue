@@ -151,7 +151,7 @@ onActivated(load);
   <div class="space-y-8">
     <header>
       <p class="eyebrow mb-1">Structure</p>
-      <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Departments</h1>
+      <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">Departments</h1>
       <p class="text-slate-500 dark:text-slate-400 mt-1">Manage teams, allowances and supervisors.</p>
     </header>
 
@@ -207,11 +207,11 @@ onActivated(load);
           </div>
           <div class="flex flex-wrap gap-6">
             <label class="flex items-center gap-2 cursor-pointer group">
-              <input type="checkbox" v-model="addForm.include_public_holidays" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500" />
+              <input type="checkbox" v-model="addForm.include_public_holidays" class="w-4 h-4 rounded-md text-brand-600 focus:ring-brand-500" />
               <span class="text-sm font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">Include public holidays</span>
             </label>
             <label class="flex items-center gap-2 cursor-pointer group">
-              <input type="checkbox" v-model="addForm.is_accrued_allowance" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500" />
+              <input type="checkbox" v-model="addForm.is_accrued_allowance" class="w-4 h-4 rounded-md text-brand-600 focus:ring-brand-500" />
               <span class="text-sm font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">Accrued allowance</span>
             </label>
           </div>
@@ -228,11 +228,11 @@ onActivated(load);
         <table class="w-full text-left border-collapse">
           <thead class="bg-slate-50/50 dark:bg-slate-800/30 border-b border-slate-100 dark:border-slate-800">
             <tr>
-              <th class="px-6 py-4 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Name</th>
-              <th class="px-6 py-4 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Allowance</th>
-              <th class="px-6 py-4 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Manager</th>
-              <th class="px-6 py-4 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Members</th>
-              <th class="px-6 py-4 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider text-right">Actions</th>
+              <th class="px-6 py-4 text-[0.65rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Name</th>
+              <th class="px-6 py-4 text-[0.65rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Allowance</th>
+              <th class="px-6 py-4 text-[0.65rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Manager</th>
+              <th class="px-6 py-4 text-[0.65rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Members</th>
+              <th class="px-6 py-4 text-[0.65rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider text-right">Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
@@ -283,7 +283,6 @@ onActivated(load);
       </div>
     </div>
 
-    <!-- Edit Section -->
     <transition name="pop">
       <div v-if="editingId != null" class="card space-y-8 border-brand-200 dark:border-brand-800 shadow-soft-lg">
         <div class="flex items-center justify-between gap-4">
@@ -316,11 +315,11 @@ onActivated(load);
           </div>
           <div class="flex flex-wrap gap-6">
             <label class="flex items-center gap-2 cursor-pointer group">
-              <input type="checkbox" v-model="editForm.include_public_holidays" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500" />
+              <input type="checkbox" v-model="editForm.include_public_holidays" class="w-4 h-4 rounded-md text-brand-600 focus:ring-brand-500" />
               <span class="text-sm font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">Include public holidays</span>
             </label>
             <label class="flex items-center gap-2 cursor-pointer group">
-              <input type="checkbox" v-model="editForm.is_accrued_allowance" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500" />
+              <input type="checkbox" v-model="editForm.is_accrued_allowance" class="w-4 h-4 rounded-md text-brand-600 focus:ring-brand-500" />
               <span class="text-sm font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">Accrued allowance</span>
             </label>
           </div>
@@ -348,7 +347,7 @@ onActivated(load);
                 type="checkbox"
                 :checked="editSupervisors.includes(u.id)"
                 @change="toggleSupervisor(u.id)"
-                class="w-4 h-4 rounded text-accent-600 focus:ring-accent-500"
+                class="w-4 h-4 rounded-md text-accent-600 focus:ring-accent-500"
               />
               <span class="text-xs font-medium text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors truncate">{{ u.name }}</span>
             </label>

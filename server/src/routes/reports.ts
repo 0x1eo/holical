@@ -52,8 +52,6 @@ reportsRouter.get('/reports/leaves', requireAdmin, async (req, res) => {
   );
 });
 
-// --- Audit views ---
-
 reportsRouter.get('/audit', requireAdmin, async (req, res) => {
   const entityType = req.query.entityType ? String(req.query.entityType) : undefined;
   const limit = Math.min(500, Number(req.query.limit) || 100);

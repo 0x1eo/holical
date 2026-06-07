@@ -29,16 +29,14 @@ async function onSubmit() {
 
 <template>
   <div class="min-h-screen flex">
-    <!-- Left Hero Section (Hidden on small screens) -->
     <aside class="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-slate-50 dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 flex-col p-12 justify-between">
-      <!-- Decorative background -->
-      <div class="absolute inset-0 z-0 pointer-events-none opacity-20 dark:opacity-10" aria-hidden="true">
-        <div class="absolute top-[-10%] right-[-10%] w-96 h-96 bg-accent-400 rounded-full blur-[120px]"></div>
-        <div class="absolute bottom-[-10%] left-[-10%] w-96 h-96 bg-brand-600 rounded-full blur-[120px]"></div>
+      <div class="absolute inset-0 z-0 pointer-events-none" aria-hidden="true">
+        <div class="absolute -top-32 -right-32 w-[32rem] h-[32rem] rounded-full bg-brand-500/[0.07] dark:bg-brand-500/10 blur-[120px]"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent to-slate-100/40 dark:to-slate-900/30"></div>
       </div>
 
-      <div class="relative z-10 flex items-center gap-2.5 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-        <svg class="w-10 h-10 text-brand-600" viewBox="0 0 32 32" aria-hidden="true">
+      <div class="relative z-10 flex items-center gap-2.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <svg class="w-10 h-10 text-brand-600 dark:text-brand-400" viewBox="0 0 32 32" aria-hidden="true">
           <path
             d="M16 3 5.5 7v7.4C5.5 20.5 9.8 25.1 16 26.7c6.2-1.6 10.5-6.2 10.5-12.3V7L16 3Z"
             fill="currentColor"
@@ -52,13 +50,13 @@ async function onSubmit() {
             stroke-linejoin="round"
           />
         </svg>
-        <span>Holi<span class="text-brand-600">Cal</span></span>
+        <span>Holi<span class="text-brand-600 dark:text-brand-400">Cal</span></span>
       </div>
 
       <div class="relative z-10 max-w-lg">
         <p class="eyebrow mb-4">Leave management</p>
-        <h1 class="text-5xl xl:text-6xl font-extrabold text-slate-900 dark:text-white leading-[1.1] tracking-tight mb-6">
-          Plan and request<br />your <span class="text-brand-600">time off.</span>
+        <h1 class="text-4xl xl:text-5xl font-bold text-slate-900 dark:text-white leading-[1.12] tracking-tight mb-6">
+          Plan and request<br />your <span class="text-brand-600 dark:text-brand-400">time off.</span>
         </h1>
         <p class="text-lg text-slate-600 dark:text-slate-400 leading-relaxed">
           Your team's leave and holiday calendar — annual leave, half-days and birthday leave, costed in working days and routed through your team's approval process.
@@ -73,7 +71,6 @@ async function onSubmit() {
       </div>
     </aside>
 
-    <!-- Right Login Section -->
     <main class="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12 relative bg-white dark:bg-slate-950">
       <div class="absolute top-8 right-8">
         <ThemeToggle />
@@ -82,7 +79,7 @@ async function onSubmit() {
       <div class="w-full max-w-md">
         <div class="mb-10 text-center lg:text-left">
           <p class="eyebrow mb-1">Welcome back</p>
-          <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-2">Sign in</h2>
+          <h2 class="text-3xl font-bold text-slate-900 dark:text-white tracking-tight mb-2">Sign in</h2>
           <p class="text-slate-500 dark:text-slate-400">Access your account to manage your time off.</p>
         </div>
 
@@ -116,7 +113,7 @@ async function onSubmit() {
           <template v-if="auth.oidcEnabled">
             <div class="relative flex items-center py-4">
               <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
-              <span class="flex-shrink mx-4 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">or</span>
+              <span class="flex-shrink mx-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">or</span>
               <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
             </div>
             

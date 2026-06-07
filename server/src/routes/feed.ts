@@ -10,7 +10,6 @@ import { buildIcal } from '../feeds/ical.js';
 
 export const feedRouter = Router();
 
-// Public, token-authenticated iCal endpoint: /feed/:token/ical.ics
 feedRouter.get('/:token/ical.ics', async (req, res) => {
   const feed = await getFeedByToken(req.params.token);
   if (!feed) return res.status(404).type('text/plain').send('Feed not found');

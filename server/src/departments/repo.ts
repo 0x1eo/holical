@@ -122,7 +122,6 @@ export async function setSupervisors(
   });
 }
 
-/** All users who can approve a given user's leave: dept boss + supervisors. */
 export async function approversForUser(userId: number): Promise<number[]> {
   const { rows } = await query<{ approver_id: number }>(
     `SELECT d.boss_id AS approver_id
@@ -137,7 +136,6 @@ export async function approversForUser(userId: number): Promise<number[]> {
   return rows.map((r) => r.approver_id).filter((id) => id !== userId);
 }
 
-/** Whether `approverId` may approve `subjectUserId`'s leave. */
 export async function canApprove(
   approverId: number,
   subjectUserId: number,

@@ -10,7 +10,7 @@ export interface User {
   oidc_sub: string | null;
   is_admin: boolean;
   auto_approve: boolean;
-  allowance: number | null; // per-user override; null -> department/company
+  allowance: number | null;
   department_id: number | null;
   start_date: string;
   end_date: string | null;
@@ -45,10 +45,6 @@ export async function findByOidcSub(sub: string): Promise<User | null> {
   return rows[0] ?? null;
 }
 
-/**
- * Effective base annual allowance for a user:
- * per-user override -> department allowance -> company default.
- */
 export async function effectiveAllowance(user: User): Promise<number> {
   if (user.allowance != null) return Number(user.allowance);
   if (user.department_id != null) {
@@ -180,7 +176,6 @@ export async function searchUsers(q: string): Promise<UserListItem[]> {
   return rows;
 }
 
-/** Find a user by OIDC subject; link by email or auto-provision on first login. */
 export async function upsertOidcUser(claims: {
   sub: string;
   email?: string;

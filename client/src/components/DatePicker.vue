@@ -24,7 +24,6 @@ function parse(s: string) {
 const todayIso = iso(new Date());
 const cursor = ref(start.value ? parse(start.value) : new Date());
 
-// follow the selection if it lands outside the current month
 watch(start, (s) => {
   if (s) cursor.value = parse(s);
 });
@@ -208,7 +207,7 @@ const summary = computed(() => {
       </template>
     </div>
 
-    <p class="mt-4 flex items-center justify-center gap-1.5 text-[0.7rem] text-slate-400 dark:text-slate-500 text-center">
+    <p class="mt-4 flex items-center justify-center gap-1.5 text-[0.7rem] text-slate-400 dark:text-slate-400 text-center">
       <span class="inline-block w-2 h-2 rounded-full bg-accent-300 dark:bg-accent-500/50"></span>
       Weekends and public holidays can’t be booked.
     </p>

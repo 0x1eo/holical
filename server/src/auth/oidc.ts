@@ -3,10 +3,6 @@ import { config } from '../config.js';
 
 let cachedClient: Client | null = null;
 
-/**
- * Lazily discover the OIDC provider (Authentik exposes a standard
- * /.well-known/openid-configuration under its issuer URL) and build a client.
- */
 export async function getOidcClient(): Promise<Client> {
   if (cachedClient) return cachedClient;
   if (!config.oidc.enabled) {

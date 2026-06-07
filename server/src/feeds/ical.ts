@@ -3,12 +3,12 @@ import dayjs from 'dayjs';
 export interface IcalEvent {
   uid: string;
   summary: string;
-  start: string; // YYYY-MM-DD
-  end: string; // YYYY-MM-DD (inclusive)
+  start: string;
+  end: string;
 }
 
 function fold(line: string): string {
-  // RFC5545 line folding at 75 octets (approx by chars).
+  // RFC5545 line folding at 75 octets.
   if (line.length <= 75) return line;
   const parts: string[] = [];
   let s = line;

@@ -18,8 +18,6 @@ import { recordAudit } from '../audit/repo.js';
 
 export const configRouter = Router();
 
-// =================== Bank / public holidays ===================
-
 const holidaySchema = z.object({
   name: z.string().min(1),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -72,8 +70,6 @@ configRouter.post('/holidays/import', requireAdmin, async (req, res) => {
   const { rows } = await query('SELECT id, name, date FROM public_holidays ORDER BY date');
   res.json({ imported: items.length, country, supported: SUPPORTED_COUNTRIES, holidays: rows });
 });
-
-// =================== Leave types ===================
 
 const leaveTypeSchema = z.object({
   name: z.string().min(1),
@@ -136,8 +132,6 @@ configRouter.delete('/leave-types/:id', requireAdmin, async (req, res) => {
   res.json({ ok: true });
 });
 
-// =================== Work schedules ===================
-
 const scheduleSchema = z.object({
   mon: z.number().int().min(0).max(3).optional(),
   tue: z.number().int().min(0).max(3).optional(),
@@ -151,7 +145,6 @@ const scheduleSchema = z.object({
 configRouter.get('/schedule', requireAuth, async (req, res) => {
   const company = await getCompanySchedule();
   const userId = req.query.userId ? Number(req.query.userId) : req.currentUser!.id;
-  // Non-admins can only read their own schedule.
   const target = req.currentUser!.is_admin ? userId : req.currentUser!.id;
   const user = await getUserSchedule(target);
   res.json({ company, user });
@@ -174,8 +167,6 @@ configRouter.delete('/schedule/user/:id', requireAdmin, async (req, res) => {
   res.json({ ok: true });
 });
 
-// =================== Allowance adjustment + carry-over ===================
-
 configRouter.put('/users/:id/allowance', requireAdmin, async (req, res) => {
   const parsed = z
     .object({ year: z.number().int(), adjustment: z.number() })
@@ -192,8 +183,6 @@ configRouter.put('/users/:id/allowance', requireAdmin, async (req, res) => {
   res.json({ balance: await getBalance(Number(req.params.id), parsed.data.year) });
 });
 
-// Carry remaining allowance from `fromYear` into `fromYear+1`, capped by the
-// company carry-over limit. Runs for every user.
 configRouter.post('/allowance/carry-over', requireAdmin, async (req, res) => {
   const fromYear = Number(req.query.fromYear ?? req.body?.fromYear) || new Date().getUTCFullYear() - 1;
   const company = await getCompany();

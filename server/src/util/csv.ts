@@ -1,4 +1,3 @@
-/** Serialize an array of flat objects to CSV using the given column order. */
 export function toCsv(rows: Record<string, unknown>[], columns: string[]): string {
   const escape = (v: unknown): string => {
     if (v === null || v === undefined) return '';

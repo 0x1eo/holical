@@ -1,8 +1,7 @@
 import pg from 'pg';
 import { config } from '../config.js';
 
-// Postgres returns DATE columns as JS Date objects in local time, which causes
-// off-by-one bugs. Parse type 1082 (date) as a plain YYYY-MM-DD string instead.
+// Parse Postgres DATE (type 1082) as a YYYY-MM-DD string; default JS Date parsing causes local-time off-by-one bugs.
 pg.types.setTypeParser(1082, (val) => val);
 
 export const pool = new pg.Pool({ connectionString: config.databaseUrl });

@@ -1,5 +1,3 @@
-// Built-in fixed-date public holiday presets per country. Movable feasts
-// (Easter etc.) are intentionally omitted; admins can add them by hand.
 type Preset = { name: string; month: number; day: number };
 
 const PRESETS: Record<string, Preset[]> = {

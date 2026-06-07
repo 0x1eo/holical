@@ -42,7 +42,6 @@ export async function notifyLeaveRequested(
   requester: { id: number; email: string; name: string },
 ): Promise<void> {
   const auto = leave.status === 'approved';
-  // Requester confirmation.
   await sendMail({
     to: requester.email,
     userId: requester.id,
@@ -54,7 +53,6 @@ export async function notifyLeaveRequested(
   });
 
   if (auto) return;
-  // Notify approvers.
   const approverIds = await approversForUser(requester.id);
   for (const a of await emailsForUsers(approverIds)) {
     await sendMail({

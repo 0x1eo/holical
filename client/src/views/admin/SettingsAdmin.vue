@@ -25,13 +25,11 @@ const form = reactive({
   accent_color: DEFAULT_ACCENT,
 });
 
-// Curated starting points for the colour pickers.
-const BRAND_PRESETS = ['#14b8a6', '#2563eb', '#0ea5e9', '#6366f1', '#f43f5e', '#f97316', '#10b981', '#0f172a'];
-const ACCENT_PRESETS = ['#8b5cf6', '#ec4899', '#f59e0b', '#06b6d4', '#84cc16', '#ef4444', '#3b82f6', '#64748b'];
+const BRAND_PRESETS = ['#2552a0', '#2563eb', '#0ea5e9', '#0f766e', '#6366f1', '#f43f5e', '#10b981', '#0f172a'];
+const ACCENT_PRESETS = ['#0e7490', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#84cc16', '#64748b'];
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
-// Last persisted colours, so an unsaved live-preview can be reverted on leave.
 const savedBrand = ref(DEFAULT_BRAND);
 const savedAccent = ref(DEFAULT_ACCENT);
 const brandingDirty = computed(
@@ -40,7 +38,6 @@ const brandingDirty = computed(
 
 const brandOn = computed(() => readableOn(form.brand_color));
 
-// Live-preview the whole app while the admin tweaks the pickers.
 watch(
   () => [form.brand_color, form.accent_color] as const,
   ([b, a]) => {
@@ -56,7 +53,7 @@ function resetBranding() {
 async function saveBranding() {
   clearMessages();
   if (!HEX.test(form.brand_color) || !HEX.test(form.accent_color)) {
-    error.value = 'Colours must be 6-digit hex values like #14b8a6.';
+    error.value = 'Colours must be 6-digit hex values like #2552a0.';
     return;
   }
   try {
@@ -72,7 +69,6 @@ async function saveBranding() {
   }
 }
 
-// Revert any unsaved live preview back to the persisted colours when leaving.
 onDeactivated(() => {
   if (brandingDirty.value) applyBranding(savedBrand.value, savedAccent.value);
 });
@@ -190,8 +186,8 @@ async function disableToken() {
 <template>
   <div class="space-y-12">
     <header>
-      <p class="text-brand-600 font-bold uppercase tracking-widest text-xs mb-1">Administration</p>
-      <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Company settings</h1>
+      <p class="text-brand-600 dark:text-brand-400 font-bold uppercase tracking-widest text-xs mb-1">Administration</p>
+      <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">Company settings</h1>
     </header>
 
     <div v-if="error" class="p-4 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30 rounded-xl text-sm font-semibold text-red-600 dark:text-red-400">
@@ -207,7 +203,6 @@ async function disableToken() {
     </div>
 
     <div v-else class="space-y-10">
-      <!-- Brand & appearance -->
       <section class="card space-y-8">
         <div class="flex items-start justify-between gap-4 flex-wrap">
           <div>
@@ -220,7 +215,6 @@ async function disableToken() {
         </div>
 
         <div class="grid lg:grid-cols-2 gap-8">
-          <!-- Pickers -->
           <div class="space-y-8">
             <div v-for="picker in [
               { key: 'brand_color', label: 'Primary colour', presets: BRAND_PRESETS },
@@ -241,7 +235,7 @@ async function disableToken() {
                   maxlength="7"
                   spellcheck="false"
                   v-model="(form as any)[picker.key]"
-                  placeholder="#14b8a6"
+                  placeholder="#2552a0"
                 />
               </div>
               <div class="flex flex-wrap gap-2">
@@ -265,7 +259,6 @@ async function disableToken() {
             </div>
           </div>
 
-          <!-- Live preview -->
           <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 p-6 space-y-5">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2 font-bold tracking-tight text-slate-900 dark:text-white">
@@ -304,7 +297,6 @@ async function disableToken() {
         </div>
       </section>
 
-      <!-- General Section -->
       <section class="card space-y-8">
         <h2 class="text-xl font-bold text-slate-900 dark:text-white">General Configuration</h2>
         <form class="space-y-6" @submit.prevent="saveGeneral">
@@ -338,7 +330,6 @@ async function disableToken() {
         </form>
       </section>
 
-      <!-- Policies Section -->
       <section class="card space-y-8">
         <h2 class="text-xl font-bold text-slate-900 dark:text-white">Policies & Messaging</h2>
         <form class="space-y-8" @submit.prevent="savePolicies">
@@ -348,7 +339,7 @@ async function disableToken() {
               { key: 'share_all_absences', label: 'Share all absences across company' },
               { key: 'is_readonly', label: 'Enable Read-only mode' }
             ]" :key="chk.key" class="flex items-center gap-3 cursor-pointer group">
-              <input type="checkbox" v-model="(form as any)[chk.key]" class="w-5 h-5 rounded text-brand-600 focus:ring-brand-500" />
+              <input type="checkbox" v-model="(form as any)[chk.key]" class="w-5 h-5 rounded-md text-brand-600 focus:ring-brand-500" />
               <span class="text-sm font-semibold text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">{{ chk.label }}</span>
             </label>
           </div>
@@ -365,7 +356,6 @@ async function disableToken() {
       </section>
 
       <div class="grid lg:grid-cols-2 gap-8">
-        <!-- Carry-over Section -->
         <section class="card space-y-6">
           <h2 class="text-xl font-bold text-slate-900 dark:text-white">Allowance Carry-over</h2>
           <p class="text-sm text-slate-500 dark:text-slate-400">
@@ -383,7 +373,6 @@ async function disableToken() {
           </p>
         </section>
 
-        <!-- Integration API Section -->
         <section class="card space-y-6">
           <h2 class="text-xl font-bold text-slate-900 dark:text-white">Integration API</h2>
           <p class="text-sm text-slate-500 dark:text-slate-400">
@@ -397,7 +386,7 @@ async function disableToken() {
                 {{ integrationToken }}
               </code>
               <span v-else class="text-sm text-slate-400 italic">No token active</span>
-              <span v-if="integrationToken" class="flex-shrink-0 px-2 py-0.5 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 rounded text-[0.6rem] font-black uppercase">Active</span>
+              <span v-if="integrationToken" class="flex-shrink-0 px-2 py-0.5 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 rounded text-[0.6rem] font-bold uppercase">Active</span>
             </div>
           </div>
           <div class="flex gap-2">

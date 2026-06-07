@@ -22,10 +22,6 @@ export async function recordAudit(e: AuditEntry): Promise<void> {
   );
 }
 
-/**
- * Diff two flat objects and record an audit row per changed attribute.
- * Only keys present in `fields` are compared.
- */
 export async function auditChanges(
   entityType: string,
   entityId: number,

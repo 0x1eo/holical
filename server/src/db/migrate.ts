@@ -5,7 +5,7 @@ import { pool } from './pool.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// Drop in dependency-safe order (children before parents).
+// Order matters: drop children before parents.
 const TABLES = [
   'password_resets',
   'user_feeds',
@@ -27,7 +27,7 @@ export async function dropAll(): Promise<void> {
   for (const t of TABLES) {
     await pool.query(`DROP TABLE IF EXISTS ${t} CASCADE`);
   }
-  // session table created by connect-pg-simple
+  // session table created by connect-pg-simple (not in TABLES)
   await pool.query('DROP TABLE IF EXISTS "session" CASCADE');
 }
 
@@ -36,7 +36,6 @@ export async function migrate(): Promise<void> {
   await pool.query(sql);
 }
 
-// Run directly: `tsx src/db/migrate.ts [--reset]`
 const isMain = process.argv[1] === fileURLToPath(import.meta.url);
 if (isMain) {
   const reset = process.argv.includes('--reset');

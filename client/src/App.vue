@@ -3,9 +3,11 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter, RouterLink, RouterView } from 'vue-router';
 import ThemeToggle from './components/ThemeToggle.vue';
 import { auth, logout } from './stores/auth';
+import { branding, PRODUCT_NAME } from './stores/branding';
 
 const route = useRoute();
 const router = useRouter();
+const year = new Date().getFullYear();
 
 const showShell = computed(
   () => !!auth.user && !['login', 'forgot', 'reset'].includes(route.name as string),
@@ -44,7 +46,7 @@ async function onLogout() {
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
       <div class="flex items-center gap-8">
         <RouterLink :to="{ name: 'dashboard' }" class="group flex items-center gap-2.5 text-xl font-bold tracking-tight text-slate-900 dark:text-white rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40">
-          <svg class="w-8 h-8 text-brand-600 transition-transform duration-200 group-hover:scale-105" viewBox="0 0 32 32" aria-hidden="true">
+          <svg class="w-8 h-8 text-brand-600 dark:text-brand-400 transition-transform duration-200 group-hover:scale-105" viewBox="0 0 32 32" aria-hidden="true">
             <path
               d="M16 3 5.5 7v7.4C5.5 20.5 9.8 25.1 16 26.7c6.2-1.6 10.5-6.2 10.5-12.3V7L16 3Z"
               fill="currentColor"
@@ -58,7 +60,7 @@ async function onLogout() {
               stroke-linejoin="round"
             />
           </svg>
-          <span>Holi<span class="text-brand-600">Cal</span></span>
+          <span>Holi<span class="text-brand-600 dark:text-brand-400">Cal</span></span>
         </RouterLink>
 
         <nav class="hidden md:flex items-center gap-1">
@@ -80,7 +82,7 @@ async function onLogout() {
             {{ link.label }}
           </RouterLink>
 
-          <div v-if="isAdmin" ref="dropdown" class="relative" @mouseleave="adminOpen = false">
+          <div v-if="isAdmin" ref="dropdown" class="relative">
             <button
               class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/40"
               :class="adminOpen
@@ -143,8 +145,20 @@ async function onLogout() {
       </transition>
     </RouterView>
   </main>
+
+  <footer v-if="showShell" class="mt-auto border-t border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4 text-brand-600 dark:text-brand-400" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 3 5.5 7v7.4C5.5 20.5 9.8 25.1 16 26.7c6.2-1.6 10.5-6.2 10.5-12.3V7L16 3Z" fill="currentColor" />
+          <path d="M11 16.2l3.4 3.4L21 12.8" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="font-semibold text-slate-600 dark:text-slate-400">© {{ year }} {{ branding.name }}</span>
+      </div>
+      <p class="text-slate-500 dark:text-slate-400">{{ PRODUCT_NAME }} · Leave &amp; absence management</p>
+    </div>
+  </footer>
 </template>
 
 <style>
-/* Global fade and pop transitions are in main.css */
 </style>

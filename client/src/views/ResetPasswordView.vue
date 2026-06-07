@@ -27,10 +27,8 @@ async function submit() {
 
 <template>
   <div class="min-h-screen flex items-center justify-center p-6 bg-slate-50 dark:bg-slate-950 relative overflow-hidden">
-    <!-- Decorative background -->
-    <div class="absolute inset-0 z-0 pointer-events-none opacity-20 dark:opacity-10" aria-hidden="true">
-      <div class="absolute top-[-10%] right-[-10%] w-96 h-96 bg-accent-400 rounded-full blur-[120px]"></div>
-      <div class="absolute bottom-[-10%] left-[-10%] w-96 h-96 bg-brand-600 rounded-full blur-[120px]"></div>
+    <div class="absolute inset-0 z-0 pointer-events-none" aria-hidden="true">
+      <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[34rem] h-[34rem] rounded-full bg-brand-500/[0.06] dark:bg-brand-500/10 blur-[120px]"></div>
     </div>
 
     <div class="absolute top-8 right-8 z-20">
@@ -39,18 +37,18 @@ async function submit() {
 
     <div class="w-full max-w-md relative z-10">
       <div class="mb-8 text-center">
-        <RouterLink :to="{ name: 'dashboard' }" class="inline-flex items-center gap-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-white mb-8">
-          <svg class="w-8 h-8 text-brand-600" viewBox="0 0 32 32" aria-hidden="true">
+        <RouterLink :to="{ name: 'dashboard' }" class="inline-flex items-center gap-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-white mb-8 rounded-xl px-2 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30">
+          <svg class="w-8 h-8 text-brand-600 dark:text-brand-400" viewBox="0 0 32 32" aria-hidden="true">
             <path d="M16 3 5.5 7v7.4C5.5 20.5 9.8 25.1 16 26.7c6.2-1.6 10.5-6.2 10.5-12.3V7L16 3Z" fill="currentColor" />
             <path d="M11 16.2l3.4 3.4L21 12.8" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
-          <span>Holi<span class="text-brand-600">Cal</span></span>
+          <span>Holi<span class="text-brand-600 dark:text-brand-400">Cal</span></span>
         </RouterLink>
       </div>
 
       <div class="card p-8 sm:p-10">
         <p class="eyebrow mb-1">Account recovery</p>
-        <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-2">Set new password</h1>
+        <h1 class="text-3xl font-bold text-slate-900 dark:text-white tracking-tight mb-2">Set new password</h1>
         <p class="text-slate-500 dark:text-slate-400 mb-8">Choose a secure password for your account.</p>
 
         <div v-if="!token" class="notice notice-error mb-6 flex items-start gap-3" role="alert">

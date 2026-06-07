@@ -16,8 +16,6 @@ import { auditChanges, recordAudit } from '../audit/repo.js';
 
 export const adminRouter = Router();
 
-// --- Company settings ---
-
 adminRouter.get('/company', requireAuth, async (req, res) => {
   const c = await getCompany();
   const safe: Record<string, unknown> = {
@@ -82,8 +80,6 @@ adminRouter.delete('/company/integration-token', requireAdmin, async (_req, res)
   await setIntegrationToken(null);
   res.json({ ok: true });
 });
-
-// --- Departments ---
 
 adminRouter.get('/departments', requireAuth, async (_req, res) => {
   res.json({ departments: await listDepartments() });

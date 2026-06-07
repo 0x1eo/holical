@@ -46,7 +46,7 @@ onActivated(loadChanges);
   <div class="space-y-8">
     <header>
       <p class="eyebrow mb-1">Compliance</p>
-      <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Audit log</h1>
+      <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">Audit log</h1>
       <p class="text-slate-500 dark:text-slate-400 mt-1">Track every record change and outbound email across the workspace.</p>
     </header>
 
@@ -71,7 +71,6 @@ onActivated(loadChanges);
       {{ error }}
     </div>
 
-    <!-- Changes Tab -->
     <div v-if="tab === 'changes'" class="card !p-0 overflow-hidden">
       <div class="p-4 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3">
@@ -87,10 +86,10 @@ onActivated(loadChanges);
         <table class="w-full text-left border-collapse">
           <thead class="bg-slate-50/50 dark:bg-slate-800/30">
             <tr>
-              <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">When</th>
-              <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Who</th>
-              <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Entity</th>
-              <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Change</th>
+              <th class="px-6 py-3 text-[0.65rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">When</th>
+              <th class="px-6 py-3 text-[0.65rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Who</th>
+              <th class="px-6 py-3 text-[0.65rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Entity</th>
+              <th class="px-6 py-3 text-[0.65rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Change</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
@@ -124,15 +123,14 @@ onActivated(loadChanges);
       </div>
     </div>
 
-    <!-- Emails Tab -->
     <div v-else class="card !p-0 overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead class="bg-slate-50/50 dark:bg-slate-800/30">
             <tr>
-              <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">When</th>
-              <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Recipient</th>
-              <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Subject</th>
+              <th class="px-6 py-3 text-[0.65rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">When</th>
+              <th class="px-6 py-3 text-[0.65rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Recipient</th>
+              <th class="px-6 py-3 text-[0.65rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Subject</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 dark:divide-slate-800">

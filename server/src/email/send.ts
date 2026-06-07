@@ -8,8 +8,7 @@ function getTransport(): Transporter {
   if (transporter) return transporter;
   transporter = config.smtp.enabled
     ? nodemailer.createTransport(config.smtp.url)
-    : // In dev/test we don't really send; just build a JSON envelope.
-      nodemailer.createTransport({ jsonTransport: true });
+    : nodemailer.createTransport({ jsonTransport: true });
   return transporter;
 }
 
@@ -30,13 +29,10 @@ export interface Mail {
   userId?: number | null;
   subject: string;
   title: string;
-  body: string; // inner HTML
+  body: string;
 }
 
-/**
- * Send an email (or log it in dev) and always record it to email_audit.
- * Never throws: a failed notification must not break the request that triggered it.
- */
+// Never throws: a failed notification must not break the triggering request.
 export async function sendMail(mail: Mail): Promise<void> {
   const html = SHELL(mail.title, mail.body);
   try {

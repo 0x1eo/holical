@@ -17,7 +17,6 @@ import { notifyNewUser } from '../email/notify.js';
 
 export const usersRouter = Router();
 
-// Mounted at /api/users. Admin only.
 usersRouter.use(requireAdmin);
 
 usersRouter.get('/', async (_req, res) => {
@@ -90,7 +89,7 @@ usersRouter.put('/:id', async (req, res) => {
   const before = await findById(id);
   if (!before) return res.status(404).json({ error: 'User not found.' });
 
-  // Guard: don't strip admin/deactivate the last active admin.
+  // Guard: keep at least one active admin.
   const losingAdmin =
     (parsed.data.is_admin === false || parsed.data.activated === false) &&
     before.is_admin &&

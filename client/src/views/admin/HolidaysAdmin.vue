@@ -87,7 +87,7 @@ onActivated(load)
   <div class="space-y-8">
     <header>
       <p class="eyebrow mb-1">Calendar</p>
-      <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Bank holidays</h1>
+      <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">Bank holidays</h1>
       <p class="text-slate-500 dark:text-slate-400 mt-1">Manage the public and bank holidays that count against everyone's calendar.</p>
     </header>
 
@@ -99,7 +99,6 @@ onActivated(load)
     </div>
 
     <div class="grid lg:grid-cols-2 gap-8">
-      <!-- Add Holiday Form -->
       <section class="card space-y-6 transition-shadow hover:shadow-soft-lg">
         <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-3">
           <span class="w-9 h-9 inline-flex items-center justify-center rounded-xl bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-brand-400">
@@ -122,7 +121,6 @@ onActivated(load)
         </form>
       </section>
 
-      <!-- Import Defaults Form -->
       <section class="card space-y-6 transition-shadow hover:shadow-soft-lg">
         <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-3">
           <span class="w-9 h-9 inline-flex items-center justify-center rounded-xl bg-accent-50 dark:bg-accent-500/10 text-accent-600 dark:text-accent-400">
@@ -150,7 +148,6 @@ onActivated(load)
       </section>
     </div>
 
-    <!-- Holidays List -->
     <section class="card !p-0 overflow-hidden">
       <div class="p-4 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
         <h2 class="text-lg font-bold text-slate-900 dark:text-white">Active holidays</h2>
@@ -161,9 +158,9 @@ onActivated(load)
         <table class="w-full text-left border-collapse">
           <thead class="bg-slate-50/50 dark:bg-slate-800/30">
             <tr>
-              <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Date</th>
-              <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Name</th>
-              <th class="px-6 py-3 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider text-right">Actions</th>
+              <th class="px-6 py-3 text-[0.65rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Date</th>
+              <th class="px-6 py-3 text-[0.65rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Name</th>
+              <th class="px-6 py-3 text-[0.65rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider text-right">Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 dark:divide-slate-800">

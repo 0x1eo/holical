@@ -29,7 +29,7 @@ import {
 
 export const leaveRouter = Router();
 
-// Every route here requires auth; applied per-route so unknown /api paths still 404.
+// Per-route auth so unknown /api paths still 404.
 leaveRouter.get('/leave-types', requireAuth, async (_req, res) => {
   res.json({ leaveTypes: await getLeaveTypes() });
 });
@@ -92,8 +92,6 @@ leaveRouter.delete('/leaves/:id', requireAuth, async (req, res) => {
   res.json({ ok: true });
 });
 
-// --- Requests + workflow ---
-
 leaveRouter.get('/requests', requireAuth, async (req, res) => {
   res.json(await getRequests(req.currentUser!));
 });
@@ -108,7 +106,6 @@ function handleAction(fn: ActorFn, notifyDecision?: 'approved' | 'rejected' | 'c
       if (req.body?.comment) {
         await addComment(id, req.currentUser.id, String(req.body.comment));
       }
-      // Email the requester about the decision (if it's not their own action).
       if (notifyDecision && leave && leave.user_id !== req.currentUser.id) {
         const requester = await findById(leave.user_id);
         if (requester) {
@@ -138,8 +135,6 @@ leaveRouter.post('/leaves/:id/approve', requireAuth, handleAction((id, u) => app
 leaveRouter.post('/leaves/:id/reject', requireAuth, handleAction((id, u) => rejectLeave(id, u), 'rejected'));
 leaveRouter.post('/leaves/:id/cancel', requireAuth, handleAction((id, u) => cancelLeave(id, u.id)));
 leaveRouter.post('/leaves/:id/revoke', requireAuth, handleAction((id, u) => revokeLeave(id, u.id)));
-
-// --- Comments ---
 
 leaveRouter.get('/leaves/:id/comments', requireAuth, async (req, res) => {
   const id = Number(req.params.id);

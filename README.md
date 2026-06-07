@@ -157,14 +157,24 @@ auto-provisioned (if enabled) with the default 22-day allowance.
 
 ---
 
-## Theme
+## Theme & branding
 
-HoliCal ships a light and a dark theme: warm cream with espresso ink in light,
-and deep espresso with an amber accent in dark. The dark theme is designed in its
-own right rather than being an inversion of the light one. The choice is applied
-before paint (an inline script in `index.html`) to avoid flashes, respects
-`prefers-color-scheme`, and is persisted to `localStorage` via the header toggle.
-See `client/src/composables/useTheme.ts` and `client/src/styles/main.css`.
+HoliCal ships a light and a dark theme on a neutral slate surface, with a calm,
+enterprise-leaning visual language (crisp panels, hairline borders, restrained
+type). The choice is applied before paint (an inline script in `index.html`) to
+avoid flashes, respects `prefers-color-scheme`, and is persisted to
+`localStorage` via the header toggle. See `client/src/composables/useTheme.ts`
+and `client/src/styles/main.css`.
+
+The **brand** and **accent** colours are runtime-configurable per deployment, so
+the same generic codebase can wear any company's identity. An admin sets a single
+hex for each in **Admin → Settings**; `client/src/lib/palette.ts` derives a full
+50→950 ramp from each anchor and writes them to `:root` as CSS custom properties,
+recolouring the entire UI with no rebuild. The shipped defaults are a brand-neutral
+professional blue (`#2552a0`) and a calm cyan (`#0e7490`) — both chosen to meet
+WCAG AA contrast — and mirror the `company` table defaults so the first paint is
+already correct. `GET /api/branding` exposes the company name and colours
+(non-sensitive) for the login screen and pre-auth paint.
 
 ---
 

@@ -10,7 +10,6 @@ const success = ref('');
 
 const currentYear = new Date().getFullYear();
 
-// add form
 const showAdd = ref(false);
 const addForm = ref({
   email: '',
@@ -22,7 +21,6 @@ const addForm = ref({
   auto_approve: false,
 });
 
-// edit state
 const editingId = ref<number | null>(null);
 const editForm = ref({
   name: '',
@@ -34,7 +32,6 @@ const editForm = ref({
   activated: false,
 });
 
-// allowance adjustment per-edit
 const adjustYear = ref<number>(currentYear);
 const adjustValue = ref<string>('');
 
@@ -167,7 +164,7 @@ const userCount = computed(() => users.value.length);
   <div class="space-y-8">
     <header>
       <p class="eyebrow mb-1">People</p>
-      <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Users</h1>
+      <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">Users</h1>
       <p class="text-slate-500 dark:text-slate-400 mt-1">Manage team members, departments and leave allowances.</p>
     </header>
 
@@ -255,10 +252,10 @@ const userCount = computed(() => users.value.length);
         <table class="w-full text-left border-collapse">
           <thead class="bg-slate-50/50 dark:bg-slate-800/30 border-b border-slate-100 dark:border-slate-800">
             <tr>
-              <th class="px-6 py-4 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">User</th>
-              <th class="px-6 py-4 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Department</th>
-              <th class="px-6 py-4 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Status</th>
-              <th class="px-6 py-4 text-[0.65rem] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider text-right">Actions</th>
+              <th class="px-6 py-4 text-[0.65rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">User</th>
+              <th class="px-6 py-4 text-[0.65rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Department</th>
+              <th class="px-6 py-4 text-[0.65rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Status</th>
+              <th class="px-6 py-4 text-[0.65rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider text-right">Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
@@ -299,7 +296,6 @@ const userCount = computed(() => users.value.length);
                 </td>
               </tr>
 
-              <!-- Inline Editor -->
               <transition name="pop">
                 <tr v-if="editingId === u.id" class="bg-slate-50/50 dark:bg-slate-900/50">
                   <td colspan="4" class="px-6 py-8">
@@ -345,7 +341,7 @@ const userCount = computed(() => users.value.length);
                       <div class="pt-8 border-t border-slate-200 dark:border-slate-800 space-y-4">
                         <div class="flex items-center gap-2">
                           <span class="w-1.5 h-1.5 rounded-full bg-accent-500"></span>
-                          <h4 class="text-xs font-black text-accent-600 dark:text-accent-400 uppercase tracking-widest">Manual Allowance Adjustment</h4>
+                          <h4 class="text-xs font-bold text-accent-600 dark:text-accent-400 uppercase tracking-widest">Manual Allowance Adjustment</h4>
                         </div>
                         <div class="flex items-end gap-4 max-w-lg">
                           <div class="space-y-1.5">

@@ -47,13 +47,10 @@ authRouter.get('/me', requireAuth, (req, res) => {
   res.json({ user: toPublic(req.currentUser!) });
 });
 
-// Tells the SPA whether to render the "Sign in with SSO" button.
 authRouter.get('/auth/config', (_req, res) => {
   res.json({ oidcEnabled: config.oidc.enabled });
 });
 
-// Public branding (no auth) so the login screen and first paint are themed with
-// the company's colours/name. Only non-sensitive presentation fields.
 authRouter.get('/branding', async (_req, res) => {
   const c = await getCompany();
   res.json({
@@ -62,8 +59,6 @@ authRouter.get('/branding', async (_req, res) => {
     accent_color: c.accent_color,
   });
 });
-
-// --- Password reset ---
 
 authRouter.post('/auth/forgot-password', async (req, res) => {
   const parsed = z.object({ email: z.string().email() }).safeParse(req.body);
@@ -99,8 +94,6 @@ authRouter.post('/auth/reset-password', async (req, res) => {
   await query('DELETE FROM password_resets WHERE user_id=$1', [user.id]);
   res.json({ ok: true });
 });
-
-// --- OIDC (Authentik) ---
 
 authRouter.get('/auth/oidc/login', async (req, res) => {
   if (!config.oidc.enabled) {

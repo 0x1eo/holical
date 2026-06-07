@@ -27,7 +27,7 @@ const saving = ref(false);
 function blankForm(): FormState {
   return {
     name: '',
-    color: '#14b8a6',
+    color: '#2552a0',
     deducts_allowance: true,
     auto_approve: true,
     half_day: false,
@@ -104,7 +104,7 @@ function startEdit(t: LeaveType) {
   showAdd.value = false;
   Object.assign(editForm, {
     name: t.name,
-    color: t.color || '#14b8a6',
+    color: t.color || '#2552a0',
     deducts_allowance: t.deducts_allowance,
     auto_approve: t.auto_approve,
     half_day: t.half_day,
@@ -157,7 +157,7 @@ onActivated(load);
   <div class="space-y-8">
     <header>
       <p class="eyebrow mb-1">Configuration</p>
-      <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Leave types</h1>
+      <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">Leave types</h1>
       <p class="text-slate-500 dark:text-slate-400 mt-1.5">Define the categories of leave your team can request and how each one behaves.</p>
     </header>
 
@@ -180,7 +180,6 @@ onActivated(load);
       </button>
     </div>
 
-    <!-- Add Form -->
     <transition name="pop">
       <div v-if="showAdd" class="card space-y-6 bg-brand-50/30 dark:bg-brand-900/5 border-brand-100 dark:border-brand-900/30">
         <div class="flex items-center gap-2.5">
@@ -211,7 +210,7 @@ onActivated(load);
               { key: 'half_day', label: 'Allow half-days' },
               { key: 'single_day', label: 'Single day only' }
             ]" :key="chk.key" class="flex items-center gap-2.5 cursor-pointer group rounded-xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 px-3.5 py-2.5 hover:border-brand-300 dark:hover:border-brand-700 transition-colors">
-              <input v-model="(addForm as any)[chk.key]" type="checkbox" class="w-4 h-4 rounded text-brand-600 focus-visible:ring-2 focus-visible:ring-brand-500/40" />
+              <input v-model="(addForm as any)[chk.key]" type="checkbox" class="w-4 h-4 rounded-md text-brand-600 focus-visible:ring-2 focus-visible:ring-brand-500/40" />
               <span class="text-sm font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">{{ chk.label }}</span>
             </label>
           </div>
@@ -284,7 +283,6 @@ onActivated(load);
           </div>
         </div>
 
-        <!-- Inline Editor -->
         <transition name="pop">
           <div v-if="editingId === t.id" class="card !p-6 bg-slate-50/50 dark:bg-slate-900/50 border-brand-200 dark:border-brand-800">
             <div class="flex items-center justify-between mb-6">
@@ -318,7 +316,7 @@ onActivated(load);
                   { key: 'half_day', label: 'Allow half-days' },
                   { key: 'single_day', label: 'Single day only' }
                 ]" :key="chk.key" class="flex items-center gap-2.5 cursor-pointer group rounded-xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 px-3.5 py-2.5 hover:border-brand-300 dark:hover:border-brand-700 transition-colors">
-                  <input v-model="(editForm as any)[chk.key]" type="checkbox" class="w-4 h-4 rounded text-brand-600 focus-visible:ring-2 focus-visible:ring-brand-500/40" />
+                  <input v-model="(editForm as any)[chk.key]" type="checkbox" class="w-4 h-4 rounded-md text-brand-600 focus-visible:ring-2 focus-visible:ring-brand-500/40" />
                   <span class="text-sm font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">{{ chk.label }}</span>
                 </label>
               </div>

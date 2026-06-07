@@ -45,7 +45,7 @@ onActivated(load);
   <div class="space-y-8">
     <header>
       <p class="eyebrow mb-1">Requests</p>
-      <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Time off requests</h1>
+      <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">Time off requests</h1>
       <p class="text-slate-500 dark:text-slate-400 mt-1">Track your own leave and act on requests awaiting your decision.</p>
     </header>
 

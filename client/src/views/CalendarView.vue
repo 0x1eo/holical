@@ -104,14 +104,14 @@ function readableOn(hex: string): string {
     <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
       <div>
         <p class="eyebrow mb-1">Calendar</p>
-        <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">{{ monthLabel }}</h1>
+        <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">{{ monthLabel }}</h1>
         <p class="text-slate-500 dark:text-slate-400 mt-1">Leave and public holidays at a glance.</p>
       </div>
       <div class="flex items-center gap-2">
         <button class="w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40" @click="shift(-1)" aria-label="Previous month">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
         </button>
-        <button class="btn btn-ghost !py-2 sm !text-xs !font-black uppercase tracking-widest" @click="today">Today</button>
+        <button class="btn btn-ghost !py-2 sm !text-xs !font-bold uppercase tracking-widest" @click="today">Today</button>
         <button class="w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40" @click="shift(1)" aria-label="Next month">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
         </button>
@@ -147,7 +147,7 @@ function readableOn(hex: string): string {
             ]"
           >
             <span
-              class="text-xs sm:text-sm font-black"
+              class="text-xs sm:text-sm font-bold"
               :class="c.iso === todayIso
                 ? 'inline-flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 -ml-0.5 rounded-full bg-brand-600 text-white'
                 : 'text-slate-900 dark:text-white'"
@@ -162,7 +162,7 @@ function readableOn(hex: string): string {
               <span
                 v-for="l in c.leaves"
                 :key="l.id"
-                class="block h-3 sm:h-4 text-[0.5rem] sm:text-[0.6rem] font-black px-1 sm:px-1.5 rounded uppercase tracking-tighter truncate leading-3 sm:leading-4"
+                class="block h-3 sm:h-4 text-[0.5rem] sm:text-[0.6rem] font-bold px-1 sm:px-1.5 rounded uppercase tracking-tighter truncate leading-3 sm:leading-4"
                 :style="{ background: l.color, color: readableOn(l.color) }"
                 :title="l.type_name"
               >{{ l.type_name }}</span>
@@ -173,7 +173,7 @@ function readableOn(hex: string): string {
     </div>
 
     <div class="card !p-4 shadow-soft">
-      <p class="text-[0.65rem] font-black uppercase tracking-widest text-accent-600 dark:text-accent-400 mb-3">Legend</p>
+      <p class="text-[0.65rem] font-bold uppercase tracking-widest text-accent-600 dark:text-accent-400 mb-3">Legend</p>
       <div class="flex flex-wrap gap-x-6 gap-y-3">
         <div class="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
           <div class="w-3 h-3 bg-slate-50 dark:bg-slate-800/20 border border-slate-200 dark:border-slate-700 rounded-sm"></div>
