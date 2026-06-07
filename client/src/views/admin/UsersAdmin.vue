@@ -166,21 +166,25 @@ const userCount = computed(() => users.value.length);
 <template>
   <div class="space-y-8">
     <header>
-      <p class="text-brand-600 font-bold uppercase tracking-widest text-xs mb-1">People</p>
+      <p class="eyebrow mb-1">People</p>
       <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Users</h1>
+      <p class="text-slate-500 dark:text-slate-400 mt-1">Manage team members, departments and leave allowances.</p>
     </header>
 
-    <div v-if="error" class="p-4 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30 rounded-xl text-sm font-semibold text-red-600 dark:text-red-400">
+    <div v-if="error" class="notice notice-error">
       {{ error }}
     </div>
-    <div v-if="success" class="p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-900/30 rounded-xl text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+    <div v-if="success" class="notice notice-success">
       {{ success }}
     </div>
 
     <div class="card flex items-center justify-between gap-4">
-      <div class="flex items-center gap-2">
-        <span v-if="loading" class="text-sm text-slate-400 dark:text-slate-500 italic">Loading users…</span>
-        <span v-else class="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded-full text-[0.7rem] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+      <div class="flex items-center gap-3">
+        <span v-if="loading" class="flex items-center gap-2 text-sm text-slate-400 dark:text-slate-500">
+          <span class="inline-block w-4 h-4 rounded-full border-2 border-brand-200 border-t-brand-600 animate-spin"></span>
+          Loading users…
+        </span>
+        <span v-else class="badge badge-neutral">
           {{ userCount }} total
         </span>
       </div>
@@ -192,8 +196,16 @@ const userCount = computed(() => users.value.length);
     </div>
 
     <transition name="pop">
-      <div v-if="showAdd" class="card space-y-6 bg-brand-50/30 dark:bg-brand-900/5 border-brand-100 dark:border-brand-900/30">
-        <h3 class="text-lg font-bold text-slate-900 dark:text-white">New user</h3>
+      <div v-if="showAdd" class="card space-y-6 bg-brand-50/30 dark:bg-brand-900/5 border-brand-100 dark:border-brand-900/30 shadow-soft">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-brand-100 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white leading-tight">New user</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Add a team member and set their access.</p>
+          </div>
+        </div>
         <form class="space-y-6" @submit.prevent="createUser">
           <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
             <div class="space-y-1.5">
@@ -222,11 +234,11 @@ const userCount = computed(() => users.value.length);
           </div>
           <div class="flex flex-wrap gap-6">
             <label class="flex items-center gap-2 cursor-pointer group">
-              <input type="checkbox" v-model="addForm.is_admin" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500" />
+              <input type="checkbox" v-model="addForm.is_admin" class="w-4 h-4 rounded-md border-slate-300 dark:border-slate-600 text-brand-600 focus-visible:ring-2 focus-visible:ring-brand-500/40" />
               <span class="text-sm font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">Administrator</span>
             </label>
             <label class="flex items-center gap-2 cursor-pointer group">
-              <input type="checkbox" v-model="addForm.auto_approve" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500" />
+              <input type="checkbox" v-model="addForm.auto_approve" class="w-4 h-4 rounded-md border-slate-300 dark:border-slate-600 text-brand-600 focus-visible:ring-2 focus-visible:ring-brand-500/40" />
               <span class="text-sm font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">Auto-approve requests</span>
             </label>
           </div>
@@ -238,7 +250,7 @@ const userCount = computed(() => users.value.length);
       </div>
     </transition>
 
-    <div class="card !p-0 overflow-hidden">
+    <div class="card !p-0 overflow-hidden shadow-soft">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead class="bg-slate-50/50 dark:bg-slate-800/30 border-b border-slate-100 dark:border-slate-800">
@@ -254,13 +266,13 @@ const userCount = computed(() => users.value.length);
               <tr class="group hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
                 <td class="px-6 py-4">
                   <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-bold text-slate-600 dark:text-slate-400 text-xs">
+                    <div class="w-9 h-9 rounded-xl bg-brand-100 dark:bg-brand-900/30 flex items-center justify-center font-bold text-brand-700 dark:text-brand-300 text-sm shrink-0">
                       {{ u.name.charAt(0) }}
                     </div>
                     <div>
                       <div class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                         {{ u.name }}
-                        <span v-if="u.is_admin" class="px-1.5 py-0.5 bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400 rounded text-[0.6rem] font-black uppercase">Admin</span>
+                        <span v-if="u.is_admin" class="badge badge-accent">Admin</span>
                       </div>
                       <div class="text-[0.7rem] text-slate-400 dark:text-slate-500 font-mono">{{ u.email }}</div>
                     </div>
@@ -270,18 +282,18 @@ const userCount = computed(() => users.value.length);
                   {{ u.department_name || deptName(u.department_id) }}
                 </td>
                 <td class="px-6 py-4">
-                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[0.65rem] font-black uppercase" :class="u.activated ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-500'">
-                    <span class="w-1.5 h-1.5 rounded-full" :class="u.activated ? 'bg-emerald-500' : 'bg-slate-400'"></span>
+                  <span class="badge gap-1.5" :class="u.activated ? 'badge-success' : 'badge-neutral'">
+                    <span class="w-1.5 h-1.5 rounded-full" :class="u.activated ? 'bg-emerald-500' : 'bg-slate-400 dark:bg-slate-500'"></span>
                     {{ u.activated ? 'Active' : 'Inactive' }}
                   </span>
                 </td>
                 <td class="px-6 py-4 text-right">
-                  <div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                     <button class="btn btn-ghost sm !py-1 !px-3" @click="editingId === u.id ? cancelEdit() : startEdit(u)">
                       {{ editingId === u.id ? 'Close' : 'Edit' }}
                     </button>
-                    <button class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-100 dark:border-slate-800 text-slate-400 hover:text-red-600 hover:border-red-100 dark:hover:border-red-900/30 transition-all" @click="removeUser(u)" title="Delete User">
-                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    <button class="w-8 h-8 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-red-600 hover:border-red-200 hover:bg-red-50 dark:hover:border-red-900/40 dark:hover:bg-red-900/20 focus-visible:ring-2 focus-visible:ring-red-500/30 transition-all" @click="removeUser(u)" aria-label="Delete user" title="Delete User">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></svg>
                     </button>
                   </div>
                 </td>
@@ -320,7 +332,7 @@ const userCount = computed(() => users.value.length);
                             { key: 'auto_approve', label: 'Auto-approve requests' },
                             { key: 'activated', label: 'Account activated' }
                           ]" :key="chk.key" class="flex items-center gap-2 cursor-pointer group">
-                            <input v-model="(editForm as any)[chk.key]" type="checkbox" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500" />
+                            <input v-model="(editForm as any)[chk.key]" type="checkbox" class="w-4 h-4 rounded-md border-slate-300 dark:border-slate-600 text-brand-600 focus-visible:ring-2 focus-visible:ring-brand-500/40" />
                             <span class="text-sm font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">{{ chk.label }}</span>
                           </label>
                         </div>
@@ -331,7 +343,10 @@ const userCount = computed(() => users.value.length);
                       </form>
 
                       <div class="pt-8 border-t border-slate-200 dark:border-slate-800 space-y-4">
-                        <h4 class="text-xs font-black text-slate-400 uppercase tracking-widest">Manual Allowance Adjustment</h4>
+                        <div class="flex items-center gap-2">
+                          <span class="w-1.5 h-1.5 rounded-full bg-accent-500"></span>
+                          <h4 class="text-xs font-black text-accent-600 dark:text-accent-400 uppercase tracking-widest">Manual Allowance Adjustment</h4>
+                        </div>
                         <div class="flex items-end gap-4 max-w-lg">
                           <div class="space-y-1.5">
                             <label class="label">Year</label>
@@ -341,7 +356,7 @@ const userCount = computed(() => users.value.length);
                             <label class="label">Adjustment (days)</label>
                             <input class="input" type="number" step="0.5" v-model="adjustValue" placeholder="e.g. 1 or -1" />
                           </div>
-                          <button class="btn btn-ghost" @click="applyAdjustment(u.id)">Apply</button>
+                          <button class="btn btn-accent" type="button" @click="applyAdjustment(u.id)">Apply</button>
                         </div>
                       </div>
                     </div>
@@ -350,7 +365,15 @@ const userCount = computed(() => users.value.length);
               </transition>
             </template>
             <tr v-if="!loading && !users.length">
-              <td colspan="4" class="px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400 italic">No users found.</td>
+              <td colspan="4" class="px-6 py-16">
+                <div class="flex flex-col items-center text-center gap-3">
+                  <div class="w-14 h-14 rounded-2xl bg-brand-50 dark:bg-brand-900/20 text-brand-500 dark:text-brand-400 flex items-center justify-center">
+                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  </div>
+                  <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">No users yet</p>
+                  <p class="text-sm text-slate-500 dark:text-slate-400 max-w-xs">Add your first team member to start managing leave and allowances.</p>
+                </div>
+              </td>
             </tr>
           </tbody>
         </table>

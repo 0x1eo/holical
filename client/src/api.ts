@@ -85,6 +85,8 @@ export interface Company {
   is_readonly: boolean;
   company_wide_message: string | null;
   integration_api_token?: string | null;
+  brand_color: string;
+  accent_color: string;
 }
 
 export interface Feed {
@@ -130,6 +132,7 @@ function invalidateHolidays() {
 export const api = {
   // auth
   authConfig: () => req<{ oidcEnabled: boolean }>('/auth/config'),
+  branding: () => req<{ name: string; brand_color: string; accent_color: string }>('/branding'),
   me: () => req<{ user: User }>('/me'),
   login: (email: string, password: string) =>
     req<{ user: User }>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }),

@@ -16,6 +16,8 @@ CREATE TABLE IF NOT EXISTS company (
   is_readonly           BOOLEAN NOT NULL DEFAULT FALSE,  -- block new requests
   company_wide_message  TEXT,
   integration_api_token TEXT,
+  brand_color   TEXT NOT NULL DEFAULT '#14b8a6', -- primary brand colour (hex)
+  accent_color  TEXT NOT NULL DEFAULT '#8b5cf6', -- secondary accent colour (hex)
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -162,3 +164,8 @@ CREATE INDEX IF NOT EXISTS idx_leaves_user ON leaves(user_id);
 CREATE INDEX IF NOT EXISTS idx_leaves_dates ON leaves(date_start, date_end);
 CREATE INDEX IF NOT EXISTS idx_users_department ON users(department_id);
 CREATE INDEX IF NOT EXISTS idx_audit_entity ON audit(entity_type, entity_id);
+
+-- Additive migrations for existing installs (CREATE TABLE above is a no-op once
+-- the table exists, so new columns are introduced here too).
+ALTER TABLE company ADD COLUMN IF NOT EXISTS brand_color  TEXT NOT NULL DEFAULT '#14b8a6';
+ALTER TABLE company ADD COLUMN IF NOT EXISTS accent_color TEXT NOT NULL DEFAULT '#8b5cf6';

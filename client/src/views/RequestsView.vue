@@ -12,6 +12,11 @@ const STATUS_LABEL: Record<string, string> = {
   pended_revoke: 'Revoke pending', canceled: 'Cancelled',
 };
 
+const STATUS_BADGE: Record<string, string> = {
+  new: 'badge-warning', approved: 'badge-success', rejected: 'badge-danger',
+  pended_revoke: 'badge-info', canceled: 'badge-danger',
+};
+
 async function load() {
   loading.value = true;
   const r = await api.requests();
@@ -39,18 +44,22 @@ onActivated(load);
 <template>
   <div class="space-y-8">
     <header>
-      <p class="text-brand-600 font-bold uppercase tracking-widest text-xs mb-1">Requests</p>
+      <p class="eyebrow mb-1">Requests</p>
       <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Time off requests</h1>
+      <p class="text-slate-500 dark:text-slate-400 mt-1">Track your own leave and act on requests awaiting your decision.</p>
     </header>
 
-    <div v-if="msg" class="p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-900/30 rounded-xl text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+    <div v-if="msg" class="notice notice-success" role="status" aria-live="polite">
       {{ msg }}
     </div>
 
     <section v-if="toApprove.length" class="card space-y-6">
       <div class="flex items-center gap-3">
-        <h3 class="text-xl font-bold text-slate-900 dark:text-white">Awaiting your decision</h3>
-        <span class="bg-brand-600 text-white text-[0.7rem] font-black px-2 py-0.5 rounded-full">{{ toApprove.length }}</span>
+        <span class="w-9 h-9 shrink-0 rounded-xl bg-accent-100 text-accent-600 dark:bg-accent-500/15 dark:text-accent-300 flex items-center justify-center" aria-hidden="true">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+        </span>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white">Awaiting your decision</h2>
+        <span class="badge badge-accent">{{ toApprove.length }}</span>
       </div>
 
       <ul class="divide-y divide-slate-100 dark:divide-slate-800">
@@ -68,23 +77,27 @@ onActivated(load);
             <p v-if="l.note" class="mt-2 text-sm italic text-slate-400 dark:text-slate-500">“{{ l.note }}”</p>
           </div>
           <div class="flex items-center gap-2 mt-2 sm:mt-0">
-            <button class="btn btn-primary sm !py-1.5" @click="act(() => api.approve(l.id), 'Approved')">Approve</button>
-            <button class="btn btn-ghost sm !py-1.5" @click="act(() => api.reject(l.id), 'Rejected')">Reject</button>
+            <button class="btn btn-primary !py-1.5 !px-4 !text-sm" @click="act(() => api.approve(l.id), 'Approved')">Approve</button>
+            <button class="btn btn-ghost !py-1.5 !px-4 !text-sm" @click="act(() => api.reject(l.id), 'Rejected')">Reject</button>
           </div>
         </li>
       </ul>
     </section>
 
     <section class="card space-y-6">
-      <h3 class="text-xl font-bold text-slate-900 dark:text-white">My requests</h3>
-      
-      <div v-if="!loading && !mine.length" class="py-12 text-center space-y-6">
-        <div class="w-16 h-16 bg-slate-50 dark:bg-slate-900 rounded-3xl flex items-center justify-center mx-auto text-slate-300 dark:text-slate-700">
-          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+      <h2 class="text-xl font-bold text-slate-900 dark:text-white">My requests</h2>
+
+      <div v-if="loading" class="py-12 flex justify-center" role="status" aria-label="Loading requests">
+        <div class="w-8 h-8 rounded-full border-2 border-brand-200 border-t-brand-600 animate-spin"></div>
+      </div>
+
+      <div v-else-if="!mine.length" class="py-12 text-center space-y-6">
+        <div class="w-16 h-16 bg-brand-50 dark:bg-brand-500/10 rounded-2xl flex items-center justify-center mx-auto text-brand-500 dark:text-brand-400" aria-hidden="true">
+          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
         </div>
-        <div class="space-y-2">
+        <div class="space-y-3">
           <p class="text-slate-500 dark:text-slate-400">No requests yet.</p>
-          <RouterLink class="btn btn-ghost sm" :to="{ name: 'dashboard' }">Book time off</RouterLink>
+          <RouterLink class="btn btn-primary !py-1.5 !px-4 !text-sm" :to="{ name: 'dashboard' }">Book time off</RouterLink>
         </div>
       </div>
 
@@ -94,21 +107,16 @@ onActivated(load);
           <div class="flex-grow min-w-0">
             <div class="flex items-center gap-3 mb-1">
               <span class="font-bold text-slate-900 dark:text-white">{{ l.type_name }}</span>
-              <span class="text-[0.65rem] font-black px-1.5 py-0.5 rounded uppercase" :class="{
-                'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400': l.status === 'new',
-                'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400': l.status === 'approved',
-                'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400': ['rejected', 'canceled'].includes(l.status),
-                'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400': l.status === 'pended_revoke'
-              }">{{ STATUS_LABEL[l.status] }}</span>
+              <span class="badge" :class="STATUS_BADGE[l.status] ?? 'badge-neutral'">{{ STATUS_LABEL[l.status] }}</span>
             </div>
             <div class="text-sm text-slate-500 dark:text-slate-400">
               {{ fmt(l) }} · <span class="font-bold text-slate-700 dark:text-slate-300">{{ Number(l.working_days) }} day(s)</span>
             </div>
           </div>
           <div class="flex items-center gap-2 mt-2 sm:mt-0">
-            <button v-if="['new','approved'].includes(l.status)" class="btn btn-ghost sm !py-1.5"
+            <button v-if="['new','approved'].includes(l.status)" class="btn btn-ghost !py-1.5 !px-4 !text-sm"
                     @click="act(() => api.cancel(l.id), 'Cancelled')">Cancel</button>
-            <button v-if="l.status === 'approved'" class="btn btn-ghost sm !py-1.5"
+            <button v-if="l.status === 'approved'" class="btn btn-ghost !py-1.5 !px-4 !text-sm"
                     @click="act(() => api.revoke(l.id), 'Revoke requested')">Revoke</button>
           </div>
         </li>

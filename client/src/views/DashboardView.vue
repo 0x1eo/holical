@@ -151,20 +151,22 @@ onActivated(loadAll);
   <div class="space-y-10">
     <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
       <div>
-        <p class="text-brand-600 font-bold uppercase tracking-widest text-xs mb-1">{{ year }} overview</p>
+        <p class="eyebrow mb-1">{{ year }} overview</p>
         <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
           Welcome, {{ auth.user?.name.split(' ')[0] }}.
         </h1>
+        <p class="text-slate-500 dark:text-slate-400 mt-1">Track your balance, review bookings, and request time off.</p>
       </div>
     </header>
 
     <div class="grid lg:grid-cols-12 gap-8 items-start">
       <div class="lg:col-span-5 space-y-8">
         <!-- Balance Card -->
-        <article class="card flex items-center gap-8 overflow-hidden relative">
+        <article class="card flex items-center gap-8 overflow-hidden relative shadow-soft hover:shadow-soft-lg transition-shadow">
           <!-- Decorative subtle ring in background -->
           <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-brand-500/5 rounded-full blur-3xl" aria-hidden="true"></div>
-          
+          <div class="absolute -left-12 -top-12 w-36 h-36 bg-accent-500/5 rounded-full blur-3xl" aria-hidden="true"></div>
+
           <div class="relative flex-shrink-0">
             <svg class="w-32 h-32 transform -rotate-90">
               <circle
@@ -201,9 +203,9 @@ onActivated(loadAll);
             <div class="space-y-3">
               <div v-for="item in [
                 { label: 'Allowance', val: balance?.allowance, color: '' },
-                { label: 'Used', val: balance?.used, color: '' },
+                { label: 'Used', val: balance?.used, color: 'text-accent-600 dark:text-accent-400 font-bold' },
                 { label: 'Remaining', val: balance?.remaining, color: 'text-brand-600 dark:text-brand-400 font-bold' }
-              ]" :key="item.label" class="flex justify-between items-center text-sm border-b border-slate-50 dark:border-slate-800 pb-2 last:border-0 last:pb-0">
+              ]" :key="item.label" class="flex justify-between items-center text-sm border-b border-slate-100 dark:border-slate-800 pb-2 last:border-0 last:pb-0">
                 <span class="text-slate-600 dark:text-slate-400">{{ item.label }}</span>
                 <span class="text-slate-900 dark:text-white" :class="item.color">{{ item.val ?? '–' }}</span>
               </div>
@@ -212,10 +214,10 @@ onActivated(loadAll);
         </article>
 
         <!-- Bookings List -->
-        <section class="card space-y-6">
+        <section class="card space-y-6 shadow-soft hover:shadow-soft-lg transition-shadow">
           <div class="flex items-center justify-between">
             <h3 class="text-lg font-bold text-slate-900 dark:text-white">Your bookings</h3>
-            <span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded-full text-[0.7rem] font-bold text-slate-500 dark:text-slate-400 uppercase">{{ leaves.length }} total</span>
+            <span class="badge badge-neutral">{{ leaves.length }} total</span>
           </div>
 
           <div v-if="loading && !balance" class="space-y-4" aria-hidden="true">
@@ -229,8 +231,8 @@ onActivated(loadAll);
           </div>
 
           <div v-else-if="!leaves.length" class="py-10 text-center space-y-4">
-            <div class="w-12 h-12 bg-slate-50 dark:bg-slate-900 rounded-2xl flex items-center justify-center mx-auto text-slate-300 dark:text-slate-700">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>
+            <div class="w-14 h-14 bg-brand-50 dark:bg-brand-500/10 rounded-2xl flex items-center justify-center mx-auto text-brand-500 dark:text-brand-400">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>
             </div>
             <p class="text-sm text-slate-500 dark:text-slate-400">Nothing booked yet. Your time off will appear here.</p>
           </div>
@@ -241,11 +243,11 @@ onActivated(loadAll);
               <div class="flex-grow min-w-0">
                 <div class="flex items-center gap-2 mb-0.5">
                   <span class="font-bold text-slate-900 dark:text-white truncate">{{ l.type_name }}</span>
-                  <span class="flex-shrink-0 text-[0.65rem] font-black px-1.5 py-0.5 rounded uppercase" :class="{
-                    'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400': l.status === 'new',
-                    'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400': l.status === 'approved',
-                    'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400': ['rejected', 'canceled'].includes(l.status),
-                    'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400': l.status === 'pended_revoke'
+                  <span class="badge flex-shrink-0" :class="{
+                    'badge-warning': l.status === 'new',
+                    'badge-success': l.status === 'approved',
+                    'badge-danger': ['rejected', 'canceled'].includes(l.status),
+                    'badge-info': l.status === 'pended_revoke'
                   }">{{ STATUS_LABEL[l.status] ?? l.status }}</span>
                 </div>
                 <div class="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap gap-x-2 gap-y-1">
@@ -256,7 +258,7 @@ onActivated(loadAll);
                 <p v-if="l.note" class="mt-1.5 text-xs italic text-slate-400 dark:text-slate-500 truncate">“{{ l.note }}”</p>
               </div>
               <button
-                class="w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-lg border border-slate-100 dark:border-slate-800 text-slate-400 hover:text-red-600 hover:border-red-100 dark:hover:border-red-900/30 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+                class="w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-xl border border-slate-100 dark:border-slate-800 text-slate-400 hover:text-rose-600 hover:border-rose-200 dark:hover:text-rose-400 dark:hover:border-rose-900/40 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                 :title="`Cancel ${l.type_name}`"
                 @click="onDelete(l.id)"
               >
@@ -268,9 +270,10 @@ onActivated(loadAll);
       </div>
 
       <!-- Booking Form -->
-      <article class="lg:col-span-7 card">
+      <article class="lg:col-span-7 card shadow-soft hover:shadow-soft-lg transition-shadow">
+        <p class="eyebrow mb-1">Request</p>
         <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-6">Book time off</h3>
-        
+
         <form class="space-y-6" @submit.prevent="onBook">
           <div class="space-y-3">
             <label class="label">Leave Type</label>
@@ -282,10 +285,10 @@ onActivated(loadAll);
                 role="radio"
                 :aria-checked="t.id === form.leaveTypeId"
                 :tabindex="t.id === form.leaveTypeId ? 0 : -1"
-                class="px-4 py-2 rounded-xl border text-sm font-bold flex items-center gap-2 transition-all"
-                :class="t.id === form.leaveTypeId 
-                  ? 'bg-brand-50 border-brand-500 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400' 
-                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700'"
+                class="px-4 py-2 rounded-xl border text-sm font-bold flex items-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                :class="t.id === form.leaveTypeId
+                  ? 'bg-brand-50 border-brand-500 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400 shadow-soft'
+                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-brand-300 dark:hover:border-brand-700'"
                 @click="form.leaveTypeId = t.id"
               >
                 <div class="w-2 h-2 rounded-full" :style="{ background: t.color }"></div>
@@ -333,15 +336,15 @@ onActivated(loadAll);
                 <textarea id="note" v-model="form.note" class="input min-h-[100px] resize-none" placeholder="e.g. family trip"></textarea>
               </div>
 
-              <div v-if="formError" class="p-4 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30 rounded-xl text-sm font-semibold text-red-600 dark:text-red-400">
+              <div v-if="formError" class="notice notice-error">
                 {{ formError }}
               </div>
-              <div v-if="formOk" class="p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-900/30 rounded-xl text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+              <div v-if="formOk" class="notice notice-success">
                 {{ formOk }}
               </div>
 
               <div class="pt-4 space-y-4">
-                <button class="btn btn-primary w-full py-3.5" type="submit" :disabled="submitting">
+                <button class="btn btn-primary w-full !py-3.5" type="submit" :disabled="submitting">
                   <span v-if="submitting" class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" aria-hidden="true"></span>
                   {{ submitting ? 'Booking…' : 'Request leave' }}
                 </button>

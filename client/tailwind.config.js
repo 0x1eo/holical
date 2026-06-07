@@ -1,4 +1,16 @@
 /** @type {import('tailwindcss').Config} */
+
+// brand + accent are driven by CSS custom properties so admins can recolour the
+// whole app at runtime (see src/lib/palette.ts and src/stores/branding.ts).
+// Channels are space-separated RGB so `/<alpha-value>` modifiers keep working.
+const cssVarScale = (name) =>
+  Object.fromEntries(
+    [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].map((s) => [
+      s,
+      `rgb(var(--${name}-${s}) / <alpha-value>)`,
+    ]),
+  );
+
 export default {
   content: [
     "./index.html",
@@ -9,17 +21,13 @@ export default {
     extend: {
       colors: {
         brand: {
-          50: '#f0fdfa',
-          100: '#ccfbf1',
-          200: '#99f6e4',
-          300: '#5eead4',
-          400: '#2dd4bf',
-          500: '#14b8a6', // Primary Teal
-          600: '#0d9488',
-          700: '#0f766e',
-          800: '#115e59',
-          900: '#134e4a',
-          950: '#042f2e',
+          ...cssVarScale('brand'),
+          // Readable foreground for solid brand fills (white or near-black).
+          on: 'rgb(var(--brand-on) / <alpha-value>)',
+        },
+        accent: {
+          ...cssVarScale('accent'),
+          on: 'rgb(var(--accent-on) / <alpha-value>)',
         },
         slate: {
           50: '#f8fafc',
@@ -47,6 +55,7 @@ export default {
       boxShadow: {
         'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 10px -2px rgba(0, 0, 0, 0.03)',
         'soft-lg': '0 10px 30px -5px rgba(0, 0, 0, 0.05), 0 5px 15px -5px rgba(0, 0, 0, 0.03)',
+        'brand': '0 8px 24px -6px rgb(var(--brand-600) / 0.45)',
       }
     },
   },

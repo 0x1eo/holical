@@ -66,41 +66,52 @@ onActivated(load);
   <div class="space-y-8">
     <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
       <div>
-        <p class="text-brand-600 font-bold uppercase tracking-widest text-xs mb-1">Team</p>
+        <p class="eyebrow mb-1">Team</p>
         <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">{{ monthLabel }}</h1>
+        <p class="text-slate-500 dark:text-slate-400 mt-1">Who is away across the team this month.</p>
       </div>
       <div class="flex items-center gap-2">
-        <button class="w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" @click="shift(-1)">
+        <button type="button" aria-label="Previous month" class="w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-brand-600 dark:hover:text-brand-400 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40" @click="shift(-1)">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
         </button>
-        <button class="w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" @click="shift(1)">
+        <button type="button" aria-label="Next month" class="w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-brand-600 dark:hover:text-brand-400 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40" @click="shift(1)">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
         </button>
       </div>
     </header>
 
-    <div v-if="hidden" class="card p-12 text-center text-slate-500 dark:text-slate-400 font-medium">
-      The team view has been hidden by your administrator.
+    <div v-if="hidden" class="card flex flex-col items-center justify-center py-16 text-center">
+      <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 mb-4">
+        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+      </div>
+      <p class="text-base font-semibold text-slate-700 dark:text-slate-200">Team view hidden</p>
+      <p class="text-slate-500 dark:text-slate-400 mt-1 max-w-sm">The team view has been hidden by your administrator.</p>
     </div>
 
     <div v-else class="card !p-0 overflow-hidden">
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-slate-100 dark:border-slate-800 px-4 sm:px-6 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400">
+        <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded-sm bg-accent-500/80"></span>On leave</span>
+        <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded-sm ring-1 ring-brand-400 dark:ring-brand-700 bg-slate-50 dark:bg-slate-900/50"></span>Public holiday</span>
+        <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded-sm bg-slate-100 dark:bg-slate-800/50"></span>Weekend</span>
+        <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded-sm border border-brand-500 ring-1 ring-inset ring-brand-500/20"></span>Today</span>
+      </div>
       <div class="overflow-x-auto">
         <div class="min-w-max p-4 sm:p-6">
           <div class="grid gap-1 sm:gap-1.5" :style="{ gridTemplateColumns: `180px repeat(${days.length}, 30px)` }">
-            <div class="text-[0.65rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-2">Member</div>
-            <div v-for="d in days" :key="'h' + d.getDate()" class="text-center text-[0.65rem] font-bold text-slate-400 dark:text-slate-500 mb-2" :class="{ '!text-brand-600 dark:!text-brand-400 ring-1 ring-brand-500 rounded-sm': iso(d) === todayIso }">
+            <div class="text-[0.65rem] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-2 flex items-center">Member</div>
+            <div v-for="d in days" :key="'h' + d.getDate()" class="text-center text-[0.65rem] font-bold text-slate-400 dark:text-slate-500 mb-2 py-0.5" :class="{ '!text-brand-600 dark:!text-brand-400 ring-1 ring-brand-500 rounded-md': iso(d) === todayIso, '!text-slate-300 dark:!text-slate-600': isWeekend(d) }">
               {{ d.getDate() }}
             </div>
 
             <template v-for="m in members" :key="m.id">
-              <div class="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center pr-4 truncate">{{ m.name }}</div>
+              <div class="text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center pr-4 truncate">{{ m.name }}</div>
               <div
                 v-for="d in days"
                 :key="m.id + '-' + d.getDate()"
-                class="h-8 rounded-lg border transition-all"
+                class="h-8 rounded-lg border transition-all hover:scale-[1.08] hover:shadow-soft"
                 :class="[
                   iso(d) === todayIso ? 'border-brand-500 ring-1 ring-inset ring-brand-500/20' : 'border-slate-50 dark:border-slate-800',
-                  leaveOn(m.id, d) ? '' : (isWeekend(d) ? 'bg-slate-100 dark:bg-slate-800/50' : 'bg-slate-50 dark:bg-slate-900/50'),
+                  leaveOn(m.id, d) ? 'shadow-soft' : (isWeekend(d) ? 'bg-slate-100 dark:bg-slate-800/50' : 'bg-slate-50 dark:bg-slate-900/50'),
                   { 'ring-1 ring-brand-400 dark:ring-brand-700': holidays.has(iso(d)) && !leaveOn(m.id, d) }
                 ]"
                 :style="leaveOn(m.id, d) ? { background: leaveOn(m.id, d).color } : {}"
@@ -110,7 +121,12 @@ onActivated(load);
           </div>
         </div>
       </div>
-      <p v-if="!members.length" class="p-8 text-center text-slate-500 dark:text-slate-400 italic">No team members to show.</p>
+      <div v-if="!members.length" class="flex flex-col items-center justify-center py-14 text-center">
+        <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 dark:bg-brand-500/10 text-brand-500 dark:text-brand-400 mb-3">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <p class="text-slate-500 dark:text-slate-400">No team members to show.</p>
+      </div>
     </div>
   </div>
 </template>

@@ -13,6 +13,8 @@ export interface Company {
   is_readonly: boolean;
   company_wide_message: string | null;
   integration_api_token: string | null;
+  brand_color: string;
+  accent_color: string;
   created_at: string;
 }
 
@@ -32,6 +34,8 @@ const EDITABLE = [
   'share_all_absences',
   'is_readonly',
   'company_wide_message',
+  'brand_color',
+  'accent_color',
 ] as const;
 
 export async function updateCompany(

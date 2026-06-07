@@ -160,18 +160,18 @@ const summary = computed(() => {
 </script>
 
 <template>
-  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-soft p-4 max-w-sm">
+  <div class="card !p-4 max-w-sm">
     <div class="flex items-center justify-between mb-4">
-      <button type="button" class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" @click="shift(-1)" aria-label="Previous month">
+      <button type="button" class="w-9 h-9 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-50 hover:text-brand-600 dark:hover:bg-slate-800 dark:hover:text-brand-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 transition-all" @click="shift(-1)" aria-label="Previous month">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
       </button>
-      <span class="font-bold text-slate-900 dark:text-white">{{ monthLabel }}</span>
-      <button type="button" class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" @click="shift(1)" aria-label="Next month">
+      <span class="font-bold text-slate-900 dark:text-white tracking-tight">{{ monthLabel }}</span>
+      <button type="button" class="w-9 h-9 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-50 hover:text-brand-600 dark:hover:bg-slate-800 dark:hover:text-brand-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 transition-all" @click="shift(1)" aria-label="Next month">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
       </button>
     </div>
 
-    <div class="grid grid-cols-7 gap-1 mb-2">
+    <div class="grid grid-cols-7 gap-1 mb-1">
       <span v-for="d in dows" :key="d" class="text-center text-[0.65rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
         {{ d }}
       </span>
@@ -183,18 +183,18 @@ const summary = computed(() => {
           v-for="c in w"
           :key="c.iso"
           type="button"
-          class="h-10 w-full flex items-center justify-center text-sm font-semibold transition-all relative"
+          class="h-10 w-full flex items-center justify-center text-sm font-semibold transition-all relative focus-visible:outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500/40 focus-visible:rounded-lg"
           :class="[
             state(c),
             {
               'text-slate-300 dark:text-slate-700': !c.inMonth && !state(c),
               'text-slate-400 dark:text-slate-600': c.weekend && !state(c),
-              'bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400 rounded-lg': c.holiday && !state(c),
+              'bg-accent-50 text-accent-700 dark:bg-accent-500/15 dark:text-accent-300 rounded-lg': c.holiday && !state(c),
               'line-through text-slate-300 dark:text-slate-700': c.booked && !state(c),
               'ring-1 ring-inset ring-brand-500 rounded-lg': c.iso === todayIso && !state(c),
               'opacity-30': c.past && !state(c),
               'cursor-not-allowed': !selectable(c),
-              'hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg': selectable(c) && !state(c)
+              'hover:bg-brand-50 hover:text-brand-700 dark:hover:bg-brand-500/15 dark:hover:text-brand-300 rounded-lg': selectable(c) && !state(c)
             },
           ]"
           :disabled="!selectable(c)"
@@ -208,13 +208,14 @@ const summary = computed(() => {
       </template>
     </div>
 
-    <p class="mt-4 text-[0.7rem] text-slate-400 dark:text-slate-500 text-center">
+    <p class="mt-4 flex items-center justify-center gap-1.5 text-[0.7rem] text-slate-400 dark:text-slate-500 text-center">
+      <span class="inline-block w-2 h-2 rounded-full bg-accent-300 dark:bg-accent-500/50"></span>
       Weekends and public holidays can’t be booked.
     </p>
 
-    <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-      <span class="text-xs font-bold text-slate-500 dark:text-slate-400 tracking-tight uppercase">{{ summary }}</span>
-      <button v-if="start" type="button" class="text-xs font-bold text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300 transition-colors uppercase" @click="clear">Clear</button>
+    <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+      <span class="text-xs font-bold text-slate-600 dark:text-slate-300 tracking-tight uppercase">{{ summary }}</span>
+      <button v-if="start" type="button" class="text-xs font-bold text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 rounded-md px-1 transition-colors uppercase" @click="clear">Clear</button>
     </div>
   </div>
 </template>

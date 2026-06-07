@@ -103,21 +103,22 @@ function readableOn(hex: string): string {
   <div class="space-y-8">
     <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
       <div>
-        <p class="text-brand-600 font-bold uppercase tracking-widest text-xs mb-1">Calendar</p>
+        <p class="eyebrow mb-1">Calendar</p>
         <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">{{ monthLabel }}</h1>
+        <p class="text-slate-500 dark:text-slate-400 mt-1">Leave and public holidays at a glance.</p>
       </div>
       <div class="flex items-center gap-2">
-        <button class="w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" @click="shift(-1)" aria-label="Previous month">
+        <button class="w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40" @click="shift(-1)" aria-label="Previous month">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
         </button>
         <button class="btn btn-ghost !py-2 sm !text-xs !font-black uppercase tracking-widest" @click="today">Today</button>
-        <button class="w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" @click="shift(1)" aria-label="Next month">
+        <button class="w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40" @click="shift(1)" aria-label="Next month">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
         </button>
       </div>
     </header>
 
-    <div class="card !p-2 sm:!p-4">
+    <div class="card !p-2 sm:!p-4 shadow-soft">
       <div class="grid grid-cols-7 gap-1 sm:gap-2 mb-2 sm:mb-4">
         <span v-for="d in dows" :key="d" class="text-center text-[0.65rem] sm:text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
           {{ d }}
@@ -135,9 +136,9 @@ function readableOn(hex: string): string {
           <div
             v-for="c in w"
             :key="c.iso"
-            class="h-20 sm:h-32 bg-white dark:bg-slate-900 border rounded-xl p-1.5 sm:p-2.5 flex flex-col gap-1 transition-all"
+            class="h-20 sm:h-32 bg-white dark:bg-slate-900 border rounded-xl p-1.5 sm:p-2.5 flex flex-col gap-1 transition-all hover:shadow-soft hover:border-slate-200 dark:hover:border-slate-700"
             :class="[
-              c.iso === todayIso ? 'border-brand-500 ring-1 ring-inset ring-brand-500' : 'border-slate-100 dark:border-slate-800',
+              c.iso === todayIso ? 'border-brand-500 ring-1 ring-inset ring-brand-500 shadow-soft' : 'border-slate-100 dark:border-slate-800',
               {
                 'opacity-40': !c.inMonth,
                 'bg-slate-50/50 dark:bg-slate-800/20': c.weekend,
@@ -145,11 +146,17 @@ function readableOn(hex: string): string {
               }
             ]"
           >
-            <span class="text-xs sm:text-sm font-black" :class="c.iso === todayIso ? 'text-brand-600 dark:text-brand-400' : 'text-slate-900 dark:text-white'">
+            <span
+              class="text-xs sm:text-sm font-black"
+              :class="c.iso === todayIso
+                ? 'inline-flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 -ml-0.5 rounded-full bg-brand-600 text-white'
+                : 'text-slate-900 dark:text-white'"
+            >
               {{ c.date.getDate() }}
             </span>
-            <span v-if="c.holiday" class="text-[0.6rem] sm:text-[0.65rem] font-bold text-brand-700 dark:text-brand-400 leading-tight truncate" :title="c.holiday">
-              {{ c.holiday }}
+            <span v-if="c.holiday" class="inline-flex items-center gap-1 text-[0.6rem] sm:text-[0.65rem] font-bold text-brand-700 dark:text-brand-400 leading-tight truncate" :title="c.holiday">
+              <svg class="hidden sm:block w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>
+              <span class="truncate">{{ c.holiday }}</span>
             </span>
             <div class="mt-auto space-y-1 overflow-hidden">
               <span
@@ -165,18 +172,21 @@ function readableOn(hex: string): string {
       </div>
     </div>
 
-    <div class="flex flex-wrap gap-x-6 gap-y-3 pt-2">
-      <div class="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
-        <div class="w-3 h-3 bg-slate-50 dark:bg-slate-800/20 border border-slate-200 dark:border-slate-700 rounded-sm"></div>
-        <span>Weekend</span>
-      </div>
-      <div class="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
-        <div class="w-3 h-3 bg-brand-50 dark:bg-brand-900/10 border border-brand-200 dark:border-brand-800 rounded-sm"></div>
-        <span>Public holiday</span>
-      </div>
-      <div v-for="t in leaveTypes" :key="t.id" class="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
-        <div class="w-3 h-3 rounded-sm" :style="{ background: t.color }"></div>
-        <span>{{ t.name }}</span>
+    <div class="card !p-4 shadow-soft">
+      <p class="text-[0.65rem] font-black uppercase tracking-widest text-accent-600 dark:text-accent-400 mb-3">Legend</p>
+      <div class="flex flex-wrap gap-x-6 gap-y-3">
+        <div class="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
+          <div class="w-3 h-3 bg-slate-50 dark:bg-slate-800/20 border border-slate-200 dark:border-slate-700 rounded-sm"></div>
+          <span>Weekend</span>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
+          <div class="w-3 h-3 bg-brand-50 dark:bg-brand-900/10 border border-brand-200 dark:border-brand-800 rounded-sm"></div>
+          <span>Public holiday</span>
+        </div>
+        <div v-for="t in leaveTypes" :key="t.id" class="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
+          <div class="w-3 h-3 rounded-sm" :style="{ background: t.color }"></div>
+          <span>{{ t.name }}</span>
+        </div>
       </div>
     </div>
   </div>

@@ -32,6 +32,8 @@ adminRouter.get('/company', requireAuth, async (req, res) => {
     share_all_absences: c.share_all_absences,
     is_readonly: c.is_readonly,
     company_wide_message: c.company_wide_message,
+    brand_color: c.brand_color,
+    accent_color: c.accent_color,
   };
   if (req.currentUser!.is_admin) {
     safe.integration_api_token = c.integration_api_token;
@@ -50,6 +52,8 @@ const companySchema = z.object({
   share_all_absences: z.boolean().optional(),
   is_readonly: z.boolean().optional(),
   company_wide_message: z.string().max(2000).nullable().optional(),
+  brand_color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  accent_color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
 });
 
 adminRouter.put('/company', requireAdmin, async (req, res) => {

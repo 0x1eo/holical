@@ -11,6 +11,7 @@ import {
   upsertOidcUser,
 } from '../users/repo.js';
 import { requireAuth } from '../auth/middleware.js';
+import { getCompany } from '../company/repo.js';
 import { buildAuthUrl, handleCallback } from '../auth/oidc.js';
 import { query } from '../db/pool.js';
 import { notifyPasswordReset } from '../email/notify.js';
@@ -49,6 +50,17 @@ authRouter.get('/me', requireAuth, (req, res) => {
 // Tells the SPA whether to render the "Sign in with SSO" button.
 authRouter.get('/auth/config', (_req, res) => {
   res.json({ oidcEnabled: config.oidc.enabled });
+});
+
+// Public branding (no auth) so the login screen and first paint are themed with
+// the company's colours/name. Only non-sensitive presentation fields.
+authRouter.get('/branding', async (_req, res) => {
+  const c = await getCompany();
+  res.json({
+    name: c.name,
+    brand_color: c.brand_color,
+    accent_color: c.accent_color,
+  });
 });
 
 // --- Password reset ---

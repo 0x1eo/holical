@@ -29,7 +29,7 @@ async function submit() {
   <div class="min-h-screen flex items-center justify-center p-6 bg-slate-50 dark:bg-slate-950 relative overflow-hidden">
     <!-- Decorative background -->
     <div class="absolute inset-0 z-0 pointer-events-none opacity-20 dark:opacity-10" aria-hidden="true">
-      <div class="absolute top-[-10%] right-[-10%] w-96 h-96 bg-brand-400 rounded-full blur-[120px]"></div>
+      <div class="absolute top-[-10%] right-[-10%] w-96 h-96 bg-accent-400 rounded-full blur-[120px]"></div>
       <div class="absolute bottom-[-10%] left-[-10%] w-96 h-96 bg-brand-600 rounded-full blur-[120px]"></div>
     </div>
 
@@ -49,25 +49,26 @@ async function submit() {
       </div>
 
       <div class="card p-8 sm:p-10">
-        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mb-2">Set new password</h2>
+        <p class="eyebrow mb-1">Account recovery</p>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-2">Set new password</h1>
         <p class="text-slate-500 dark:text-slate-400 mb-8">Choose a secure password for your account.</p>
-        
-        <div v-if="!token" class="p-4 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30 rounded-xl text-sm font-semibold text-red-600 dark:text-red-400 mb-6 flex items-start gap-3">
-          <svg class="w-5 h-5 flex-shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+
+        <div v-if="!token" class="notice notice-error mb-6 flex items-start gap-3" role="alert">
+          <svg class="w-5 h-5 flex-shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
           <span>Missing reset token. Please check your email link.</span>
         </div>
 
-        <div v-if="error" class="p-4 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30 rounded-xl text-sm font-semibold text-red-600 dark:text-red-400 mb-6 flex items-start gap-3">
-          <svg class="w-5 h-5 flex-shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div v-if="error" class="notice notice-error mb-6 flex items-start gap-3" role="alert">
+          <svg class="w-5 h-5 flex-shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
           <span>{{ error }}</span>
         </div>
 
         <form class="space-y-6" @submit.prevent="submit">
           <div class="space-y-1.5">
-            <label class="label">New password</label>
-            <input v-model="password" class="input" type="password" minlength="6" required placeholder="••••••••" />
+            <label class="label" for="reset-password">New password</label>
+            <input id="reset-password" v-model="password" class="input" type="password" minlength="6" required placeholder="••••••••" autocomplete="new-password" />
           </div>
-          <button class="btn btn-primary w-full py-3" :disabled="busy || !token">
+          <button class="btn btn-primary w-full !py-3" :disabled="busy || !token">
             <span v-if="busy" class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" aria-hidden="true"></span>
             {{ busy ? 'Saving…' : 'Set password' }}
           </button>

@@ -150,23 +150,27 @@ onActivated(load);
 <template>
   <div class="space-y-8">
     <header>
-      <p class="text-brand-600 font-bold uppercase tracking-widest text-xs mb-1">Structure</p>
+      <p class="eyebrow mb-1">Structure</p>
       <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Departments</h1>
+      <p class="text-slate-500 dark:text-slate-400 mt-1">Manage teams, allowances and supervisors.</p>
     </header>
 
-    <div v-if="error" class="p-4 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30 rounded-xl text-sm font-semibold text-red-600 dark:text-red-400">
-      {{ error }}
+    <div v-if="error" class="notice notice-error flex items-start gap-3" role="alert">
+      <svg class="w-5 h-5 shrink-0 mt-px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+      <span>{{ error }}</span>
     </div>
-    <div v-if="notice" class="p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-900/30 rounded-xl text-sm font-semibold text-emerald-600 dark:text-emerald-400">
-      {{ notice }}
+    <div v-if="notice" class="notice notice-success flex items-start gap-3" role="status">
+      <svg class="w-5 h-5 shrink-0 mt-px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+      <span>{{ notice }}</span>
     </div>
 
-    <div class="card flex items-center justify-between gap-4">
+    <div class="card flex items-center justify-between gap-4 shadow-soft">
       <div class="flex items-center gap-2">
-        <span v-if="loading" class="text-sm text-slate-400 dark:text-slate-500 italic">Loading departments…</span>
-        <span v-else class="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded-full text-[0.7rem] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-          {{ departments.length }} total
+        <span v-if="loading" class="flex items-center gap-2 text-sm text-slate-400 dark:text-slate-500 italic">
+          <span class="w-4 h-4 rounded-full border-2 border-brand-200 border-t-brand-600 animate-spin" aria-hidden="true"></span>
+          Loading departments…
         </span>
+        <span v-else class="badge badge-neutral">{{ departments.length }} total</span>
       </div>
       <button class="btn btn-primary sm" @click="toggleAdd">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" v-if="!showAdd"><path d="M12 5v14M5 12h14"/></svg>
@@ -176,8 +180,13 @@ onActivated(load);
     </div>
 
     <transition name="pop">
-      <div v-if="showAdd" class="card space-y-6 bg-brand-50/30 dark:bg-brand-900/5 border-brand-100 dark:border-brand-900/30">
-        <h3 class="text-lg font-bold text-slate-900 dark:text-white">New department</h3>
+      <div v-if="showAdd" class="card space-y-6 bg-brand-50/30 dark:bg-brand-900/5 border-brand-100 dark:border-brand-900/30 shadow-soft">
+        <div class="flex items-center gap-3">
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-100 dark:bg-brand-500/15 text-brand-600 dark:text-brand-300 shrink-0" aria-hidden="true">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">New department</h3>
+        </div>
         <form class="space-y-6" @submit.prevent="create">
           <div class="grid sm:grid-cols-3 gap-6">
             <div class="space-y-1.5">
@@ -214,7 +223,7 @@ onActivated(load);
       </div>
     </transition>
 
-    <div class="card !p-0 overflow-hidden">
+    <div class="card !p-0 overflow-hidden shadow-soft">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead class="bg-slate-50/50 dark:bg-slate-800/30 border-b border-slate-100 dark:border-slate-800">
@@ -229,29 +238,45 @@ onActivated(load);
           <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
             <tr v-for="d in departments" :key="d.id" class="group hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
               <td class="px-6 py-4">
-                <span class="font-bold text-slate-900 dark:text-white">{{ d.name }}</span>
+                <div class="flex items-center gap-3">
+                  <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-100 dark:bg-brand-500/15 text-brand-600 dark:text-brand-300 shrink-0" aria-hidden="true">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg>
+                  </span>
+                  <span class="font-bold text-slate-900 dark:text-white">{{ d.name }}</span>
+                </div>
               </td>
               <td class="px-6 py-4 text-sm font-medium text-slate-600 dark:text-slate-400">
                 {{ d.allowance }} <span class="text-[0.6rem] uppercase opacity-50 ml-0.5">days</span>
               </td>
               <td class="px-6 py-4 text-sm font-medium text-slate-600 dark:text-slate-400">{{ d.boss_name || '–' }}</td>
               <td class="px-6 py-4">
-                <div class="flex items-center gap-3">
-                  <span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-[0.65rem] font-black text-slate-500 dark:text-slate-400 uppercase" title="Department members">{{ d.user_count }} members</span>
-                  <span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-[0.65rem] font-black text-slate-500 dark:text-slate-400 uppercase" title="Department supervisors">{{ d.supervisor_ids.length }} supervisors</span>
+                <div class="flex items-center gap-2">
+                  <span class="badge badge-neutral" title="Department members">{{ d.user_count }} members</span>
+                  <span class="badge badge-accent" title="Department supervisors">{{ d.supervisor_ids.length }} supervisors</span>
                 </div>
               </td>
               <td class="px-6 py-4 text-right">
-                <div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                   <button class="btn btn-ghost sm !py-1 !px-3" @click="startEdit(d)">Edit</button>
-                  <button class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-100 dark:border-slate-800 text-slate-400 hover:text-red-600 hover:border-red-100 dark:hover:border-red-900/30 transition-all" @click="remove(d)" title="Delete">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                  <button class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-100 dark:border-slate-800 text-slate-400 hover:text-red-600 hover:border-red-100 dark:hover:border-red-900/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30 transition-all" @click="remove(d)" title="Delete" aria-label="Delete department">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 6 1 14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2l1-14M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 6h18M10 11v6M14 11v6"/></svg>
                   </button>
                 </div>
               </td>
             </tr>
             <tr v-if="!loading && !departments.length">
-              <td colspan="5" class="px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400 italic">No departments yet.</td>
+              <td colspan="5" class="px-6 py-16">
+                <div class="flex flex-col items-center text-center gap-4">
+                  <span class="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 dark:bg-brand-500/10 text-brand-500 dark:text-brand-400" aria-hidden="true">
+                    <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg>
+                  </span>
+                  <div class="space-y-1">
+                    <p class="font-bold text-slate-900 dark:text-white">No departments yet</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">Create your first department to start organising your teams.</p>
+                  </div>
+                  <button class="btn btn-primary sm" @click="toggleAdd" v-if="!showAdd">Add department</button>
+                </div>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -260,10 +285,13 @@ onActivated(load);
 
     <!-- Edit Section -->
     <transition name="pop">
-      <div v-if="editingId != null" class="card space-y-8 border-brand-200 dark:border-brand-800">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xl font-bold text-slate-900 dark:text-white">Edit: {{ editForm.name }}</h3>
-          <button class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" @click="cancelEdit">
+      <div v-if="editingId != null" class="card space-y-8 border-brand-200 dark:border-brand-800 shadow-soft-lg">
+        <div class="flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <p class="eyebrow mb-1">Editing</p>
+            <h3 class="text-xl font-bold text-slate-900 dark:text-white truncate">{{ editForm.name }}</h3>
+          </div>
+          <button class="w-8 h-8 shrink-0 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 transition-colors" @click="cancelEdit" aria-label="Close editor">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
           </button>
         </div>
@@ -302,19 +330,27 @@ onActivated(load);
         </form>
 
         <div class="pt-8 border-t border-slate-100 dark:border-slate-800 space-y-6">
-          <div class="flex items-center justify-between">
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Supervisors</h3>
-            <button class="btn btn-ghost sm" type="button" @click="saveSupervisors">Save supervisors</button>
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-100 dark:bg-accent-500/15 text-accent-600 dark:text-accent-300 shrink-0" aria-hidden="true">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </span>
+              <div class="min-w-0">
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">Supervisors</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">{{ editSupervisors.length }} selected</p>
+              </div>
+            </div>
+            <button class="btn btn-accent sm shrink-0" type="button" @click="saveSupervisors">Save supervisors</button>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl">
-            <label v-for="u in users" :key="u.id" class="flex items-center gap-2 cursor-pointer group">
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 bg-slate-50 dark:bg-slate-900/50 p-3 rounded-xl">
+            <label v-for="u in users" :key="u.id" class="flex items-center gap-2 cursor-pointer group rounded-lg px-2.5 py-2 hover:bg-white dark:hover:bg-slate-800/60 transition-colors">
               <input
                 type="checkbox"
                 :checked="editSupervisors.includes(u.id)"
                 @change="toggleSupervisor(u.id)"
-                class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500"
+                class="w-4 h-4 rounded text-accent-600 focus:ring-accent-500"
               />
-              <span class="text-xs font-medium text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">{{ u.name }}</span>
+              <span class="text-xs font-medium text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors truncate">{{ u.name }}</span>
             </label>
           </div>
         </div>
