@@ -168,11 +168,11 @@ onActivated(load);
       <div class="flex items-center gap-2">
         <span v-if="loading" class="flex items-center gap-2 text-sm text-slate-400 dark:text-slate-500 italic">
           <span class="w-4 h-4 rounded-full border-2 border-brand-200 border-t-brand-600 animate-spin" aria-hidden="true"></span>
-          Loading departments…
+          Loading departments...
         </span>
         <span v-else class="badge badge-neutral">{{ departments.length }} total</span>
       </div>
-      <button class="btn btn-primary sm" @click="toggleAdd">
+      <button class="btn btn-primary btn-sm" @click="toggleAdd">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" v-if="!showAdd"><path d="M12 5v14M5 12h14"/></svg>
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" v-else><path d="M18 6 6 18M6 6l12 12"/></svg>
         {{ showAdd ? 'Cancel' : 'Add department' }}
@@ -198,7 +198,7 @@ onActivated(load);
               <input class="input" type="number" step="0.5" v-model.number="addForm.allowance" />
             </div>
             <div class="space-y-1.5">
-              <label class="label">Manager (Boss)</label>
+              <label class="label">Manager</label>
               <select class="input" v-model="addForm.boss_id">
                 <option :value="null">No manager</option>
                 <option v-for="u in users" :key="u.id" :value="u.id">{{ u.name }}</option>
@@ -216,7 +216,7 @@ onActivated(load);
             </label>
           </div>
           <div class="flex gap-2">
-            <button class="btn btn-primary" type="submit">Create Department</button>
+            <button class="btn btn-primary" type="submit">Create department</button>
             <button class="btn btn-ghost" type="button" @click="toggleAdd">Cancel</button>
           </div>
         </form>
@@ -248,7 +248,7 @@ onActivated(load);
               <td class="px-6 py-4 text-sm font-medium text-slate-600 dark:text-slate-400">
                 {{ d.allowance }} <span class="text-[0.6rem] uppercase opacity-50 ml-0.5">days</span>
               </td>
-              <td class="px-6 py-4 text-sm font-medium text-slate-600 dark:text-slate-400">{{ d.boss_name || '–' }}</td>
+              <td class="px-6 py-4 text-sm font-medium text-slate-600 dark:text-slate-400">{{ d.boss_name || '-' }}</td>
               <td class="px-6 py-4">
                 <div class="flex items-center gap-2">
                   <span class="badge badge-neutral" title="Department members">{{ d.user_count }} members</span>
@@ -257,7 +257,7 @@ onActivated(load);
               </td>
               <td class="px-6 py-4 text-right">
                 <div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
-                  <button class="btn btn-ghost sm !py-1 !px-3" @click="startEdit(d)">Edit</button>
+                  <button class="btn btn-ghost btn-sm" @click="startEdit(d)">Edit</button>
                   <button class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-100 dark:border-slate-800 text-slate-400 hover:text-red-600 hover:border-red-100 dark:hover:border-red-900/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30 transition-all" @click="remove(d)" title="Delete" aria-label="Delete department">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 6 1 14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2l1-14M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 6h18M10 11v6M14 11v6"/></svg>
                   </button>
@@ -274,7 +274,7 @@ onActivated(load);
                     <p class="font-bold text-slate-900 dark:text-white">No departments yet</p>
                     <p class="text-sm text-slate-500 dark:text-slate-400">Create your first department to start organising your teams.</p>
                   </div>
-                  <button class="btn btn-primary sm" @click="toggleAdd" v-if="!showAdd">Add department</button>
+                  <button class="btn btn-primary btn-sm" @click="toggleAdd" v-if="!showAdd">Add department</button>
                 </div>
               </td>
             </tr>
@@ -306,7 +306,7 @@ onActivated(load);
               <input class="input" type="number" step="0.5" v-model.number="editForm.allowance" />
             </div>
             <div class="space-y-1.5">
-              <label class="label">Manager (Boss)</label>
+              <label class="label">Manager</label>
               <select class="input" v-model="editForm.boss_id">
                 <option :value="null">No manager</option>
                 <option v-for="u in users" :key="u.id" :value="u.id">{{ u.name }}</option>
@@ -324,7 +324,7 @@ onActivated(load);
             </label>
           </div>
           <div class="flex gap-2">
-            <button class="btn btn-primary" type="submit">Save Settings</button>
+            <button class="btn btn-primary" type="submit">Save settings</button>
           </div>
         </form>
 
@@ -339,7 +339,7 @@ onActivated(load);
                 <p class="text-xs text-slate-500 dark:text-slate-400">{{ editSupervisors.length }} selected</p>
               </div>
             </div>
-            <button class="btn btn-accent sm shrink-0" type="button" @click="saveSupervisors">Save supervisors</button>
+            <button class="btn btn-accent btn-sm shrink-0" type="button" @click="saveSupervisors">Save supervisors</button>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 bg-slate-50 dark:bg-slate-900/50 p-3 rounded-xl">
             <label v-for="u in users" :key="u.id" class="flex items-center gap-2 cursor-pointer group rounded-lg px-2.5 py-2 hover:bg-white dark:hover:bg-slate-800/60 transition-colors">

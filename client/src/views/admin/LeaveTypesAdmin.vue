@@ -173,7 +173,7 @@ onActivated(load);
         <h3 class="text-lg font-bold text-slate-900 dark:text-white">Defined types</h3>
         <span v-if="!loading" class="badge badge-accent">{{ types.length }} total</span>
       </div>
-      <button class="btn btn-primary !py-2 !px-4 !text-sm" @click="showAdd ? cancelAdd() : openAdd()">
+      <button class="btn btn-primary btn-sm" @click="showAdd ? cancelAdd() : openAdd()">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" v-if="!showAdd"><path d="M12 5v14M5 12h14"/></svg>
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" v-else><path d="M18 6 6 18M6 6l12 12"/></svg>
         {{ showAdd ? 'Cancel' : 'Add leave type' }}
@@ -195,9 +195,9 @@ onActivated(load);
               <input v-model="addForm.name" class="input" type="text" placeholder="e.g. Holiday" required />
             </div>
             <div class="space-y-1.5">
-              <label class="label">Color</label>
+              <label class="label">Colour</label>
               <div class="flex items-center gap-3">
-                <input v-model="addForm.color" class="w-12 h-10 rounded-lg cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1" type="color" aria-label="Leave type color" />
+                <input v-model="addForm.color" class="w-12 h-10 rounded-lg cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1" type="color" aria-label="Leave type colour" />
                 <code class="text-xs font-mono text-slate-400 dark:text-slate-500 uppercase tracking-widest">{{ addForm.color }}</code>
               </div>
             </div>
@@ -231,7 +231,7 @@ onActivated(load);
           </div>
 
           <div class="flex gap-2 pt-1">
-            <button class="btn btn-primary" type="submit" :disabled="saving">{{ saving ? 'Creating…' : 'Create Leave Type' }}</button>
+            <button class="btn btn-primary" type="submit" :disabled="saving">{{ saving ? 'Creating...' : 'Create leave type' }}</button>
             <button class="btn btn-ghost" type="button" @click="cancelAdd">Cancel</button>
           </div>
         </form>
@@ -240,7 +240,7 @@ onActivated(load);
 
     <div v-if="loading" class="flex items-center justify-center gap-3 p-12 text-sm font-medium text-slate-400 dark:text-slate-500">
       <span class="w-5 h-5 rounded-full border-2 border-brand-200 border-t-brand-600 animate-spin"></span>
-      Loading leave types…
+      Loading leave types...
     </div>
 
     <div v-else-if="!types.length" class="card flex flex-col items-center justify-center gap-4 py-16 text-center">
@@ -251,7 +251,7 @@ onActivated(load);
         <p class="font-bold text-slate-900 dark:text-white">No leave types yet</p>
         <p class="text-sm text-slate-500 dark:text-slate-400">Create your first leave type to let your team start requesting time off.</p>
       </div>
-      <button class="btn btn-primary !py-2 !px-4 !text-sm" @click="openAdd">
+      <button class="btn btn-primary btn-sm" @click="openAdd">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
         Add leave type
       </button>
@@ -275,7 +275,7 @@ onActivated(load);
               </div>
             </div>
             <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
-              <button class="btn btn-ghost !py-1.5 !px-3 !text-sm" @click="startEdit(t)">Edit</button>
+              <button class="btn btn-ghost btn-sm" @click="startEdit(t)">Edit</button>
               <button class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-100 dark:border-slate-800 text-slate-400 hover:text-red-600 hover:border-red-100 dark:hover:border-red-900/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30 transition-all" @click="remove(t)" title="Delete Type" aria-label="Delete leave type">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
               </button>
@@ -301,9 +301,9 @@ onActivated(load);
                   <input v-model="editForm.name" class="input" type="text" placeholder="e.g. Holiday" required />
                 </div>
                 <div class="space-y-1.5">
-                  <label class="label">Color</label>
+                  <label class="label">Colour</label>
                   <div class="flex items-center gap-3">
-                    <input v-model="editForm.color" class="w-12 h-10 rounded-lg cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1" type="color" aria-label="Leave type color" />
+                    <input v-model="editForm.color" class="w-12 h-10 rounded-lg cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1" type="color" aria-label="Leave type colour" />
                     <code class="text-xs font-mono text-slate-400 dark:text-slate-500 uppercase tracking-widest">{{ editForm.color }}</code>
                   </div>
                 </div>
@@ -337,7 +337,7 @@ onActivated(load);
               </div>
 
               <div class="flex gap-2 pt-1">
-                <button class="btn btn-primary" type="submit" :disabled="saving">{{ saving ? 'Saving…' : 'Save Changes' }}</button>
+                <button class="btn btn-primary" type="submit" :disabled="saving">{{ saving ? 'Saving...' : 'Save changes' }}</button>
                 <button class="btn btn-ghost" type="button" @click="cancelEdit">Cancel</button>
               </div>
             </form>

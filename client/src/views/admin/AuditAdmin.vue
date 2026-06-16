@@ -74,7 +74,7 @@ onActivated(loadChanges);
     <div v-if="tab === 'changes'" class="card !p-0 overflow-hidden">
       <div class="p-4 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-          <label for="audit-entity-filter" class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">Filter by Entity</label>
+          <label for="audit-entity-filter" class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">Filter by entity</label>
           <select id="audit-entity-filter" v-model="entityType" class="input !py-1 !px-3 !w-auto !text-xs" @change="loadChanges">
             <option v-for="t in ENTITY_TYPES" :key="t" :value="t">{{ t || 'All' }}</option>
           </select>
@@ -102,9 +102,12 @@ onActivated(loadChanges);
                 </span>
               </td>
               <td class="px-6 py-4 text-sm">
-                <span class="font-bold text-slate-700 dark:text-slate-300">{{ a.attribute }}</span>:
-                <span class="text-slate-400 dark:text-slate-500 line-through mx-1">{{ a.old_value ?? '–' }}</span>
-                <span class="text-brand-600 dark:text-brand-400 font-bold">→ {{ a.new_value ?? '–' }}</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-bold text-slate-700 dark:text-slate-300">{{ a.attribute }}</span>
+                  <span class="text-slate-400 dark:text-slate-500 line-through">{{ a.old_value ?? '-' }}</span>
+                  <svg class="w-3.5 h-3.5 shrink-0 text-slate-300 dark:text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                  <span class="text-brand-600 dark:text-brand-400 font-bold">{{ a.new_value ?? '-' }}</span>
+                </div>
               </td>
             </tr>
             <tr v-if="!changes.length">
@@ -137,7 +140,7 @@ onActivated(loadChanges);
             <tr v-for="e in emails" :key="e.id" class="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
               <td class="px-6 py-4 text-xs font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap">{{ when(e.created_at) }}</td>
               <td class="px-6 py-4">
-                <div class="text-sm font-bold text-slate-700 dark:text-slate-300">{{ e.user_name || '–' }}</div>
+                <div class="text-sm font-bold text-slate-700 dark:text-slate-300">{{ e.user_name || '-' }}</div>
                 <div class="text-xs text-slate-400 dark:text-slate-500">{{ e.email }}</div>
               </td>
               <td class="px-6 py-4 text-sm font-medium text-slate-600 dark:text-slate-400">{{ e.subject }}</td>

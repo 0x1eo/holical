@@ -117,7 +117,7 @@ onActivated(load)
               <input id="h-date" class="input" v-model="newDate" type="date" />
             </div>
           </div>
-          <button class="btn btn-primary w-full" type="submit">Add Holiday</button>
+          <button class="btn btn-primary w-full" type="submit">Add holiday</button>
         </form>
       </section>
 
@@ -199,7 +199,7 @@ onActivated(load)
               <td colspan="3" class="px-6 py-16">
                 <div class="flex flex-col items-center text-center gap-3">
                   <div class="w-8 h-8 rounded-full border-2 border-brand-200 border-t-brand-600 animate-spin"></div>
-                  <p class="text-sm font-medium text-slate-400 dark:text-slate-500">Loading holidays…</p>
+                  <p class="text-sm font-medium text-slate-400 dark:text-slate-500">Loading holidays...</p>
                 </div>
               </td>
             </tr>

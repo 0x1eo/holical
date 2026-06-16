@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import { auth, login } from '../stores/auth';
 import ThemeToggle from '../components/ThemeToggle.vue';
+import BrandLogo from '../components/BrandLogo.vue';
 
 const email = ref('');
 const password = ref('');
@@ -36,20 +37,7 @@ async function onSubmit() {
       </div>
 
       <div class="relative z-10 flex items-center gap-2.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-        <svg class="w-10 h-10 text-brand-600 dark:text-brand-400" viewBox="0 0 32 32" aria-hidden="true">
-          <path
-            d="M16 3 5.5 7v7.4C5.5 20.5 9.8 25.1 16 26.7c6.2-1.6 10.5-6.2 10.5-12.3V7L16 3Z"
-            fill="currentColor"
-          />
-          <path
-            d="M11 16.2l3.4 3.4L21 12.8"
-            fill="none"
-            stroke="white"
-            stroke-width="2.4"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
+        <BrandLogo class="w-10 h-10 text-brand-600 dark:text-brand-400" />
         <span>Holi<span class="text-brand-600 dark:text-brand-400">Cal</span></span>
       </div>
 
@@ -59,7 +47,7 @@ async function onSubmit() {
           Plan and request<br />your <span class="text-brand-600 dark:text-brand-400">time off.</span>
         </h1>
         <p class="text-lg text-slate-600 dark:text-slate-400 leading-relaxed">
-          Your team's leave and holiday calendar — annual leave, half-days and birthday leave, costed in working days and routed through your team's approval process.
+          Your team's leave and holiday calendar. Annual leave, half-days and birthday leave, costed in working days and routed through your team's approval process.
         </p>
       </div>
 
@@ -107,7 +95,7 @@ async function onSubmit() {
 
           <button class="btn btn-primary w-full !py-3" type="submit" :disabled="busy">
             <span v-if="busy" class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" aria-hidden="true"></span>
-            {{ busy ? 'Signing in…' : 'Sign in' }}
+            {{ busy ? 'Signing in...' : 'Sign in' }}
           </button>
 
           <template v-if="auth.oidcEnabled">

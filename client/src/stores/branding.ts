@@ -4,7 +4,14 @@ import { rampVars } from '../lib/palette';
 export const DEFAULT_BRAND = '#2552a0';
 export const DEFAULT_ACCENT = '#0e7490';
 
+// Build-time product metadata. Distinct from `branding.name`, which is the
+// runtime company name an admin sets. The software itself is authored by AUTHOR
+// and distributed under LICENSE, independent of whichever company deploys it.
 export const PRODUCT_NAME = 'HoliCal';
+export const AUTHOR = '0x1eo';
+export const LICENSE = 'MIT License';
+export const REPO_URL = 'https://github.com/0x1eo/holical';
+export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`;
 
 interface BrandingState {
   brand: string;
@@ -40,7 +47,7 @@ export async function initBranding() {
     applyBranding(data.brand_color ?? DEFAULT_BRAND, data.accent_color ?? DEFAULT_ACCENT);
     if (data.name) {
       branding.name = data.name;
-      document.title = `${PRODUCT_NAME} · ${data.name}`;
+      document.title = `${PRODUCT_NAME} - ${data.name}`;
     }
   } catch {
     /* keep CSS defaults */

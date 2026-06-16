@@ -29,7 +29,7 @@ function fmt(l: Leave) {
   const s = new Date(l.date_start + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
   if (l.date_start === l.date_end) return s;
   const e = new Date(l.date_end + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
-  return `${s} → ${e}`;
+  return `${s} to ${e}`;
 }
 
 async function act(fn: () => Promise<any>, label: string) {
@@ -68,17 +68,19 @@ onActivated(load);
           <div class="flex-grow min-w-0">
             <div class="flex items-center gap-2 mb-1">
               <span class="font-bold text-slate-900 dark:text-white">{{ l.user_name }}</span>
-              <span class="text-xs text-slate-400 dark:text-slate-500">·</span>
+              <span class="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-600" aria-hidden="true"></span>
               <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">{{ l.type_name }}</span>
             </div>
-            <div class="text-sm text-slate-500 dark:text-slate-400">
-              {{ fmt(l) }} · <span class="font-bold text-slate-700 dark:text-slate-300">{{ Number(l.working_days) }} day(s)</span>
+            <div class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+              <span>{{ fmt(l) }}</span>
+              <span class="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-600" aria-hidden="true"></span>
+              <span class="font-bold text-slate-700 dark:text-slate-300">{{ Number(l.working_days) }} day(s)</span>
             </div>
-            <p v-if="l.note" class="mt-2 text-sm italic text-slate-400 dark:text-slate-500">“{{ l.note }}”</p>
+            <p v-if="l.note" class="mt-2 text-sm italic text-slate-400 dark:text-slate-500">{{ l.note }}</p>
           </div>
           <div class="flex items-center gap-2 mt-2 sm:mt-0">
-            <button class="btn btn-primary !py-1.5 !px-4 !text-sm" @click="act(() => api.approve(l.id), 'Approved')">Approve</button>
-            <button class="btn btn-ghost !py-1.5 !px-4 !text-sm" @click="act(() => api.reject(l.id), 'Rejected')">Reject</button>
+            <button class="btn btn-primary btn-sm" @click="act(() => api.approve(l.id), 'Approved')">Approve</button>
+            <button class="btn btn-ghost btn-sm" @click="act(() => api.reject(l.id), 'Rejected')">Reject</button>
           </div>
         </li>
       </ul>
@@ -97,7 +99,7 @@ onActivated(load);
         </div>
         <div class="space-y-3">
           <p class="text-slate-500 dark:text-slate-400">No requests yet.</p>
-          <RouterLink class="btn btn-primary !py-1.5 !px-4 !text-sm" :to="{ name: 'dashboard' }">Book time off</RouterLink>
+          <RouterLink class="btn btn-primary btn-sm" :to="{ name: 'dashboard' }">Book time off</RouterLink>
         </div>
       </div>
 
@@ -109,14 +111,16 @@ onActivated(load);
               <span class="font-bold text-slate-900 dark:text-white">{{ l.type_name }}</span>
               <span class="badge" :class="STATUS_BADGE[l.status] ?? 'badge-neutral'">{{ STATUS_LABEL[l.status] }}</span>
             </div>
-            <div class="text-sm text-slate-500 dark:text-slate-400">
-              {{ fmt(l) }} · <span class="font-bold text-slate-700 dark:text-slate-300">{{ Number(l.working_days) }} day(s)</span>
+            <div class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+              <span>{{ fmt(l) }}</span>
+              <span class="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-600" aria-hidden="true"></span>
+              <span class="font-bold text-slate-700 dark:text-slate-300">{{ Number(l.working_days) }} day(s)</span>
             </div>
           </div>
           <div class="flex items-center gap-2 mt-2 sm:mt-0">
-            <button v-if="['new','approved'].includes(l.status)" class="btn btn-ghost !py-1.5 !px-4 !text-sm"
+            <button v-if="['new','approved'].includes(l.status)" class="btn btn-ghost btn-sm"
                     @click="act(() => api.cancel(l.id), 'Cancelled')">Cancel</button>
-            <button v-if="l.status === 'approved'" class="btn btn-ghost !py-1.5 !px-4 !text-sm"
+            <button v-if="l.status === 'approved'" class="btn btn-ghost btn-sm"
                     @click="act(() => api.revoke(l.id), 'Revoke requested')">Revoke</button>
           </div>
         </li>

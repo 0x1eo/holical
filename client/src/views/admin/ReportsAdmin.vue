@@ -108,7 +108,7 @@ onActivated(async () => {
     <header>
       <p class="eyebrow mb-1">Insights</p>
       <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">Reports</h1>
-      <p class="text-slate-500 dark:text-slate-400 mt-2">Allowance usage and leave activity across the team — filter, review and export.</p>
+      <p class="text-slate-500 dark:text-slate-400 mt-2">Allowance usage and leave activity across the team. Filter, review and export.</p>
     </header>
 
     <div v-if="error" class="notice notice-error">
@@ -148,7 +148,7 @@ onActivated(async () => {
       <div class="card !p-0 overflow-hidden min-h-[200px]">
         <div v-if="allowanceLoading" class="p-20 text-center space-y-4">
           <div class="w-10 h-10 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin mx-auto"></div>
-          <p class="text-sm text-slate-400 font-medium italic">Generating allowance report…</p>
+          <p class="text-sm text-slate-400 font-medium italic">Generating allowance report...</p>
         </div>
 
         <template v-else>
@@ -233,13 +233,13 @@ onActivated(async () => {
       <div class="card !p-0 overflow-hidden min-h-[200px]">
         <div v-if="leavesLoading" class="p-20 text-center space-y-4">
           <div class="w-10 h-10 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin mx-auto"></div>
-          <p class="text-sm text-slate-400 font-medium italic">Generating leaves report…</p>
+          <p class="text-sm text-slate-400 font-medium italic">Generating leaves report...</p>
         </div>
         
         <template v-else-if="leavesRan">
           <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex items-center justify-between gap-3">
             <span class="badge badge-accent">{{ leavesRows.length }} {{ leavesRows.length === 1 ? 'row' : 'rows' }}</span>
-            <span class="text-xs font-medium text-slate-400 dark:text-slate-500 font-mono whitespace-nowrap">{{ leavesStart }} → {{ leavesEnd }}</span>
+            <span class="text-xs font-medium text-slate-400 dark:text-slate-500 font-mono whitespace-nowrap">{{ leavesStart }} to {{ leavesEnd }}</span>
           </div>
 
           <div class="overflow-x-auto">
@@ -260,7 +260,7 @@ onActivated(async () => {
                   </td>
                   <td class="px-6 py-4 text-sm font-medium text-slate-600 dark:text-slate-400">{{ r.type }}</td>
                   <td class="px-6 py-4 text-xs font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                    {{ r.date_start }} <span class="mx-1 text-slate-300 dark:text-slate-600">→</span> {{ r.date_end }}
+                    {{ r.date_start }} <span class="mx-1.5 text-slate-400 dark:text-slate-500">to</span> {{ r.date_end }}
                   </td>
                   <td class="px-6 py-4 text-sm font-mono text-right text-slate-500 dark:text-slate-400">{{ r.working_days }}</td>
                   <td class="px-6 py-4">

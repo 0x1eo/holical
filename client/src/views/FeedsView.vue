@@ -61,7 +61,7 @@ onActivated(load);
         <div class="w-14 h-14 bg-brand-50 dark:bg-brand-500/10 rounded-2xl flex items-center justify-center mx-auto text-brand-500 dark:text-brand-400">
           <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         </div>
-        <p class="text-sm text-slate-500 dark:text-slate-400">No feeds yet — create one above to get started.</p>
+        <p class="text-sm text-slate-500 dark:text-slate-400">No feeds yet. Create one above to get started.</p>
       </div>
 
       <ul v-else class="divide-y divide-slate-100 dark:divide-slate-800">

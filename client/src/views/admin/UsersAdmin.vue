@@ -36,9 +36,9 @@ const adjustYear = ref<number>(currentYear);
 const adjustValue = ref<string>('');
 
 const deptName = (id: number | null): string => {
-  if (id == null) return '–';
+  if (id == null) return '-';
   const d = departments.value.find((x) => x.id === id);
-  return d ? d.name : '–';
+  return d ? d.name : '-';
 };
 
 function clearMessages() {
@@ -179,13 +179,13 @@ const userCount = computed(() => users.value.length);
       <div class="flex items-center gap-3">
         <span v-if="loading" class="flex items-center gap-2 text-sm text-slate-400 dark:text-slate-500">
           <span class="inline-block w-4 h-4 rounded-full border-2 border-brand-200 border-t-brand-600 animate-spin"></span>
-          Loading users…
+          Loading users...
         </span>
         <span v-else class="badge badge-neutral">
           {{ userCount }} total
         </span>
       </div>
-      <button class="btn btn-primary sm" @click="showAdd = !showAdd">
+      <button class="btn btn-primary btn-sm" @click="showAdd = !showAdd">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" v-if="!showAdd"><path d="M12 5v14M5 12h14"/></svg>
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" v-else><path d="M18 6 6 18M6 6l12 12"/></svg>
         {{ showAdd ? 'Cancel' : 'Add user' }}
@@ -210,11 +210,11 @@ const userCount = computed(() => users.value.length);
               <input class="input" type="email" required v-model="addForm.email" placeholder="person@example.com" />
             </div>
             <div class="space-y-1.5">
-              <label class="label">Full Name</label>
+              <label class="label">Full name</label>
               <input class="input" type="text" required v-model="addForm.name" placeholder="John Doe" />
             </div>
             <div class="space-y-1.5">
-              <label class="label">Initial Password</label>
+              <label class="label">Initial password</label>
               <input class="input" type="password" v-model="addForm.password" placeholder="Leave blank to auto-set" />
             </div>
             <div class="space-y-1.5">
@@ -225,7 +225,7 @@ const userCount = computed(() => users.value.length);
               </select>
             </div>
             <div class="space-y-1.5">
-              <label class="label">Annual Allowance (optional)</label>
+              <label class="label">Annual allowance (optional)</label>
               <input class="input" type="number" step="0.5" v-model="addForm.allowance" placeholder="Company default" />
             </div>
           </div>
@@ -240,7 +240,7 @@ const userCount = computed(() => users.value.length);
             </label>
           </div>
           <div class="flex gap-2">
-            <button class="btn btn-primary" type="submit">Create User</button>
+            <button class="btn btn-primary" type="submit">Create user</button>
             <button class="btn btn-ghost" type="button" @click="showAdd = false">Cancel</button>
           </div>
         </form>
@@ -286,7 +286,7 @@ const userCount = computed(() => users.value.length);
                 </td>
                 <td class="px-6 py-4 text-right">
                   <div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
-                    <button class="btn btn-ghost sm !py-1 !px-3" @click="editingId === u.id ? cancelEdit() : startEdit(u)">
+                    <button class="btn btn-ghost btn-sm" @click="editingId === u.id ? cancelEdit() : startEdit(u)">
                       {{ editingId === u.id ? 'Close' : 'Edit' }}
                     </button>
                     <button class="w-8 h-8 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-red-600 hover:border-red-200 hover:bg-red-50 dark:hover:border-red-900/40 dark:hover:bg-red-900/20 focus-visible:ring-2 focus-visible:ring-red-500/30 transition-all" @click="removeUser(u)" aria-label="Delete user" title="Delete User">
@@ -303,7 +303,7 @@ const userCount = computed(() => users.value.length);
                       <form class="space-y-6" @submit.prevent="saveEdit(u.id)">
                         <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
                           <div class="space-y-1.5">
-                            <label class="label">Full Name</label>
+                            <label class="label">Full name</label>
                             <input class="input" type="text" v-model="editForm.name" />
                           </div>
                           <div class="space-y-1.5">
@@ -333,7 +333,7 @@ const userCount = computed(() => users.value.length);
                           </label>
                         </div>
                         <div class="flex gap-2">
-                          <button class="btn btn-primary" type="submit">Save Changes</button>
+                          <button class="btn btn-primary" type="submit">Save changes</button>
                           <button class="btn btn-ghost" type="button" @click="cancelEdit">Cancel</button>
                         </div>
                       </form>
@@ -341,7 +341,7 @@ const userCount = computed(() => users.value.length);
                       <div class="pt-8 border-t border-slate-200 dark:border-slate-800 space-y-4">
                         <div class="flex items-center gap-2">
                           <span class="w-1.5 h-1.5 rounded-full bg-accent-500"></span>
-                          <h4 class="text-xs font-bold text-accent-600 dark:text-accent-400 uppercase tracking-widest">Manual Allowance Adjustment</h4>
+                          <h4 class="text-xs font-bold text-accent-600 dark:text-accent-400 uppercase tracking-widest">Manual allowance adjustment</h4>
                         </div>
                         <div class="flex items-end gap-4 max-w-lg">
                           <div class="space-y-1.5">

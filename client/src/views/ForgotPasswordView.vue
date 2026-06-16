@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { api } from '../api';
 import ThemeToggle from '../components/ThemeToggle.vue';
+import BrandLogo from '../components/BrandLogo.vue';
 
 const email = ref('');
 const sent = ref(false);
@@ -32,10 +33,7 @@ async function submit() {
     <div class="w-full max-w-md relative z-10">
       <div class="mb-8 text-center">
         <RouterLink :to="{ name: 'dashboard' }" class="inline-flex items-center gap-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-white mb-8 rounded-xl px-2 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30">
-          <svg class="w-8 h-8 text-brand-600 dark:text-brand-400" viewBox="0 0 32 32" aria-hidden="true">
-            <path d="M16 3 5.5 7v7.4C5.5 20.5 9.8 25.1 16 26.7c6.2-1.6 10.5-6.2 10.5-12.3V7L16 3Z" fill="currentColor" />
-            <path d="M11 16.2l3.4 3.4L21 12.8" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+          <BrandLogo class="w-8 h-8 text-brand-600 dark:text-brand-400" />
           <span>Holi<span class="text-brand-600 dark:text-brand-400">Cal</span></span>
         </RouterLink>
       </div>
@@ -57,7 +55,7 @@ async function submit() {
           </div>
           <button class="btn btn-primary w-full !py-3" :disabled="busy">
             <span v-if="busy" class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" aria-hidden="true"></span>
-            {{ busy ? 'Sending…' : 'Send reset link' }}
+            {{ busy ? 'Sending...' : 'Send reset link' }}
           </button>
         </form>
 

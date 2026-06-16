@@ -186,20 +186,20 @@ async function disableToken() {
 <template>
   <div class="space-y-12">
     <header>
-      <p class="text-brand-600 dark:text-brand-400 font-bold uppercase tracking-widest text-xs mb-1">Administration</p>
+      <p class="eyebrow mb-1">Administration</p>
       <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">Company settings</h1>
     </header>
 
-    <div v-if="error" class="p-4 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30 rounded-xl text-sm font-semibold text-red-600 dark:text-red-400">
+    <div v-if="error" class="notice notice-error">
       {{ error }}
     </div>
-    <div v-if="success" class="p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-900/30 rounded-xl text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+    <div v-if="success" class="notice notice-success">
       {{ success }}
     </div>
 
     <div v-if="loading" class="p-20 text-center space-y-4">
       <div class="w-10 h-10 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin mx-auto"></div>
-      <p class="text-sm text-slate-400 font-medium italic">Loading configuration…</p>
+      <p class="text-sm text-slate-400 font-medium italic">Loading configuration...</p>
     </div>
 
     <div v-else class="space-y-10">
@@ -263,9 +263,14 @@ async function disableToken() {
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2 font-bold tracking-tight text-slate-900 dark:text-white">
                 <span class="w-8 h-8 rounded-lg flex items-center justify-center" :style="{ background: form.brand_color, color: brandOn }">
-                  <svg class="w-5 h-5" viewBox="0 0 32 32" aria-hidden="true">
-                    <path d="M16 3 5.5 7v7.4C5.5 20.5 9.8 25.1 16 26.7c6.2-1.6 10.5-6.2 10.5-12.3V7L16 3Z" fill="currentColor" />
-                    <path d="M11 16.2l3.4 3.4L21 12.8" fill="none" :style="{ stroke: form.brand_color }" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                  <svg class="w-5 h-5" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                    <rect x="10.6" y="2.5" width="2.6" height="6.5" rx="1.3" fill="currentColor" />
+                    <rect x="18.8" y="2.5" width="2.6" height="6.5" rx="1.3" fill="currentColor" />
+                    <rect x="4.5" y="6" width="23" height="22" rx="5.5" fill="currentColor" />
+                    <path d="M8 12.2h16" :style="{ stroke: form.brand_color }" stroke-width="1.6" stroke-linecap="round" />
+                    <circle cx="12.4" cy="18" r="1.5" :style="{ fill: form.brand_color }" />
+                    <circle cx="19.6" cy="18" r="1.5" :style="{ fill: form.brand_color }" />
+                    <path d="M12 22.2c1.2 1.8 6.8 1.8 8 0" :style="{ stroke: form.brand_color }" stroke-width="2" stroke-linecap="round" fill="none" />
                   </svg>
                 </span>
                 <span>{{ form.name || 'HoliCal' }}</span>
@@ -287,7 +292,7 @@ async function disableToken() {
 
             <p class="text-sm text-slate-600 dark:text-slate-400">
               Booked time off is tracked here.
-              <a href="#" class="font-bold text-brand-600 dark:text-brand-400" @click.prevent>View calendar →</a>
+              <a href="#" class="font-bold text-brand-600 dark:text-brand-400" @click.prevent>View calendar</a>
             </p>
 
             <div class="flex items-center gap-3">
@@ -298,7 +303,7 @@ async function disableToken() {
       </section>
 
       <section class="card space-y-8">
-        <h2 class="text-xl font-bold text-slate-900 dark:text-white">General Configuration</h2>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white">General configuration</h2>
         <form class="space-y-6" @submit.prevent="saveGeneral">
           <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
             <div class="space-y-1.5">
@@ -326,12 +331,12 @@ async function disableToken() {
               <input class="input" type="number" step="0.5" v-model.number="form.carry_over" />
             </div>
           </div>
-          <button class="btn btn-primary" type="submit">Save General Settings</button>
+          <button class="btn btn-primary" type="submit">Save general settings</button>
         </form>
       </section>
 
       <section class="card space-y-8">
-        <h2 class="text-xl font-bold text-slate-900 dark:text-white">Policies & Messaging</h2>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white">Policies & messaging</h2>
         <form class="space-y-8" @submit.prevent="savePolicies">
           <div class="flex flex-wrap gap-x-12 gap-y-6">
             <label v-for="chk in [
@@ -351,13 +356,13 @@ async function disableToken() {
               placeholder="Optional banner shown to everyone..."
             ></textarea>
           </div>
-          <button class="btn btn-primary" type="submit">Save Policies</button>
+          <button class="btn btn-primary" type="submit">Save policies</button>
         </form>
       </section>
 
       <div class="grid lg:grid-cols-2 gap-8">
         <section class="card space-y-6">
-          <h2 class="text-xl font-bold text-slate-900 dark:text-white">Allowance Carry-over</h2>
+          <h2 class="text-xl font-bold text-slate-900 dark:text-white">Allowance carry-over</h2>
           <p class="text-sm text-slate-500 dark:text-slate-400">
             Carries unused allowance from the selected year over into the next year for all users based on company limits.
           </p>
@@ -366,7 +371,7 @@ async function disableToken() {
               <label class="label">From year</label>
               <input class="input !w-32" type="number" v-model.number="fromYear" />
             </div>
-            <button class="btn btn-ghost" type="button" @click="runCarryOver">Run Process</button>
+            <button class="btn btn-ghost" type="button" @click="runCarryOver">Run process</button>
           </div>
           <p v-if="carryOverResult" class="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg text-xs font-mono text-slate-600 dark:text-slate-400 border border-slate-100 dark:border-slate-800">
             {{ carryOverResult }}
@@ -380,7 +385,7 @@ async function disableToken() {
             Use the token as a Bearer credential.
           </p>
           <div class="space-y-2">
-            <label class="label">Active API Token</label>
+            <label class="label">Active API token</label>
             <div class="flex items-center gap-3">
               <code v-if="integrationToken" class="flex-grow p-3 bg-slate-50 dark:bg-slate-800/50 rounded-xl text-xs font-mono text-brand-600 dark:text-brand-400 border border-slate-100 dark:border-slate-800 break-all">
                 {{ integrationToken }}
@@ -391,7 +396,7 @@ async function disableToken() {
           </div>
           <div class="flex gap-2">
             <button class="btn btn-primary" type="button" @click="generateToken">
-              {{ integrationToken ? 'Regenerate' : 'Generate Token' }}
+              {{ integrationToken ? 'Regenerate' : 'Generate token' }}
             </button>
             <button
               class="btn btn-ghost"

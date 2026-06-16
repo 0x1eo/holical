@@ -188,7 +188,7 @@ onActivated(loadAll);
               />
             </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span class="text-3xl font-bold text-slate-900 dark:text-white leading-none">{{ balance?.remaining ?? '–' }}</span>
+              <span class="text-3xl font-bold text-slate-900 dark:text-white leading-none">{{ balance?.remaining ?? '-' }}</span>
               <span class="text-[0.6rem] font-bold uppercase tracking-tighter text-slate-400 dark:text-slate-500 mt-1">days left</span>
             </div>
           </div>
@@ -202,7 +202,7 @@ onActivated(loadAll);
                 { label: 'Remaining', val: balance?.remaining, color: 'text-brand-600 dark:text-brand-400 font-bold' }
               ]" :key="item.label" class="flex justify-between items-center text-sm border-b border-slate-100 dark:border-slate-800 pb-2 last:border-0 last:pb-0">
                 <span class="text-slate-600 dark:text-slate-400">{{ item.label }}</span>
-                <span class="text-slate-900 dark:text-white" :class="item.color">{{ item.val ?? '–' }}</span>
+                <span class="text-slate-900 dark:text-white" :class="item.color">{{ item.val ?? '-' }}</span>
               </div>
             </div>
           </div>
@@ -245,11 +245,11 @@ onActivated(loadAll);
                   }">{{ STATUS_LABEL[l.status] ?? l.status }}</span>
                 </div>
                 <div class="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap gap-x-2 gap-y-1">
-                  <span>{{ fmt(l.date_start) }}<template v-if="l.date_end !== l.date_start"> → {{ fmt(l.date_end) }}</template></span>
-                  <span class="font-bold text-slate-400 dark:text-slate-600">·</span>
+                  <span>{{ fmt(l.date_start) }}<template v-if="l.date_end !== l.date_start"> to {{ fmt(l.date_end) }}</template></span>
+                  <span class="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-600" aria-hidden="true"></span>
                   <span class="font-bold text-slate-700 dark:text-slate-300">{{ Number(l.working_days) }} day(s)</span>
                 </div>
-                <p v-if="l.note" class="mt-1.5 text-xs italic text-slate-400 dark:text-slate-500 truncate">“{{ l.note }}”</p>
+                <p v-if="l.note" class="mt-1.5 text-xs italic text-slate-400 dark:text-slate-500 truncate">{{ l.note }}</p>
               </div>
               <button
                 class="w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-xl border border-slate-100 dark:border-slate-800 text-slate-400 hover:text-rose-600 hover:border-rose-200 dark:hover:text-rose-400 dark:hover:border-rose-900/40 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
@@ -339,10 +339,10 @@ onActivated(loadAll);
               <div class="pt-4 space-y-4">
                 <button class="btn btn-primary w-full !py-3.5" type="submit" :disabled="submitting">
                   <span v-if="submitting" class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" aria-hidden="true"></span>
-                  {{ submitting ? 'Booking…' : 'Request leave' }}
+                  {{ submitting ? 'Booking...' : 'Request leave' }}
                 </button>
                 <p v-if="selectedType && !selectedType.deducts_allowance" class="text-xs text-slate-400 dark:text-slate-500 text-center italic">
-                  Note: {{ selectedType.name }} doesn’t count against your annual allowance.
+                  Note: {{ selectedType.name }} doesn't count against your annual allowance.
                 </p>
               </div>
             </div>

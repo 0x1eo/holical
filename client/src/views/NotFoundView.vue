@@ -21,7 +21,7 @@ import { RouterLink } from 'vue-router';
         Page not found
       </h1>
       <p class="text-slate-500 dark:text-slate-400 max-w-md mb-8">
-        The page you’re looking for doesn’t exist or has moved.
+        The page you're looking for doesn't exist or has moved.
       </p>
       <RouterLink class="btn btn-primary" :to="{ name: 'dashboard' }">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">

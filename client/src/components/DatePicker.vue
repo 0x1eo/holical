@@ -91,7 +91,7 @@ function selectable(c: Cell): boolean {
 
 function reason(c: Cell): string {
   if (c.booked) return 'You already have leave on this day';
-  if (c.holiday) return `${c.holiday} — public holiday`;
+  if (c.holiday) return `${c.holiday} (public holiday)`;
   if (c.weekend) return "Weekends can't be selected";
   if (c.past) return 'This date has already passed';
   return '';
@@ -153,8 +153,8 @@ function fmt(s: string) {
 const summary = computed(() => {
   if (!start.value) return props.single ? 'Pick a date' : 'Pick your dates';
   if (props.single) return fmt(start.value);
-  if (!end.value) return `${fmt(start.value)} → …`;
-  return `${fmt(start.value)} → ${fmt(end.value)}`;
+  if (!end.value) return `From ${fmt(start.value)}`;
+  return `${fmt(start.value)} to ${fmt(end.value)}`;
 });
 </script>
 
@@ -209,7 +209,7 @@ const summary = computed(() => {
 
     <p class="mt-4 flex items-center justify-center gap-1.5 text-[0.7rem] text-slate-400 dark:text-slate-400 text-center">
       <span class="inline-block w-2 h-2 rounded-full bg-accent-300 dark:bg-accent-500/50"></span>
-      Weekends and public holidays can’t be booked.
+      Weekends and public holidays can't be booked.
     </p>
 
     <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
