@@ -12,11 +12,20 @@ import {
 } from '../users/repo.js';
 import { requireAuth } from '../auth/middleware.js';
 import { getCompany } from '../company/repo.js';
+import { departmentsManagedBy } from '../departments/repo.js';
+import type { User } from '../users/repo.js';
 import { buildAuthUrl, handleCallback } from '../auth/oidc.js';
 import { query } from '../db/pool.js';
 import { notifyPasswordReset } from '../email/notify.js';
 
 export const authRouter = Router();
+
+// Public user plus the is_manager flag the client uses to gate the team
+// dashboard nav. Admins implicitly manage every team.
+async function publicWithRole(user: User) {
+  const isManager = user.is_admin || (await departmentsManagedBy(user.id)).length > 0;
+  return { ...toPublic(user), is_manager: isManager };
+}
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -33,7 +42,7 @@ authRouter.post('/auth/login', async (req, res) => {
     return res.status(401).json({ error: 'Invalid email or password.' });
   }
   req.session.userId = user.id;
-  res.json({ user: toPublic(user) });
+  res.json({ user: await publicWithRole(user) });
 });
 
 authRouter.post('/auth/logout', (req, res) => {
@@ -43,8 +52,8 @@ authRouter.post('/auth/logout', (req, res) => {
   });
 });
 
-authRouter.get('/me', requireAuth, (req, res) => {
-  res.json({ user: toPublic(req.currentUser!) });
+authRouter.get('/me', requireAuth, async (req, res) => {
+  res.json({ user: await publicWithRole(req.currentUser!) });
 });
 
 authRouter.get('/auth/config', (_req, res) => {

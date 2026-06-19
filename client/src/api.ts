@@ -3,6 +3,7 @@ export interface User {
   email: string;
   name: string;
   is_admin: boolean;
+  is_manager?: boolean;
   auto_approve: boolean;
   allowance: number | null;
   department_id: number | null;
@@ -172,6 +173,10 @@ export const api = {
     req<{ hidden: boolean; members: any[]; leaves: any[] }>(`/team?start=${start}&end=${end}`),
   teamDepartments: () =>
     req<{ departments: { id: number; name: string }[] }>('/team/departments'),
+  teamOverview: (department?: number) =>
+    req<{ teams: any[]; weekStart: string; weekEnd: string }>(
+      `/team/overview${department ? `?department=${department}` : ''}`,
+    ),
   feeds: () => req<{ feeds: Feed[] }>('/feeds'),
   createFeed: (type: 'calendar' | 'teamview', name?: string, departmentId?: number) =>
     req<{ feed: Feed }>('/feeds', { method: 'POST', body: JSON.stringify({ type, name, departmentId }) }),

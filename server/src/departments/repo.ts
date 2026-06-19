@@ -158,6 +158,17 @@ export async function approversForUser(userId: number): Promise<number[]> {
   return rows.map((r) => r.approver_id).filter((id) => id !== userId);
 }
 
+// Departments a user manages: where they are the boss or a supervisor.
+export async function departmentsManagedBy(userId: number): Promise<number[]> {
+  const { rows } = await query<{ id: number }>(
+    `SELECT d.id FROM departments d WHERE d.boss_id = $1
+     UNION
+     SELECT ds.department_id AS id FROM department_supervisors ds WHERE ds.user_id = $1`,
+    [userId],
+  );
+  return rows.map((r) => r.id);
+}
+
 export async function canApprove(
   approverId: number,
   subjectUserId: number,
