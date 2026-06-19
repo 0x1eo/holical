@@ -1,11 +1,33 @@
 <script setup lang="ts">
-import { onActivated, ref } from 'vue';
+import { computed, onActivated, ref } from 'vue';
 import { api, type Leave } from '../api';
 
 const mine = ref<Leave[]>([]);
 const toApprove = ref<Leave[]>([]);
 const loading = ref(true);
 const msg = ref('');
+const deptFilter = ref('');
+
+const approveDepts = computed(() => {
+  const seen = new Map<number, string>();
+  let hasNone = false;
+  for (const l of toApprove.value) {
+    if (l.department_id == null) hasNone = true;
+    else if (!seen.has(l.department_id)) seen.set(l.department_id, l.department_name ?? `Team ${l.department_id}`);
+  }
+  const opts = [...seen.entries()]
+    .map(([id, name]) => ({ value: String(id), label: name }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+  if (hasNone) opts.push({ value: 'none', label: 'Unassigned' });
+  return opts;
+});
+
+const filteredToApprove = computed(() => {
+  if (deptFilter.value === '') return toApprove.value;
+  if (deptFilter.value === 'none') return toApprove.value.filter((l) => l.department_id == null);
+  const id = Number(deptFilter.value);
+  return toApprove.value.filter((l) => l.department_id === id);
+});
 
 const STATUS_LABEL: Record<string, string> = {
   new: 'Pending', approved: 'Approved', rejected: 'Rejected',
@@ -60,10 +82,14 @@ onActivated(load);
         </span>
         <h2 class="text-xl font-bold text-slate-900 dark:text-white">Awaiting your decision</h2>
         <span class="badge badge-accent">{{ toApprove.length }}</span>
+        <select v-if="approveDepts.length > 1" v-model="deptFilter" aria-label="Filter by team" class="input !py-1.5 !px-3 !w-44 !text-xs font-bold ml-auto">
+          <option value="">All teams</option>
+          <option v-for="o in approveDepts" :key="o.value" :value="o.value">{{ o.label }}</option>
+        </select>
       </div>
 
       <ul class="divide-y divide-slate-100 dark:divide-slate-800">
-        <li v-for="l in toApprove" :key="l.id" class="py-5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center gap-4">
+        <li v-for="l in filteredToApprove" :key="l.id" class="py-5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center gap-4">
           <div class="w-1 self-stretch rounded-full hidden sm:block" :style="{ background: l.color }"></div>
           <div class="flex-grow min-w-0">
             <div class="flex items-center gap-2 mb-1">

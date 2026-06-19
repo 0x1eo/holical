@@ -13,6 +13,7 @@ const showShell = computed(
   () => !!auth.user && !['login', 'forgot', 'reset'].includes(route.name as string),
 );
 const isAdmin = computed(() => !!auth.user?.is_admin);
+const isManager = computed(() => !!auth.user?.is_manager);
 const adminOpen = ref(false);
 const dropdown = ref<HTMLElement | null>(null);
 
@@ -67,6 +68,17 @@ async function onLogout() {
               : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-slate-200'"
           >
             {{ link.label }}
+          </RouterLink>
+
+          <RouterLink
+            v-if="isManager"
+            :to="{ name: 'team-overview' }"
+            class="px-3 py-2 rounded-lg text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+            :class="route.name === 'team-overview'
+              ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400'
+              : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-slate-200'"
+          >
+            Overview
           </RouterLink>
 
           <div v-if="isAdmin" ref="dropdown" class="relative">

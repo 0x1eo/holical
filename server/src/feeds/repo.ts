@@ -7,6 +7,7 @@ export interface Feed {
   token: string;
   feed_type: string;
   name: string | null;
+  department_id: number | null;
   created_at: string;
 }
 
@@ -22,12 +23,15 @@ export async function createFeed(
   userId: number,
   feedType: 'calendar' | 'teamview',
   name?: string,
+  departmentId?: number | null,
 ): Promise<Feed> {
   const token = randomBytes(18).toString('hex');
+  // department scoping only applies to team feeds.
+  const dept = feedType === 'teamview' ? departmentId ?? null : null;
   const { rows } = await query<Feed>(
-    `INSERT INTO user_feeds (user_id, token, feed_type, name)
-     VALUES ($1,$2,$3,$4) RETURNING *`,
-    [userId, token, feedType, name ?? null],
+    `INSERT INTO user_feeds (user_id, token, feed_type, name, department_id)
+     VALUES ($1,$2,$3,$4,$5) RETURNING *`,
+    [userId, token, feedType, name ?? null, dept],
   );
   return rows[0];
 }

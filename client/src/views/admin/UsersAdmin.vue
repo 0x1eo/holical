@@ -4,6 +4,7 @@ import { api, type UserListItem, type Department } from '../../api';
 
 const users = ref<UserListItem[]>([]);
 const departments = ref<Department[]>([]);
+const deptFilter = ref('');
 const loading = ref(false);
 const error = ref('');
 const success = ref('');
@@ -157,7 +158,13 @@ async function removeUser(u: UserListItem) {
   }
 }
 
-const userCount = computed(() => users.value.length);
+const filteredUsers = computed(() => {
+  if (deptFilter.value === '') return users.value;
+  if (deptFilter.value === 'none') return users.value.filter((u) => u.department_id == null);
+  const id = Number(deptFilter.value);
+  return users.value.filter((u) => u.department_id === id);
+});
+const userCount = computed(() => filteredUsers.value.length);
 </script>
 
 <template>
@@ -182,8 +189,13 @@ const userCount = computed(() => users.value.length);
           Loading users...
         </span>
         <span v-else class="badge badge-neutral">
-          {{ userCount }} total
+          {{ userCount }} {{ deptFilter ? 'shown' : 'total' }}
         </span>
+        <select v-if="departments.length" v-model="deptFilter" aria-label="Filter by department" class="input !py-1.5 !px-3 !w-44 !text-xs font-bold">
+          <option value="">All departments</option>
+          <option v-for="d in departments" :key="d.id" :value="String(d.id)">{{ d.name }}</option>
+          <option value="none">No department</option>
+        </select>
       </div>
       <button class="btn btn-primary btn-sm" @click="showAdd = !showAdd">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" v-if="!showAdd"><path d="M12 5v14M5 12h14"/></svg>
@@ -259,7 +271,7 @@ const userCount = computed(() => users.value.length);
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-            <template v-for="u in users" :key="u.id">
+            <template v-for="u in filteredUsers" :key="u.id">
               <tr class="group hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
                 <td class="px-6 py-4">
                   <div class="flex items-center gap-3">
@@ -360,14 +372,14 @@ const userCount = computed(() => users.value.length);
                 </tr>
               </transition>
             </template>
-            <tr v-if="!loading && !users.length">
+            <tr v-if="!loading && !filteredUsers.length">
               <td colspan="4" class="px-6 py-16">
                 <div class="flex flex-col items-center text-center gap-3">
                   <div class="w-14 h-14 rounded-2xl bg-brand-50 dark:bg-brand-900/20 text-brand-500 dark:text-brand-400 flex items-center justify-center">
                     <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                   </div>
-                  <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">No users yet</p>
-                  <p class="text-sm text-slate-500 dark:text-slate-400 max-w-xs">Add your first team member to start managing leave and allowances.</p>
+                  <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">{{ users.length ? 'No users in this department' : 'No users yet' }}</p>
+                  <p class="text-sm text-slate-500 dark:text-slate-400 max-w-xs">{{ users.length ? 'Try a different department filter.' : 'Add your first team member to start managing leave and allowances.' }}</p>
                 </div>
               </td>
             </tr>

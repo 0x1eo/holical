@@ -1,5 +1,4 @@
 # syntax=docker/dockerfile:1
-
 # ---------- Build the Vue client ----------
 FROM node:22-alpine AS client
 WORKDIR /client

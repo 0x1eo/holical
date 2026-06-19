@@ -3,6 +3,7 @@ export interface User {
   email: string;
   name: string;
   is_admin: boolean;
+  is_manager?: boolean;
   auto_approve: boolean;
   allowance: number | null;
   department_id: number | null;
@@ -42,6 +43,8 @@ export interface Leave {
   working_days: string;
   status: string;
   note: string | null;
+  department_id?: number | null;
+  department_name?: string | null;
 }
 
 export interface Balance {
@@ -66,6 +69,7 @@ export interface Department {
   allowance: string;
   include_public_holidays: boolean;
   is_accrued_allowance: boolean;
+  min_present: number;
   boss_id: number | null;
   boss_name: string | null;
   user_count: number;
@@ -87,12 +91,15 @@ export interface Company {
   integration_api_token?: string | null;
   brand_color: string;
   accent_color: string;
+  daily_digest_enabled: boolean;
+  daily_digest_recipients: string | null;
 }
 
 export interface Feed {
   id: number;
   feed_type: string;
   name: string | null;
+  department_id: number | null;
   token: string;
   url: string;
 }
@@ -166,9 +173,15 @@ export const api = {
 
   team: (start: string, end: string) =>
     req<{ hidden: boolean; members: any[]; leaves: any[] }>(`/team?start=${start}&end=${end}`),
+  teamDepartments: () =>
+    req<{ departments: { id: number; name: string }[] }>('/team/departments'),
+  teamOverview: (department?: number) =>
+    req<{ teams: any[]; weekStart: string; weekEnd: string }>(
+      `/team/overview${department ? `?department=${department}` : ''}`,
+    ),
   feeds: () => req<{ feeds: Feed[] }>('/feeds'),
-  createFeed: (type: 'calendar' | 'teamview', name?: string) =>
-    req<{ feed: Feed }>('/feeds', { method: 'POST', body: JSON.stringify({ type, name }) }),
+  createFeed: (type: 'calendar' | 'teamview', name?: string, departmentId?: number) =>
+    req<{ feed: Feed }>('/feeds', { method: 'POST', body: JSON.stringify({ type, name, departmentId }) }),
   deleteFeed: (id: number) => req<{ ok: true }>(`/feeds/${id}`, { method: 'DELETE' }),
 
   company: () => req<{ company: Company }>('/company'),

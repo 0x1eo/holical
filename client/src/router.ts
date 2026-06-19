@@ -12,6 +12,7 @@ const router = createRouter({
     { path: '/requests', name: 'requests', component: () => import('./views/RequestsView.vue') },
     { path: '/calendar', name: 'calendar', component: () => import('./views/CalendarView.vue') },
     { path: '/team', name: 'team', component: () => import('./views/TeamView.vue') },
+    { path: '/team/overview', name: 'team-overview', component: () => import('./views/TeamDashboardView.vue'), meta: { manager: true } },
     { path: '/feeds', name: 'feeds', component: () => import('./views/FeedsView.vue') },
 
     { path: '/admin/users', name: 'admin-users', component: () => import('./views/admin/UsersAdmin.vue'), meta: { admin: true } },
@@ -33,6 +34,7 @@ router.beforeEach(async (to) => {
   }
   if (to.name === 'login' && auth.user) return { name: 'dashboard' };
   if (to.meta.admin && !auth.user?.is_admin) return { name: 'dashboard' };
+  if (to.meta.manager && !auth.user?.is_manager) return { name: 'dashboard' };
 });
 
 export default router;
