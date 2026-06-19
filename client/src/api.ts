@@ -42,6 +42,8 @@ export interface Leave {
   working_days: string;
   status: string;
   note: string | null;
+  department_id?: number | null;
+  department_name?: string | null;
 }
 
 export interface Balance {
@@ -166,6 +168,8 @@ export const api = {
 
   team: (start: string, end: string) =>
     req<{ hidden: boolean; members: any[]; leaves: any[] }>(`/team?start=${start}&end=${end}`),
+  teamDepartments: () =>
+    req<{ departments: { id: number; name: string }[] }>('/team/departments'),
   feeds: () => req<{ feeds: Feed[] }>('/feeds'),
   createFeed: (type: 'calendar' | 'teamview', name?: string) =>
     req<{ feed: Feed }>('/feeds', { method: 'POST', body: JSON.stringify({ type, name }) }),

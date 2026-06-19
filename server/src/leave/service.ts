@@ -38,6 +38,8 @@ export interface LeaveRow {
   approver_id: number | null;
   decided_at: string | null;
   created_at: string;
+  department_id?: number | null;
+  department_name?: string | null;
 }
 
 export async function getLeaveTypes(): Promise<LeaveTypeRow[]> {
@@ -273,10 +275,12 @@ export async function getRequests(user: { id: number; is_admin: boolean }) {
 
   let toApprove: LeaveRow[] = [];
   const { rows } = await query<LeaveRow>(
-    `SELECT l.*, lt.name AS type_name, lt.color, u.name AS user_name
+    `SELECT l.*, lt.name AS type_name, lt.color, u.name AS user_name,
+            u.department_id, d.name AS department_name
        FROM leaves l
        JOIN leave_types lt ON lt.id = l.leave_type_id
        JOIN users u ON u.id = l.user_id
+       LEFT JOIN departments d ON d.id = u.department_id
       WHERE l.status = ANY($1) AND l.user_id <> $2
       ORDER BY l.created_at DESC`,
     [[STATUS.NEW, STATUS.PENDED_REVOKE], user.id],

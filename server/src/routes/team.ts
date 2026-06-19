@@ -2,7 +2,7 @@ import { Router } from 'express';
 import dayjs from 'dayjs';
 import { z } from 'zod';
 import { requireAuth } from '../auth/middleware.js';
-import { getTeamView } from '../team/service.js';
+import { getTeamView, visibleDepartments } from '../team/service.js';
 import { createFeed, deleteFeed, listFeeds } from '../feeds/repo.js';
 import { config } from '../config.js';
 
@@ -13,6 +13,10 @@ teamRouter.get('/team', requireAuth, async (req, res) => {
   const start = String(req.query.start ?? `${year}-01-01`);
   const end = String(req.query.end ?? `${year}-12-31`);
   res.json(await getTeamView(req.currentUser!, start, end));
+});
+
+teamRouter.get('/team/departments', requireAuth, async (req, res) => {
+  res.json({ departments: await visibleDepartments(req.currentUser!) });
 });
 
 teamRouter.get('/feeds', requireAuth, async (req, res) => {

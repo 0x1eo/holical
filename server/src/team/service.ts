@@ -34,6 +34,27 @@ export async function teamMembers(viewer: User): Promise<TeamMember[]> {
   return rows;
 }
 
+export interface VisibleDepartment {
+  id: number;
+  name: string;
+}
+
+// Distinct departments present in the viewer's visible roster. Derived from
+// teamMembers so it respects share_all_absences and works for non-admins,
+// without exposing departments the viewer cannot otherwise see.
+export async function visibleDepartments(viewer: User): Promise<VisibleDepartment[]> {
+  const members = await teamMembers(viewer);
+  const seen = new Map<number, string>();
+  for (const m of members) {
+    if (m.department_id != null && !seen.has(m.department_id)) {
+      seen.set(m.department_id, m.department_name ?? `Team ${m.department_id}`);
+    }
+  }
+  return [...seen.entries()]
+    .map(([id, name]) => ({ id, name }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export interface TeamLeave {
   id: number;
   user_id: number;
