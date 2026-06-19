@@ -34,10 +34,16 @@ teamRouter.post('/feeds', requireAuth, async (req, res) => {
     .object({
       type: z.enum(['calendar', 'teamview']),
       name: z.string().max(100).optional(),
+      departmentId: z.number().int().positive().optional(),
     })
     .safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'Invalid feed.' });
-  const feed = await createFeed(req.currentUser!.id, parsed.data.type, parsed.data.name);
+  const feed = await createFeed(
+    req.currentUser!.id,
+    parsed.data.type,
+    parsed.data.name,
+    parsed.data.departmentId,
+  );
   res.status(201).json({
     feed: { ...feed, url: `${config.baseUrl}/feed/${feed.token}/ical.ics` },
   });

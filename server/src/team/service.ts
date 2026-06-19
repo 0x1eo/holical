@@ -111,9 +111,18 @@ export async function userLeavesForFeed(userId: number, start: string, end: stri
   return leavesForUsers([userId], start, end);
 }
 
-export async function teamLeavesForFeedOwner(feedOwnerId: number, start: string, end: string) {
+export async function teamLeavesForFeedOwner(
+  feedOwnerId: number,
+  start: string,
+  end: string,
+  departmentId?: number | null,
+) {
   const owner = await findById(feedOwnerId);
   if (!owner) return [];
-  const members = await teamMembers(owner);
+  let members = await teamMembers(owner);
+  // Intersect with the requested team; a feed can never widen the owner's scope.
+  if (departmentId != null) {
+    members = members.filter((m) => m.department_id === departmentId);
+  }
   return leavesForUsers(members.map((m) => m.id), start, end);
 }

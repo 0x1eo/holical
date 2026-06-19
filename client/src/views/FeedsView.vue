@@ -3,14 +3,23 @@ import { onActivated, ref } from 'vue';
 import { api, type Feed } from '../api';
 
 const feeds = ref<Feed[]>([]);
+const teamDepts = ref<{ id: number; name: string }[]>([]);
+const teamDept = ref(''); // '' = all visible teams
 const copied = ref<number | null>(null);
 
 async function load() {
-  feeds.value = (await api.feeds()).feeds;
+  const [f, d] = await Promise.all([api.feeds(), api.teamDepartments()]);
+  feeds.value = f.feeds;
+  teamDepts.value = d.departments;
 }
 async function add(type: 'calendar' | 'teamview') {
-  await api.createFeed(type);
+  const dept = type === 'teamview' && teamDept.value ? Number(teamDept.value) : undefined;
+  await api.createFeed(type, undefined, dept);
   await load();
+}
+function deptName(id: number | null): string | null {
+  if (id == null) return null;
+  return teamDepts.value.find((d) => d.id === id)?.name ?? null;
 }
 async function remove(id: number) {
   await api.deleteFeed(id);
@@ -43,7 +52,7 @@ onActivated(load);
           Add a private iCal link to Google Calendar, Outlook or Apple Calendar to see time off automatically in your preferred calendar app.
         </p>
       </div>
-      <div class="flex flex-wrap gap-3">
+      <div class="flex flex-wrap items-center gap-3">
         <button class="btn btn-primary" @click="add('calendar')">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
           My time off feed
@@ -52,6 +61,10 @@ onActivated(load);
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
           Team feed
         </button>
+        <select v-if="teamDepts.length > 1" v-model="teamDept" aria-label="Team feed scope" class="input !py-2 !px-3 !w-44 !text-sm font-semibold">
+          <option value="">All teams</option>
+          <option v-for="d in teamDepts" :key="d.id" :value="String(d.id)">{{ d.name }}</option>
+        </select>
       </div>
     </div>
 
@@ -67,7 +80,7 @@ onActivated(load);
       <ul v-else class="divide-y divide-slate-100 dark:divide-slate-800">
         <li v-for="f in feeds" :key="f.id" class="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center gap-4 group">
           <span class="badge self-start sm:self-auto" :class="f.feed_type === 'teamview' ? 'badge-accent' : 'badge-brand'">
-            {{ f.feed_type === 'teamview' ? 'Team' : 'Personal' }}
+            {{ f.feed_type === 'teamview' ? (deptName(f.department_id) ?? 'Team') : 'Personal' }}
           </span>
           <code class="flex-grow min-w-0 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 px-3 py-2 rounded-xl text-xs font-mono text-slate-500 dark:text-slate-400 truncate">
             {{ f.url }}

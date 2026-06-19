@@ -163,3 +163,4 @@ CREATE INDEX IF NOT EXISTS idx_audit_entity ON audit(entity_type, entity_id);
 -- New columns must be added here too: CREATE TABLE above is a no-op on existing installs.
 ALTER TABLE company ADD COLUMN IF NOT EXISTS brand_color  TEXT NOT NULL DEFAULT '#2552a0';
 ALTER TABLE company ADD COLUMN IF NOT EXISTS accent_color TEXT NOT NULL DEFAULT '#0e7490';
+ALTER TABLE user_feeds ADD COLUMN IF NOT EXISTS department_id INTEGER;

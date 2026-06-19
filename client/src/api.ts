@@ -95,6 +95,7 @@ export interface Feed {
   id: number;
   feed_type: string;
   name: string | null;
+  department_id: number | null;
   token: string;
   url: string;
 }
@@ -171,8 +172,8 @@ export const api = {
   teamDepartments: () =>
     req<{ departments: { id: number; name: string }[] }>('/team/departments'),
   feeds: () => req<{ feeds: Feed[] }>('/feeds'),
-  createFeed: (type: 'calendar' | 'teamview', name?: string) =>
-    req<{ feed: Feed }>('/feeds', { method: 'POST', body: JSON.stringify({ type, name }) }),
+  createFeed: (type: 'calendar' | 'teamview', name?: string, departmentId?: number) =>
+    req<{ feed: Feed }>('/feeds', { method: 'POST', body: JSON.stringify({ type, name, departmentId }) }),
   deleteFeed: (id: number) => req<{ ok: true }>(`/feeds/${id}`, { method: 'DELETE' }),
 
   company: () => req<{ company: Company }>('/company'),

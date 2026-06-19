@@ -6,6 +6,7 @@ import {
   teamLeavesForFeedOwner,
   type TeamLeave,
 } from '../team/service.js';
+import { getDepartment } from '../departments/repo.js';
 import { buildIcal } from '../feeds/ical.js';
 
 export const feedRouter = Router();
@@ -21,8 +22,15 @@ feedRouter.get('/:token/ical.ics', async (req, res) => {
   let leaves: TeamLeave[];
   let calName: string;
   if (feed.feed_type === 'teamview') {
-    leaves = await teamLeavesForFeedOwner(feed.user_id, start, end);
-    calName = feed.name ?? 'HoliCal: Team';
+    leaves = await teamLeavesForFeedOwner(feed.user_id, start, end, feed.department_id);
+    if (feed.name) {
+      calName = feed.name;
+    } else if (feed.department_id != null) {
+      const dept = await getDepartment(feed.department_id);
+      calName = dept ? `HoliCal: ${dept.name}` : 'HoliCal: Team';
+    } else {
+      calName = 'HoliCal: Team';
+    }
   } else {
     leaves = await userLeavesForFeed(feed.user_id, start, end);
     calName = feed.name ?? 'HoliCal: My time off';
