@@ -91,6 +91,7 @@ const deptSchema = z.object({
   boss_id: z.number().int().positive().nullable().optional(),
   include_public_holidays: z.boolean().optional(),
   is_accrued_allowance: z.boolean().optional(),
+  min_present: z.number().int().min(0).max(366).optional(),
 });
 
 adminRouter.post('/departments', requireAdmin, async (req, res) => {

@@ -15,6 +15,7 @@ const addForm = reactive({
   boss_id: null as number | null,
   include_public_holidays: true,
   is_accrued_allowance: false,
+  min_present: 0,
 });
 
 const editingId = ref<number | null>(null);
@@ -24,6 +25,7 @@ const editForm = reactive({
   boss_id: null as number | null,
   include_public_holidays: true,
   is_accrued_allowance: false,
+  min_present: 0,
 });
 const editSupervisors = ref<number[]>([]);
 
@@ -47,6 +49,7 @@ function resetAdd() {
   addForm.boss_id = null;
   addForm.include_public_holidays = true;
   addForm.is_accrued_allowance = false;
+  addForm.min_present = 0;
 }
 
 function toggleAdd() {
@@ -67,6 +70,7 @@ async function create() {
       boss_id: addForm.boss_id ?? undefined,
       include_public_holidays: addForm.include_public_holidays,
       is_accrued_allowance: addForm.is_accrued_allowance,
+      min_present: addForm.min_present,
     });
     showAdd.value = false;
     resetAdd();
@@ -85,6 +89,7 @@ function startEdit(d: Department) {
   editForm.boss_id = d.boss_id;
   editForm.include_public_holidays = d.include_public_holidays;
   editForm.is_accrued_allowance = d.is_accrued_allowance;
+  editForm.min_present = d.min_present;
   editSupervisors.value = [...d.supervisor_ids];
 }
 
@@ -103,6 +108,7 @@ async function saveEdit() {
       boss_id: editForm.boss_id ?? undefined,
       include_public_holidays: editForm.include_public_holidays,
       is_accrued_allowance: editForm.is_accrued_allowance,
+      min_present: editForm.min_present,
     });
     notice.value = 'Department updated.';
     await load();
@@ -203,6 +209,11 @@ onActivated(load);
                 <option :value="null">No manager</option>
                 <option v-for="u in users" :key="u.id" :value="u.id">{{ u.name }}</option>
               </select>
+            </div>
+            <div class="space-y-1.5">
+              <label class="label">Minimum present</label>
+              <input class="input" type="number" min="0" step="1" v-model.number="addForm.min_present" />
+              <p class="text-xs text-slate-400 dark:text-slate-500">Block bookings that leave fewer than this many members present. 0 = no limit.</p>
             </div>
           </div>
           <div class="flex flex-wrap gap-6">
@@ -311,6 +322,11 @@ onActivated(load);
                 <option :value="null">No manager</option>
                 <option v-for="u in users" :key="u.id" :value="u.id">{{ u.name }}</option>
               </select>
+            </div>
+            <div class="space-y-1.5">
+              <label class="label">Minimum present</label>
+              <input class="input" type="number" min="0" step="1" v-model.number="editForm.min_present" />
+              <p class="text-xs text-slate-400 dark:text-slate-500">Block bookings that leave fewer than this many members present. 0 = no limit.</p>
             </div>
           </div>
           <div class="flex flex-wrap gap-6">

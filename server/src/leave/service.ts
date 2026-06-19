@@ -8,8 +8,9 @@ import {
 import { findById, effectiveAllowance } from '../users/repo.js';
 import { getAdjustment } from '../users/allowance.js';
 import { getCompany } from '../company/repo.js';
-import { canApprove, approversForUser } from '../departments/repo.js';
+import { canApprove, approversForUser, getDepartmentPolicy } from '../departments/repo.js';
 import { getEffectiveSchedule } from '../schedule/repo.js';
+import { assertTeamCoverage } from './coverage.js';
 
 export const STATUS = {
   NEW: 'new',
@@ -95,10 +96,25 @@ export async function getUsedAllowance(
   return Number(rows[0]?.used ?? 0);
 }
 
+// Accrued allowance: the department earns its allowance over the year rather
+// than receiving it all on Jan 1. Prior years are fully accrued, future years
+// not yet, the current year earns by elapsed month (rounded down to 0.5).
+function accrueAllowance(base: number, year: number): number {
+  const now = dayjs();
+  if (year < now.year()) return base;
+  if (year > now.year()) return 0;
+  const monthsElapsed = now.month() + 1;
+  return Math.floor(((base * monthsElapsed) / 12) * 2) / 2;
+}
+
 export async function getBalance(userId: number, year: number) {
   const user = await findById(userId);
   if (!user) throw new Error('User not found');
-  const base = await effectiveAllowance(user);
+  let base = await effectiveAllowance(user);
+  if (user.department_id != null) {
+    const dept = await getDepartmentPolicy(user.department_id);
+    if (dept?.is_accrued_allowance) base = accrueAllowance(base, year);
+  }
   const adj = await getAdjustment(userId, year);
   const allowance = base + adj.adjustment + adj.carried_over;
   const used = await getUsedAllowance(userId, year);
@@ -139,6 +155,12 @@ export async function bookLeave(args: BookArgs): Promise<LeaveRow> {
   if (!type) throw new LeaveValidationError('Unknown leave type.');
 
   const holidays = await getHolidays();
+  const dept = user.department_id != null ? await getDepartmentPolicy(user.department_id) : null;
+  // A department that does not observe public holidays works through them:
+  // holidays count as working days and a booking may start on one.
+  const observesHolidays = dept?.include_public_holidays ?? true;
+  const effectiveHolidays = observesHolidays ? holidays : [];
+
   const allLeaves = await getUserLeaves(args.userId);
   const active = allLeaves.filter((l) => ACTIVE_STATUSES.includes(l.status as any));
   const sameType = active.filter((l) => l.leave_type_id === type.id);
@@ -154,7 +176,7 @@ export async function bookLeave(args: BookArgs): Promise<LeaveRow> {
     dayPartStart: args.dayPartStart,
     dayPartEnd: args.dayPartEnd,
     week,
-    holidays,
+    holidays: effectiveHolidays,
     existing: active.map((l) => ({ date_start: l.date_start, date_end: l.date_end })),
     sameTypeLeaves: sameType.map((l) => ({
       date_start: l.date_start,
@@ -162,6 +184,19 @@ export async function bookLeave(args: BookArgs): Promise<LeaveRow> {
     })),
     remainingAllowance: balance.remaining,
   });
+
+  if (dept && dept.min_present > 0) {
+    await assertTeamCoverage({
+      userId: args.userId,
+      departmentId: user.department_id!,
+      departmentName: dept.name,
+      start: result.start,
+      end: result.end,
+      week,
+      holidays: new Set(effectiveHolidays.map((h) => h.date)),
+      minPresent: dept.min_present,
+    });
+  }
 
   const autoApprove = user.auto_approve || type.auto_approve;
   const status = autoApprove ? STATUS.APPROVED : STATUS.NEW;

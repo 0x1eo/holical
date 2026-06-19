@@ -68,6 +68,7 @@ export interface Department {
   allowance: string;
   include_public_holidays: boolean;
   is_accrued_allowance: boolean;
+  min_present: number;
   boss_id: number | null;
   boss_name: string | null;
   user_count: number;
