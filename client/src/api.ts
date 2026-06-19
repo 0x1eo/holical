@@ -91,6 +91,8 @@ export interface Company {
   integration_api_token?: string | null;
   brand_color: string;
   accent_color: string;
+  daily_digest_enabled: boolean;
+  daily_digest_recipients: string | null;
 }
 
 export interface Feed {

@@ -15,6 +15,8 @@ export interface Company {
   integration_api_token: string | null;
   brand_color: string;
   accent_color: string;
+  daily_digest_enabled: boolean;
+  daily_digest_recipients: string | null;
   created_at: string;
 }
 
@@ -36,6 +38,8 @@ const EDITABLE = [
   'company_wide_message',
   'brand_color',
   'accent_color',
+  'daily_digest_enabled',
+  'daily_digest_recipients',
 ] as const;
 
 export async function updateCompany(

@@ -23,6 +23,8 @@ const form = reactive({
   company_wide_message: '' as string,
   brand_color: DEFAULT_BRAND,
   accent_color: DEFAULT_ACCENT,
+  daily_digest_enabled: false,
+  daily_digest_recipients: '' as string,
 });
 
 const BRAND_PRESETS = ['#2552a0', '#2563eb', '#0ea5e9', '#0f766e', '#6366f1', '#f43f5e', '#10b981', '#0f172a'];
@@ -94,6 +96,8 @@ function applyCompany(c: Company) {
   form.company_wide_message = c.company_wide_message ?? '';
   form.brand_color = c.brand_color ?? DEFAULT_BRAND;
   form.accent_color = c.accent_color ?? DEFAULT_ACCENT;
+  form.daily_digest_enabled = c.daily_digest_enabled;
+  form.daily_digest_recipients = c.daily_digest_recipients ?? '';
   savedBrand.value = form.brand_color;
   savedAccent.value = form.accent_color;
   integrationToken.value = c.integration_api_token ?? null;
@@ -143,6 +147,21 @@ async function savePolicies() {
     });
     applyCompany(company);
     success.value = 'Policies saved.';
+  } catch (e: any) {
+    error.value = e.message;
+  }
+}
+
+async function saveDigest() {
+  clearMessages();
+  try {
+    const recipients = form.daily_digest_recipients.trim();
+    const { company } = await api.updateCompany({
+      daily_digest_enabled: form.daily_digest_enabled,
+      daily_digest_recipients: recipients === '' ? null : recipients,
+    });
+    applyCompany(company);
+    success.value = 'Daily absence email saved.';
   } catch (e: any) {
     error.value = e.message;
   }
@@ -357,6 +376,27 @@ async function disableToken() {
             ></textarea>
           </div>
           <button class="btn btn-primary" type="submit">Save policies</button>
+        </form>
+      </section>
+
+      <section class="card space-y-8">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900 dark:text-white">Daily absence email</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Send a summary of who is off each day at 9:00 in the company timezone, grouped by team.
+          </p>
+        </div>
+        <form class="space-y-6" @submit.prevent="saveDigest">
+          <label class="flex items-center gap-3 cursor-pointer group">
+            <input type="checkbox" v-model="form.daily_digest_enabled" class="w-5 h-5 rounded-md text-brand-600 focus:ring-brand-500" />
+            <span class="text-sm font-semibold text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">Send the daily absence email</span>
+          </label>
+          <div class="space-y-1.5">
+            <label class="label">Recipients</label>
+            <input class="input" type="text" v-model="form.daily_digest_recipients" placeholder="ops@example.com, hr@example.com" />
+            <p class="text-xs text-slate-400 dark:text-slate-500">Comma-separated email addresses. Leave blank to disable.</p>
+          </div>
+          <button class="btn btn-primary" type="submit">Save daily email</button>
         </form>
       </section>
 

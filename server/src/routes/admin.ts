@@ -32,6 +32,8 @@ adminRouter.get('/company', requireAuth, async (req, res) => {
     company_wide_message: c.company_wide_message,
     brand_color: c.brand_color,
     accent_color: c.accent_color,
+    daily_digest_enabled: c.daily_digest_enabled,
+    daily_digest_recipients: c.daily_digest_recipients,
   };
   if (req.currentUser!.is_admin) {
     safe.integration_api_token = c.integration_api_token;
@@ -52,6 +54,8 @@ const companySchema = z.object({
   company_wide_message: z.string().max(2000).nullable().optional(),
   brand_color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
   accent_color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  daily_digest_enabled: z.boolean().optional(),
+  daily_digest_recipients: z.string().max(2000).nullable().optional(),
 });
 
 adminRouter.put('/company', requireAdmin, async (req, res) => {
