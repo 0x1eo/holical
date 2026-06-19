@@ -8,6 +8,31 @@ const hidden = ref(false);
 const members = ref<any[]>([]);
 const leaves = ref<any[]>([]);
 const holidays = ref<Set<string>>(new Set());
+const selectedDept = ref('all');
+
+// The team roster is month-independent, so the set of teams to choose from is
+// derived from whichever members the viewer is allowed to see. Members with no
+// department fall into an "Unassigned" bucket.
+const departmentOptions = computed(() => {
+  const seen = new Map<number, string>();
+  let hasUnassigned = false;
+  for (const m of members.value) {
+    if (m.department_id == null) hasUnassigned = true;
+    else if (!seen.has(m.department_id)) seen.set(m.department_id, m.department_name ?? `Team ${m.department_id}`);
+  }
+  const opts = [...seen.entries()]
+    .map(([id, name]) => ({ value: String(id), label: name }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+  if (hasUnassigned) opts.push({ value: 'none', label: 'Unassigned' });
+  return opts;
+});
+
+const visibleMembers = computed(() => {
+  if (selectedDept.value === 'all') return members.value;
+  if (selectedDept.value === 'none') return members.value.filter((m) => m.department_id == null);
+  const id = Number(selectedDept.value);
+  return members.value.filter((m) => m.department_id === id);
+});
 
 const monthLabel = computed(() =>
   cursor.value.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }),
@@ -71,6 +96,10 @@ onActivated(load);
         <p class="text-slate-500 dark:text-slate-400 mt-1">Who is away across the team this month.</p>
       </div>
       <div class="flex items-center gap-2">
+        <select v-if="departmentOptions.length > 1" v-model="selectedDept" aria-label="Filter by team" class="input !py-2 !px-3 !w-44 !text-sm font-semibold mr-1">
+          <option value="all">All teams</option>
+          <option v-for="o in departmentOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
+        </select>
         <button type="button" aria-label="Previous month" class="w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-brand-600 dark:hover:text-brand-400 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40" @click="shift(-1)">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
         </button>
@@ -103,7 +132,7 @@ onActivated(load);
               {{ d.getDate() }}
             </div>
 
-            <template v-for="m in members" :key="m.id">
+            <template v-for="m in visibleMembers" :key="m.id">
               <div class="text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center pr-4 truncate">{{ m.name }}</div>
               <div
                 v-for="d in days"
@@ -121,7 +150,7 @@ onActivated(load);
           </div>
         </div>
       </div>
-      <div v-if="!members.length" class="flex flex-col items-center justify-center py-14 text-center">
+      <div v-if="!visibleMembers.length" class="flex flex-col items-center justify-center py-14 text-center">
         <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 dark:bg-brand-500/10 text-brand-500 dark:text-brand-400 mb-3">
           <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         </div>
