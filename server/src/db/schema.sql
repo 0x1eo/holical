@@ -3,8 +3,8 @@
 CREATE TABLE IF NOT EXISTS company (
   id            SERIAL PRIMARY KEY,
   name          TEXT NOT NULL DEFAULT 'My Company',
-  country       TEXT NOT NULL DEFAULT 'GB',
-  timezone      TEXT NOT NULL DEFAULT 'Europe/London',
+  country       TEXT NOT NULL DEFAULT 'PT',
+  timezone      TEXT NOT NULL DEFAULT 'Europe/Lisbon',
   date_format   TEXT NOT NULL DEFAULT 'YYYY-MM-DD',
   default_allowance     NUMERIC(5,1) NOT NULL DEFAULT 22,
   carry_over            NUMERIC(5,1) NOT NULL DEFAULT 0,
