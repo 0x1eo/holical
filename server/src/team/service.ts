@@ -63,6 +63,8 @@ export interface TeamLeave {
   color: string;
   date_start: string;
   date_end: string;
+  day_part_start: number;
+  day_part_end: number;
   status: string;
 }
 
@@ -74,7 +76,7 @@ export async function leavesForUsers(
   if (!userIds.length) return [];
   const { rows } = await query<TeamLeave>(
     `SELECT l.id, l.user_id, u.name AS user_name, lt.name AS type_name, lt.color,
-            l.date_start, l.date_end, l.status
+            l.date_start, l.date_end, l.day_part_start, l.day_part_end, l.status
        FROM leaves l
        JOIN users u ON u.id = l.user_id
        JOIN leave_types lt ON lt.id = l.leave_type_id
