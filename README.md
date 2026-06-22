@@ -48,7 +48,7 @@ that enforces the company's booking rules, and a light/dark theme.
   SMTP (or are logged in dev); every send is recorded.
 - **Integration API**: bearer-token JSON endpoints under `/integration/v1`.
 
-The integration suite in `server/test` runs **62 tests across 12 files**. It
+The integration suite in `server/test` runs **64 tests across 12 files**. It
 seeds its own demo fixtures (`demo@holical.dev` admin, `alice@holical.dev`
 employee); the production seed ships no demo users.
 
@@ -237,7 +237,7 @@ feeds under `/feed`.
 ## Tests
 
 The rules and flows are covered by an integration suite (Vitest + Supertest
-against a real Postgres `holical_test` database) — **62 tests across 12 files**
+against a real Postgres `holical_test` database) — **64 tests across 12 files**
 in `server/test`.
 
 ```bash

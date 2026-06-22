@@ -202,6 +202,11 @@ export const api = {
   company: () => req<{ company: Company }>('/company'),
   updateCompany: (patch: Partial<Company>) =>
     req<{ company: Company }>('/company', { method: 'PUT', body: JSON.stringify(patch) }),
+  testEmail: () =>
+    req<{ to: string; smtpEnabled: boolean; delivered: boolean; logged: boolean; error: string | null }>(
+      '/company/test-email',
+      { method: 'POST', body: '{}' },
+    ),
   genIntegrationToken: () =>
     req<{ integration_api_token: string }>('/company/integration-token', { method: 'POST', body: '{}' }),
   clearIntegrationToken: () =>

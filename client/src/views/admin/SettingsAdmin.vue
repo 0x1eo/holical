@@ -167,6 +167,26 @@ async function saveDigest() {
   }
 }
 
+const testingEmail = ref(false);
+async function sendTestEmail() {
+  clearMessages();
+  testingEmail.value = true;
+  try {
+    const r = await api.testEmail();
+    if (r.error) {
+      error.value = `Test email failed: ${r.error}`;
+    } else if (r.delivered) {
+      success.value = `Test email sent to ${r.to}.`;
+    } else {
+      success.value = `Email isn't configured (no SMTP_URL), so the test was recorded in the audit log but not delivered. It would have gone to ${r.to}.`;
+    }
+  } catch (e: any) {
+    error.value = e.message;
+  } finally {
+    testingEmail.value = false;
+  }
+}
+
 async function runCarryOver() {
   clearMessages();
   carryOverResult.value = '';
@@ -396,7 +416,15 @@ async function disableToken() {
             <input class="input" type="text" v-model="form.daily_digest_recipients" placeholder="ops@example.com, hr@example.com" />
             <p class="text-xs text-slate-400 dark:text-slate-500">Comma-separated email addresses. Leave blank to disable.</p>
           </div>
-          <button class="btn btn-primary" type="submit">Save daily email</button>
+          <div class="flex flex-wrap items-center gap-3">
+            <button class="btn btn-primary" type="submit">Save daily email</button>
+            <button class="btn btn-ghost" type="button" :disabled="testingEmail" @click="sendTestEmail">
+              {{ testingEmail ? 'Sending…' : 'Send test email' }}
+            </button>
+          </div>
+          <p class="text-xs text-slate-400 dark:text-slate-500">
+            The test goes to the saved recipients (or to you if none are set). Save first to test the current list.
+          </p>
         </form>
       </section>
 

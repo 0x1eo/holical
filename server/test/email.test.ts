@@ -53,6 +53,27 @@ describe('email notifications (recorded to email_audit)', () => {
     expect(rows.some((r) => r.email === EMPLOYEE_USER.email && /approved/i.test(r.subject))).toBe(true);
   });
 
+  it('sends (records) a test email to the demo admin from settings', async () => {
+    const admin = await loginDemo();
+    await query('TRUNCATE email_audit RESTART IDENTITY');
+    const res = await admin.post('/api/company/test-email').send({});
+    expect(res.status).toBe(200);
+    expect(res.body.to).toBe('demo@holical.dev');
+    // No SMTP_URL in tests, so it is logged but not delivered.
+    expect(res.body.delivered).toBe(false);
+    const { rows } = await query<{ email: string; subject: string }>(
+      'SELECT email, subject FROM email_audit',
+    );
+    expect(rows.some((r) => r.email === 'demo@holical.dev' && /test email/i.test(r.subject))).toBe(true);
+  });
+
+  it('rejects a test email from a non-admin', async () => {
+    const alice = request.agent(app);
+    await alice.post('/api/auth/login').send({ email: EMPLOYEE_USER.email, password: EMPLOYEE_USER.password });
+    const res = await alice.post('/api/company/test-email').send({});
+    expect(res.status).toBe(403);
+  });
+
   it('sends an onboarding email when an admin creates a user', async () => {
     const admin = await loginDemo();
     await query('TRUNCATE email_audit RESTART IDENTITY');

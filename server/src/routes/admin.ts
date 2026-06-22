@@ -1,8 +1,11 @@
 import { Router } from 'express';
 import { randomBytes } from 'node:crypto';
+import dayjs from 'dayjs';
 import { z } from 'zod';
 import { requireAuth, requireAdmin } from '../auth/middleware.js';
 import { getCompany, updateCompany, setIntegrationToken } from '../company/repo.js';
+import { sendMail } from '../email/send.js';
+import { config } from '../config.js';
 import {
   createDepartment,
   deleteDepartment,
@@ -72,6 +75,34 @@ adminRouter.put('/company', requireAdmin, async (req, res) => {
     req.currentUser!.id,
   );
   res.json({ company: after });
+});
+
+// Sends a mock email so an admin can confirm outgoing email works. Goes to the
+// configured digest recipients if any, otherwise to the requesting admin.
+adminRouter.post('/company/test-email', requireAdmin, async (req, res) => {
+  const company = await getCompany();
+  const configured = (company.daily_digest_recipients ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const to = configured.length ? configured.join(', ') : req.currentUser!.email;
+  const when = dayjs().format('D MMM YYYY HH:mm');
+  const result = await sendMail({
+    to,
+    userId: req.currentUser!.id,
+    subject: 'HoliCal test email',
+    title: 'Test email',
+    body: `<p>This is a test message from HoliCal, sent at <strong>${when}</strong>.</p>
+           <p>If it reached your inbox, outgoing email is working and the daily
+           absence summary will be delivered at 09:00 in the company timezone.</p>`,
+  });
+  res.json({
+    to,
+    smtpEnabled: config.smtp.enabled,
+    delivered: result.delivered,
+    logged: result.logged,
+    error: result.error ?? null,
+  });
 });
 
 adminRouter.post('/company/integration-token', requireAdmin, async (_req, res) => {

@@ -32,9 +32,21 @@ export interface Mail {
   body: string;
 }
 
+export interface SendResult {
+  // True only when a real SMTP transport accepted the message. With no
+  // SMTP_URL configured the mail is logged/audited but not actually delivered.
+  delivered: boolean;
+  logged: boolean;
+  error?: string;
+}
+
 // Never throws: a failed notification must not break the triggering request.
-export async function sendMail(mail: Mail): Promise<void> {
+// Callers that care (e.g. the settings "test email" button) can inspect the
+// returned result; everything else ignores it.
+export async function sendMail(mail: Mail): Promise<SendResult> {
   const html = SHELL(mail.title, mail.body);
+  let delivered = false;
+  let error: string | undefined;
   try {
     const info = await getTransport().sendMail({
       from: config.smtp.from,
@@ -42,10 +54,13 @@ export async function sendMail(mail: Mail): Promise<void> {
       subject: mail.subject,
       html,
     });
+    // jsonTransport "succeeds" but does not deliver; only count real SMTP.
+    delivered = config.smtp.enabled;
     if (!config.smtp.enabled && config.env !== 'test') {
       console.log(`[email] → ${mail.to}: ${mail.subject}`, (info as any).message?.toString?.() ?? '');
     }
   } catch (err) {
+    error = err instanceof Error ? err.message : String(err);
     console.error('[email] send failed:', err);
   }
   try {
@@ -56,6 +71,7 @@ export async function sendMail(mail: Mail): Promise<void> {
   } catch (err) {
     console.error('[email] audit insert failed:', err);
   }
+  return { delivered, logged: !config.smtp.enabled, error };
 }
 
 export function btn(href: string, label: string): string {
