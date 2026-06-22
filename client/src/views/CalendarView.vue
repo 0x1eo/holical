@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onActivated, ref } from 'vue';
 import { api, type Holiday, type Leave, type LeaveType } from '../api';
+import { splitDayLeaves, type DaySlots } from '../lib/dayparts';
 
 const cursor = ref(new Date());
 const leaves = ref<Leave[]>([]);
@@ -39,6 +40,7 @@ interface Cell {
   weekend: boolean;
   holiday?: string;
   leaves: Leave[];
+  slots: DaySlots<Leave>;
 }
 
 const weeks = computed<Cell[][]>(() => {
@@ -54,13 +56,15 @@ const weeks = computed<Cell[][]>(() => {
     const d = new Date(start);
     d.setDate(start.getDate() + i);
     const key = iso(d);
+    const dayLeaves = leavesByDay.value.get(key) ?? [];
     cells.push({
       date: d,
       iso: key,
       inMonth: d.getMonth() === m,
       weekend: d.getDay() === 0 || d.getDay() === 6,
       holiday: holiMap.get(key),
-      leaves: leavesByDay.value.get(key) ?? [],
+      leaves: dayLeaves,
+      slots: splitDayLeaves(dayLeaves, key),
     });
   }
   const rows: Cell[][] = [];
@@ -158,14 +162,27 @@ function readableOn(hex: string): string {
               <svg class="hidden sm:block w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>
               <span class="truncate">{{ c.holiday }}</span>
             </span>
-            <div class="mt-auto space-y-1 overflow-hidden">
+            <div class="mt-auto overflow-hidden">
               <span
-                v-for="l in c.leaves"
-                :key="l.id"
+                v-if="c.slots.full"
                 class="block h-3 sm:h-4 text-[0.5rem] sm:text-[0.6rem] font-bold px-1 sm:px-1.5 rounded uppercase tracking-tighter truncate leading-3 sm:leading-4"
-                :style="{ background: l.color, color: readableOn(l.color) }"
-                :title="l.type_name"
-              >{{ l.type_name }}</span>
+                :style="{ background: c.slots.full.color, color: readableOn(c.slots.full.color) }"
+                :title="c.slots.full.type_name"
+              >{{ c.slots.full.type_name }}</span>
+              <div v-else-if="c.slots.am || c.slots.pm" class="flex gap-0.5 h-3 sm:h-4">
+                <span
+                  class="w-1/2 text-[0.5rem] sm:text-[0.6rem] font-bold px-0.5 sm:px-1 rounded-l rounded-r-sm uppercase tracking-tighter truncate leading-3 sm:leading-4"
+                  :style="c.slots.am ? { background: c.slots.am.color, color: readableOn(c.slots.am.color) } : {}"
+                  :class="{ 'bg-slate-100/60 dark:bg-slate-800/40': !c.slots.am }"
+                  :title="c.slots.am ? `Morning: ${c.slots.am.type_name}` : ''"
+                >{{ c.slots.am?.type_name }}</span>
+                <span
+                  class="w-1/2 text-[0.5rem] sm:text-[0.6rem] font-bold px-0.5 sm:px-1 rounded-r rounded-l-sm uppercase tracking-tighter truncate leading-3 sm:leading-4 text-right"
+                  :style="c.slots.pm ? { background: c.slots.pm.color, color: readableOn(c.slots.pm.color) } : {}"
+                  :class="{ 'bg-slate-100/60 dark:bg-slate-800/40': !c.slots.pm }"
+                  :title="c.slots.pm ? `Afternoon: ${c.slots.pm.type_name}` : ''"
+                >{{ c.slots.pm?.type_name }}</span>
+              </div>
             </div>
           </div>
         </div>

@@ -2,6 +2,7 @@
 import { computed, onActivated, ref } from 'vue';
 
 import { api } from '../api';
+import { splitDayLeaves, hasAnyLeave, type DaySlots } from '../lib/dayparts';
 
 const cursor = ref(new Date());
 const hidden = ref(false);
@@ -43,13 +44,18 @@ function iso(d: Date) {
 }
 const todayIso = iso(new Date());
 
+// A day can hold two leaves (a morning and an afternoon half), so each cell
+// keeps the full list and splits it into halves at render time.
 const leaveLookup = computed(() => {
-  const map = new Map<string, any>();
+  const map = new Map<string, any[]>();
   for (const l of leaves.value) {
     const a = new Date(l.date_start + 'T00:00:00');
     const b = new Date(l.date_end + 'T00:00:00');
     for (let d = new Date(a); d <= b; d.setDate(d.getDate() + 1)) {
-      map.set(`${l.user_id}:${iso(d)}`, l);
+      const key = `${l.user_id}:${iso(d)}`;
+      const arr = map.get(key);
+      if (arr) arr.push(l);
+      else map.set(key, [l]);
     }
   }
   return map;
@@ -62,12 +68,44 @@ const days = computed(() => {
   return Array.from({ length: n }, (_, i) => new Date(y, m, i + 1));
 });
 
-function leaveOn(userId: number, d: Date) {
-  return leaveLookup.value.get(`${userId}:${iso(d)}`);
-}
 function isWeekend(d: Date) {
   return d.getDay() === 0 || d.getDay() === 6;
 }
+
+interface TeamCell {
+  iso: string;
+  weekend: boolean;
+  today: boolean;
+  holiday: boolean;
+  slots: DaySlots<any>;
+  hasLeave: boolean;
+  title: string;
+}
+
+const grid = computed(() =>
+  visibleMembers.value.map((m) => ({
+    member: m,
+    cells: days.value.map<TeamCell>((d) => {
+      const key = iso(d);
+      const slots = splitDayLeaves(leaveLookup.value.get(`${m.id}:${key}`) ?? [], key);
+      const hasLeave = hasAnyLeave(slots);
+      const parts: string[] = [];
+      if (slots.full) parts.push(slots.full.type_name);
+      if (slots.am) parts.push(`Morning: ${slots.am.type_name}`);
+      if (slots.pm) parts.push(`Afternoon: ${slots.pm.type_name}`);
+      const holiday = holidays.value.has(key);
+      return {
+        iso: key,
+        weekend: isWeekend(d),
+        today: key === todayIso,
+        holiday,
+        slots,
+        hasLeave,
+        title: parts.length ? parts.join(' · ') : holiday ? 'Public holiday' : '',
+      };
+    }),
+  })),
+);
 
 async function load() {
   const y = cursor.value.getFullYear();
@@ -132,20 +170,25 @@ onActivated(load);
               {{ d.getDate() }}
             </div>
 
-            <template v-for="m in visibleMembers" :key="m.id">
-              <div class="text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center pr-4 truncate">{{ m.name }}</div>
+            <template v-for="row in grid" :key="row.member.id">
+              <div class="text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center pr-4 truncate">{{ row.member.name }}</div>
               <div
-                v-for="d in days"
-                :key="m.id + '-' + d.getDate()"
-                class="h-8 rounded-lg border transition-all hover:scale-[1.08] hover:shadow-soft"
+                v-for="cell in row.cells"
+                :key="row.member.id + '-' + cell.iso"
+                class="h-8 rounded-lg border transition-all hover:scale-[1.08] hover:shadow-soft relative overflow-hidden"
                 :class="[
-                  iso(d) === todayIso ? 'border-brand-500 ring-1 ring-inset ring-brand-500/20' : 'border-slate-50 dark:border-slate-800',
-                  leaveOn(m.id, d) ? 'shadow-soft' : (isWeekend(d) ? 'bg-slate-100 dark:bg-slate-800/50' : 'bg-slate-50 dark:bg-slate-900/50'),
-                  { 'ring-1 ring-brand-400 dark:ring-brand-700': holidays.has(iso(d)) && !leaveOn(m.id, d) }
+                  cell.today ? 'border-brand-500 ring-1 ring-inset ring-brand-500/20' : 'border-slate-50 dark:border-slate-800',
+                  cell.hasLeave ? 'shadow-soft' : (cell.weekend ? 'bg-slate-100 dark:bg-slate-800/50' : 'bg-slate-50 dark:bg-slate-900/50'),
+                  { 'ring-1 ring-brand-400 dark:ring-brand-700': cell.holiday && !cell.hasLeave }
                 ]"
-                :style="leaveOn(m.id, d) ? { background: leaveOn(m.id, d).color } : {}"
-                :title="leaveOn(m.id, d) ? leaveOn(m.id, d).type_name : (holidays.has(iso(d)) ? 'Public holiday' : '')"
-              ></div>
+                :title="cell.title"
+              >
+                <span v-if="cell.slots.full" class="absolute inset-0" :style="{ background: cell.slots.full.color }"></span>
+                <template v-else>
+                  <span v-if="cell.slots.am" class="absolute inset-y-0 left-0 w-1/2" :style="{ background: cell.slots.am.color }"></span>
+                  <span v-if="cell.slots.pm" class="absolute inset-y-0 right-0 w-1/2" :style="{ background: cell.slots.pm.color }"></span>
+                </template>
+              </div>
             </template>
           </div>
         </div>
