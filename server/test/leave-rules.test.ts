@@ -64,6 +64,43 @@ describe('leave booking rules', () => {
     expect(overlap.body.error).toMatch(/overlap/i);
   });
 
+  it('allows a morning annual leave and an afternoon free half-day on the same day', async () => {
+    const agent = await loginDemo();
+    const annual = await leaveTypeId('Annual Leave');
+    const free = await leaveTypeId('Free half-day');
+
+    // 2026-02-02 is a Monday. Morning = annual leave, afternoon = free half-day.
+    const morning = await agent
+      .post('/api/leaves')
+      .send({ leaveTypeId: annual, start: '2026-02-02', end: '2026-02-02', dayPartStart: 2 });
+    expect(morning.status).toBe(201);
+    expect(Number(morning.body.leave.working_days)).toBe(0.5);
+
+    const afternoon = await agent
+      .post('/api/leaves')
+      .send({ leaveTypeId: free, start: '2026-02-02', end: '2026-02-02', dayPartStart: 3 });
+    expect(afternoon.status).toBe(201);
+    expect(Number(afternoon.body.leave.working_days)).toBe(0.5);
+  });
+
+  it('rejects two bookings that occupy the same half of a day', async () => {
+    const agent = await loginDemo();
+    const annual = await leaveTypeId('Annual Leave');
+    const free = await leaveTypeId('Free half-day');
+
+    const first = await agent
+      .post('/api/leaves')
+      .send({ leaveTypeId: annual, start: '2026-02-02', end: '2026-02-02', dayPartStart: 2 });
+    expect(first.status).toBe(201);
+
+    // Free half-day defaults to the morning — collides with the morning annual leave.
+    const second = await agent
+      .post('/api/leaves')
+      .send({ leaveTypeId: free, start: '2026-02-02', end: '2026-02-02', dayPartStart: 2 });
+    expect(second.status).toBe(422);
+    expect(second.body.error).toMatch(/overlap/i);
+  });
+
   it('free half-day costs ½ day; a second in the same month is rejected', async () => {
     const agent = await loginDemo();
     const free = await leaveTypeId('Free half-day');

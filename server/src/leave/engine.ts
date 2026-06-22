@@ -23,6 +23,8 @@ export interface LeaveTypeRow {
 export interface ExistingLeave {
   date_start: string;
   date_end: string;
+  day_part_start?: number;
+  day_part_end?: number;
 }
 
 export type WeekSchedule = number[];
@@ -68,6 +70,70 @@ export function rangesOverlap(
   bEnd: string,
 ): boolean {
   return !(dayjs(aEnd).isBefore(bStart) || dayjs(bEnd).isBefore(aStart));
+}
+
+/**
+ * Which halves of a single calendar day a booking occupies. A whole-day
+ * booking fills both; a half-day booking fills one. For multi-day ranges only
+ * the boundary days can be partial: an afternoon start frees that morning, a
+ * morning end frees that afternoon (matching the working-day arithmetic below).
+ */
+interface DayHalves {
+  am: boolean;
+  pm: boolean;
+}
+
+function occupancyOn(
+  date: string,
+  start: string,
+  end: string,
+  dayPartStart: number,
+  dayPartEnd: number,
+): DayHalves {
+  if (dayjs(date).isBefore(start, 'day') || dayjs(date).isAfter(end, 'day')) {
+    return { am: false, pm: false };
+  }
+  const isStart = date === start;
+  const isEnd = date === end;
+  if (isStart && isEnd) {
+    if (dayPartStart === DAY_MORNING) return { am: true, pm: false };
+    if (dayPartStart === DAY_AFTERNOON) return { am: false, pm: true };
+    return { am: true, pm: true };
+  }
+  if (isStart) {
+    return dayPartStart === DAY_AFTERNOON ? { am: false, pm: true } : { am: true, pm: true };
+  }
+  if (isEnd) {
+    return dayPartEnd === DAY_MORNING ? { am: true, pm: false } : { am: true, pm: true };
+  }
+  return { am: true, pm: true };
+}
+
+interface OccupiedRange {
+  start: string;
+  end: string;
+  dayPartStart: number;
+  dayPartEnd: number;
+}
+
+/**
+ * Two bookings conflict only if they occupy the same half of some shared day.
+ * A morning booking and an afternoon booking on the same date can coexist.
+ */
+export function bookingsConflict(a: OccupiedRange, b: OccupiedRange): boolean {
+  if (!rangesOverlap(a.start, a.end, b.start, b.end)) return false;
+  const from = dayjs(a.start).isAfter(b.start) ? a.start : b.start;
+  const to = dayjs(a.end).isBefore(b.end) ? a.end : b.end;
+  let cur = dayjs(from);
+  const last = dayjs(to);
+  while (cur.isSameOrBefore(last, 'day')) {
+    const d = cur.format(DATE_FMT);
+    const oa = occupancyOn(d, a.start, a.end, a.dayPartStart, a.dayPartEnd);
+    const ob = occupancyOn(d, b.start, b.end, b.dayPartStart, b.dayPartEnd);
+    if ((oa.am && ob.am) || (oa.pm && ob.pm)) return true;
+    cur = cur.add(1, 'day');
+  }
+  return false;
 }
 
 export class LeaveValidationError extends Error {
@@ -145,8 +211,15 @@ export function computeBooking(args: ComputeArgs): ComputeResult {
     );
   }
 
+  const candidate: OccupiedRange = { start, end, dayPartStart, dayPartEnd };
   for (const e of args.existing) {
-    if (rangesOverlap(start, end, e.date_start, e.date_end)) {
+    const existing: OccupiedRange = {
+      start: e.date_start,
+      end: e.date_end,
+      dayPartStart: e.day_part_start ?? DAY_WHOLE,
+      dayPartEnd: e.day_part_end ?? DAY_WHOLE,
+    };
+    if (bookingsConflict(candidate, existing)) {
       throw new LeaveValidationError(
         'This request overlaps an existing booking.',
       );

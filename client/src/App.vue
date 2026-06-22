@@ -14,6 +14,9 @@ const showShell = computed(
 );
 const isAdmin = computed(() => !!auth.user?.is_admin);
 const isManager = computed(() => !!auth.user?.is_manager);
+// The calendar grid needs room to breathe, so it gets a wider canvas than the
+// rest of the app's reading-width pages.
+const wide = computed(() => route.name === 'calendar');
 const adminOpen = ref(false);
 const dropdown = ref<HTMLElement | null>(null);
 
@@ -135,7 +138,7 @@ async function onLogout() {
     </div>
   </header>
 
-  <main id="main" tabindex="-1" class="flex-grow w-full focus:outline-none" :class="{ 'max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12': showShell }">
+  <main id="main" tabindex="-1" class="flex-grow w-full focus:outline-none" :class="showShell ? (wide ? 'max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-12' : 'max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12') : ''">
     <RouterView v-slot="{ Component }">
       <transition name="fade" mode="out-in">
         <keep-alive>

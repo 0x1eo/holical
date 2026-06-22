@@ -177,7 +177,12 @@ export async function bookLeave(args: BookArgs): Promise<LeaveRow> {
     dayPartEnd: args.dayPartEnd,
     week,
     holidays: effectiveHolidays,
-    existing: active.map((l) => ({ date_start: l.date_start, date_end: l.date_end })),
+    existing: active.map((l) => ({
+      date_start: l.date_start,
+      date_end: l.date_end,
+      day_part_start: l.day_part_start,
+      day_part_end: l.day_part_end,
+    })),
     sameTypeLeaves: sameType.map((l) => ({
       date_start: l.date_start,
       date_end: l.date_end,

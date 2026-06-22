@@ -104,17 +104,21 @@ function pick(c: Cell) {
     end.value = c.iso;
     return;
   }
-  if (!start.value || (start.value && end.value)) {
+  // A single click selects that day on its own (start === end), so the request
+  // is immediately usable. A second click on a different day extends to a range.
+  const hasRange = !!start.value && !!end.value && start.value !== end.value;
+  if (!start.value || hasRange) {
     start.value = c.iso;
-    end.value = '';
-  } else if (c.iso < start.value) {
-    start.value = c.iso;
-  } else {
-    for (const d of bookedSet.value) {
-      if (d > start.value && d < c.iso) return;
-    }
     end.value = c.iso;
+    return;
   }
+  if (c.iso === start.value) return;
+  const [lo, hi] = c.iso < start.value ? [c.iso, start.value] : [start.value, c.iso];
+  for (const d of bookedSet.value) {
+    if (d > lo && d < hi) return;
+  }
+  start.value = lo;
+  end.value = hi;
 }
 
 function clear() {
@@ -152,7 +156,7 @@ function fmt(s: string) {
 }
 const summary = computed(() => {
   if (!start.value) return props.single ? 'Pick a date' : 'Pick your dates';
-  if (props.single) return fmt(start.value);
+  if (props.single || start.value === end.value) return fmt(start.value);
   if (!end.value) return `From ${fmt(start.value)}`;
   return `${fmt(start.value)} to ${fmt(end.value)}`;
 });
