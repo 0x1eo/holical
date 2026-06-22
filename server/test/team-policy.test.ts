@@ -24,12 +24,17 @@ async function makeDept(
   return rows[0].id;
 }
 
-async function makeUser(email: string, deptId: number | null, allowance = 22): Promise<number> {
+async function makeUser(
+  email: string,
+  deptId: number | null,
+  allowance = 22,
+  startDate = '2026-01-01',
+): Promise<number> {
   const hash = await bcrypt.hash('password123', 10);
   const { rows } = await query<{ id: number }>(
     `INSERT INTO users (email, name, password_hash, is_admin, auto_approve, allowance, department_id, start_date)
-     VALUES ($1,$1,$2,false,false,$3,$4,'2026-01-01') RETURNING id`,
-    [email, hash, allowance, deptId],
+     VALUES ($1,$1,$2,false,false,$3,$4,$5) RETURNING id`,
+    [email, hash, allowance, deptId, startDate],
   );
   return rows[0].id;
 }
@@ -89,12 +94,37 @@ describe('per-team holiday observance', () => {
 describe('per-team accrued allowance', () => {
   it('accrues nothing for a future year and the full amount for a past year', async () => {
     const deptId = await makeDept('Accrual Team', { is_accrued_allowance: true });
-    const uid = await makeUser('accrue@holical.dev', deptId, 24);
+    // Employed across all the tested years so this isolates accrual from the
+    // separate part-year employment proration.
+    const uid = await makeUser('accrue@holical.dev', deptId, 24, '1990-01-01');
 
     const future = await getBalance(uid, 3000);
     expect(future.base).toBe(0);
 
     const past = await getBalance(uid, 2000);
     expect(past.base).toBe(24);
+  });
+});
+
+describe('part-year employment proration', () => {
+  it('prorates the allowance for an employee who joins mid-year', async () => {
+    const deptId = await makeDept('Mid-year Team');
+    // Joins 2026-07-01: employed 184 of 365 days → 24 × 184/365 ≈ 12.1 → 12.
+    const uid = await makeUser('midyear@holical.dev', deptId, 24, '2026-07-01');
+
+    const bal = await getBalance(uid, 2026);
+    expect(bal.nominal).toBe(24);
+    expect(bal.employment).toBe(-12);
+    expect(bal.allowance).toBe(12);
+    expect(bal.remaining).toBe(12);
+  });
+
+  it('gives a full-year employee their whole nominal allowance', async () => {
+    const deptId = await makeDept('Full-year Team');
+    const uid = await makeUser('fullyear@holical.dev', deptId, 24, '2026-01-01');
+
+    const bal = await getBalance(uid, 2026);
+    expect(bal.employment).toBe(0);
+    expect(bal.allowance).toBe(24);
   });
 });

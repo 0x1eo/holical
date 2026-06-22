@@ -49,12 +49,29 @@ export interface Leave {
 
 export interface Balance {
   year: number;
+  nominal: number;
   base: number;
+  employment: number;
+  accrued: number;
   adjustment: number;
   carriedOver: number;
   allowance: number;
   used: number;
   remaining: number;
+}
+
+export interface TypeUsage {
+  name: string;
+  color: string;
+  used: number;
+  cap: number | null;
+}
+
+export interface DashboardStats {
+  balance: Balance;
+  byType: TypeUsage[];
+  supervisors: string[];
+  department: string | null;
 }
 
 export interface Holiday {
@@ -155,7 +172,7 @@ export const api = {
     return holidaysCache;
   },
   leaves: () => req<{ leaves: Leave[] }>('/leaves'),
-  balance: (year: number) => req<{ balance: Balance }>(`/balance?year=${year}`),
+  balance: (year: number) => req<DashboardStats>(`/balance?year=${year}`),
   book: (p: { leaveTypeId: number; start: string; end: string; dayPartStart?: number; dayPartEnd?: number; note?: string }) =>
     req<{ leave: Leave; balance: Balance }>('/leaves', { method: 'POST', body: JSON.stringify(p) }),
   deleteLeave: (id: number) => req<{ ok: true }>(`/leaves/${id}`, { method: 'DELETE' }),

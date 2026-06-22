@@ -10,6 +10,7 @@ import {
   cancelLeave,
   deleteLeave,
   getBalance,
+  getDashboardStats,
   getComments,
   getHolidays,
   getLeaveById,
@@ -44,7 +45,7 @@ leaveRouter.get('/leaves', requireAuth, async (req, res) => {
 
 leaveRouter.get('/balance', requireAuth, async (req, res) => {
   const year = Number(req.query.year) || dayjs().year();
-  res.json({ balance: await getBalance(req.currentUser!.id, year) });
+  res.json(await getDashboardStats(req.currentUser!.id, year));
 });
 
 const bookSchema = z.object({

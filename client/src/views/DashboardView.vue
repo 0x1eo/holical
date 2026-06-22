@@ -6,6 +6,7 @@ import {
   type Holiday,
   type Leave,
   type LeaveType,
+  type TypeUsage,
 } from '../api';
 import { auth } from '../stores/auth';
 import DatePicker from '../components/DatePicker.vue';
@@ -13,10 +14,31 @@ import DatePicker from '../components/DatePicker.vue';
 const year = new Date().getFullYear();
 
 const balance = ref<Balance | null>(null);
+const byType = ref<TypeUsage[]>([]);
+const supervisors = ref<string[]>([]);
+const department = ref<string | null>(null);
 const leaveTypes = ref<LeaveType[]>([]);
 const leaves = ref<Leave[]>([]);
 const holidays = ref<Holiday[]>([]);
 const loading = ref(true);
+
+function fmtNum(n: number) {
+  return Number(n).toLocaleString(undefined, { maximumFractionDigits: 1 });
+}
+
+const breakdown = computed(() => {
+  const b = balance.value;
+  if (!b) return [];
+  const rows = [
+    { label: 'Nominal allowance', value: b.nominal },
+    { label: `Carried over from ${year - 1}`, value: b.carriedOver },
+    { label: 'Individual adjustment', value: b.adjustment },
+    { label: 'Start/end of employment', value: b.employment },
+  ];
+  if (b.accrued !== 0) rows.push({ label: 'Accrued to date', value: b.accrued });
+  rows.push({ label: 'Used so far', value: -b.used });
+  return rows;
+});
 
 const form = reactive({
   leaveTypeId: 0,
@@ -78,6 +100,9 @@ async function loadAll() {
     api.holidays(),
   ]);
   balance.value = b.balance;
+  byType.value = b.byType;
+  supervisors.value = b.supervisors;
+  department.value = b.department;
   leaveTypes.value = lt.leaveTypes;
   leaves.value = lv.leaves;
   holidays.value = h.holidays;
@@ -159,54 +184,86 @@ onActivated(loadAll);
       </div>
     </header>
 
+    <section class="card shadow-soft">
+      <p class="eyebrow mb-6">Statistics</p>
+
+      <div v-if="!balance" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div v-for="n in 4" :key="n" class="space-y-3">
+          <div class="h-4 w-24 bg-slate-100 dark:bg-slate-800 rounded animate-pulse"></div>
+          <div class="h-3 bg-slate-100 dark:bg-slate-800 rounded animate-pulse"></div>
+          <div class="h-3 bg-slate-100 dark:bg-slate-800 rounded animate-pulse w-2/3"></div>
+        </div>
+      </div>
+
+      <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10 lg:divide-x divide-slate-100 dark:divide-slate-800">
+        <div class="flex flex-col items-center justify-center text-center lg:pr-8">
+          <span class="text-6xl font-bold tracking-tighter leading-none" :class="balance.remaining <= 0 ? 'text-rose-500' : 'text-slate-900 dark:text-white'">{{ fmtNum(balance.remaining) }}</span>
+          <div class="w-full max-w-[9rem] h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 mt-4 mb-3 overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-700 ease-out" :class="balance.remaining <= 0 ? 'bg-rose-500' : 'bg-brand-500'" :style="{ width: pct + '%' }"></div>
+          </div>
+          <p class="text-sm text-slate-500 dark:text-slate-400 leading-snug">
+            Days available<br />out of <span class="font-semibold text-slate-700 dark:text-slate-300">{{ fmtNum(balance.allowance) }}</span> in allowance
+          </p>
+        </div>
+
+        <div class="lg:px-8">
+          <h3 class="flex items-center gap-1.5 text-sm font-bold text-slate-700 dark:text-slate-200 mb-4">
+            Allowance breakdown
+            <span class="text-slate-300 dark:text-slate-600 cursor-help" title="Your nominal allowance, adjusted for carry-over, manual adjustments and any part-year employment, then reduced by what you've used.">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            </span>
+          </h3>
+          <dl class="space-y-2">
+            <div v-for="row in breakdown" :key="row.label" class="flex justify-between items-baseline text-sm gap-3">
+              <dt class="text-slate-500 dark:text-slate-400 italic truncate">{{ row.label }}</dt>
+              <dd class="font-semibold tabular-nums whitespace-nowrap" :class="row.value < 0 ? 'text-rose-500 dark:text-rose-400' : 'text-slate-900 dark:text-white'">{{ fmtNum(row.value) }}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="lg:px-8">
+          <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200 mb-4">Used so far</h3>
+          <dl v-if="byType.length" class="space-y-2">
+            <div v-for="t in byType" :key="t.name" class="flex justify-between items-baseline text-sm gap-3">
+              <dt class="flex items-center gap-2 min-w-0 text-slate-500 dark:text-slate-400 italic">
+                <span class="w-2 h-2 rounded-full shrink-0" :style="{ background: t.color }"></span>
+                <span class="truncate">{{ t.name }}</span>
+              </dt>
+              <dd class="font-semibold tabular-nums text-slate-900 dark:text-white whitespace-nowrap">
+                {{ fmtNum(t.used) }}<span v-if="t.cap != null" class="text-slate-400 dark:text-slate-500 font-normal"> out of {{ fmtNum(t.cap) }}</span>
+              </dd>
+            </div>
+          </dl>
+          <p v-else class="text-sm text-slate-400 dark:text-slate-500 italic">Nothing used yet this year.</p>
+        </div>
+
+        <div class="lg:px-8">
+          <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200 mb-4">Details</h3>
+          <dl class="space-y-2 text-sm">
+            <div class="flex justify-between items-start gap-3">
+              <dt class="text-slate-500 dark:text-slate-400 italic shrink-0">Supervisor</dt>
+              <dd class="text-right min-w-0">
+                <template v-if="supervisors.length">
+                  <span v-for="s in supervisors" :key="s" class="block font-semibold text-brand-600 dark:text-brand-400 truncate">{{ s }}</span>
+                </template>
+                <span v-else class="text-slate-400 dark:text-slate-500">—</span>
+              </dd>
+            </div>
+            <div class="flex justify-between items-baseline gap-3">
+              <dt class="text-slate-500 dark:text-slate-400 italic">Department</dt>
+              <dd class="font-semibold text-slate-900 dark:text-white text-right truncate">{{ department ?? '—' }}</dd>
+            </div>
+            <div class="flex justify-between items-baseline gap-3">
+              <dt class="text-slate-500 dark:text-slate-400 italic">Allowance in {{ year }}</dt>
+              <dd class="font-semibold text-slate-900 dark:text-white whitespace-nowrap">{{ fmtNum(balance.allowance) }} days</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
     <div class="grid lg:grid-cols-12 gap-8 items-start">
       <div class="lg:col-span-5 space-y-8">
-        <article class="card flex items-center gap-8 overflow-hidden relative shadow-soft hover:shadow-soft-lg transition-shadow">
-          <div class="relative flex-shrink-0">
-            <svg class="w-32 h-32 transform -rotate-90">
-              <circle
-                class="text-slate-100 dark:text-slate-800"
-                stroke-width="10"
-                stroke="currentColor"
-                fill="transparent"
-                r="56"
-                cx="64"
-                cy="64"
-              />
-              <circle
-                class="transition-all duration-1000 ease-out"
-                :class="(balance?.remaining ?? 1) <= 0 ? 'text-red-500' : 'text-brand-500'"
-                stroke-width="10"
-                :stroke-dasharray="351.85"
-                :stroke-dashoffset="351.85 - (351.85 * pct) / 100"
-                stroke-linecap="round"
-                stroke="currentColor"
-                fill="transparent"
-                r="56"
-                cx="64"
-                cy="64"
-              />
-            </svg>
-            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span class="text-3xl font-bold text-slate-900 dark:text-white leading-none">{{ balance?.remaining ?? '-' }}</span>
-              <span class="text-[0.6rem] font-bold uppercase tracking-tighter text-slate-400 dark:text-slate-500 mt-1">days left</span>
-            </div>
-          </div>
-
-          <div class="flex-grow">
-            <h3 class="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-4">Annual allowance</h3>
-            <div class="space-y-3">
-              <div v-for="item in [
-                { label: 'Allowance', val: balance?.allowance, color: '' },
-                { label: 'Used', val: balance?.used, color: 'text-accent-600 dark:text-accent-400 font-bold' },
-                { label: 'Remaining', val: balance?.remaining, color: 'text-brand-600 dark:text-brand-400 font-bold' }
-              ]" :key="item.label" class="flex justify-between items-center text-sm border-b border-slate-100 dark:border-slate-800 pb-2 last:border-0 last:pb-0">
-                <span class="text-slate-600 dark:text-slate-400">{{ item.label }}</span>
-                <span class="text-slate-900 dark:text-white" :class="item.color">{{ item.val ?? '-' }}</span>
-              </div>
-            </div>
-          </div>
-        </article>
 
         <section class="card space-y-6 shadow-soft hover:shadow-soft-lg transition-shadow">
           <div class="flex items-center justify-between">

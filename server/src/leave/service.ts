@@ -107,26 +107,123 @@ function accrueAllowance(base: number, year: number): number {
   return Math.floor(((base * monthsElapsed) / 12) * 2) / 2;
 }
 
+// Allowance lost (a negative number) when an employee is only on the books for
+// part of the year — joining after Jan 1 or leaving before Dec 31. The nominal
+// allowance is scaled by the fraction of the year they are employed, rounded to
+// the nearest half day.
+function prorateForEmployment(
+  nominal: number,
+  year: number,
+  startDate: string,
+  endDate: string | null,
+): number {
+  const yearStart = dayjs(`${year}-01-01`);
+  const yearEnd = dayjs(`${year}-12-31`);
+  const from = dayjs(startDate).isAfter(yearStart) ? dayjs(startDate) : yearStart;
+  const to = endDate && dayjs(endDate).isBefore(yearEnd) ? dayjs(endDate) : yearEnd;
+  if (to.isBefore(from, 'day')) return 0; // not employed at any point this year
+  const employedDays = to.diff(from, 'day') + 1;
+  const daysInYear = yearEnd.diff(yearStart, 'day') + 1;
+  if (employedDays >= daysInYear) return nominal;
+  return Math.round(((nominal * employedDays) / daysInYear) * 2) / 2;
+}
+
 export async function getBalance(userId: number, year: number) {
   const user = await findById(userId);
   if (!user) throw new Error('User not found');
-  let base = await effectiveAllowance(user);
+  const nominal = await effectiveAllowance(user);
+
+  const prorated = prorateForEmployment(nominal, year, user.start_date, user.end_date);
+  const employment = prorated - nominal; // <= 0
+
+  // Accrued departments earn their allowance over the year; this is separate
+  // from the employment-date proration above and stacks on top of it.
+  let base = prorated;
   if (user.department_id != null) {
     const dept = await getDepartmentPolicy(user.department_id);
     if (dept?.is_accrued_allowance) base = accrueAllowance(base, year);
   }
+  const accrued = base - prorated; // <= 0
+
   const adj = await getAdjustment(userId, year);
   const allowance = base + adj.adjustment + adj.carried_over;
   const used = await getUsedAllowance(userId, year);
   return {
     year,
+    nominal,
     base,
+    employment,
+    accrued,
     adjustment: adj.adjustment,
     carriedOver: adj.carried_over,
     allowance,
     used,
     remaining: allowance - used,
   };
+}
+
+export interface TypeUsage {
+  name: string;
+  color: string;
+  used: number;
+  cap: number | null; // annual ceiling derived from the type's limit, if any
+}
+
+export async function getUsageByType(userId: number, year: number): Promise<TypeUsage[]> {
+  const { rows } = await query<{
+    name: string;
+    color: string;
+    half_day: boolean;
+    limit_period: 'month' | 'year' | null;
+    limit_count: number | null;
+    used: string;
+  }>(
+    `SELECT lt.name, lt.color, lt.half_day, lt.limit_period, lt.limit_count,
+            COALESCE(SUM(l.working_days), 0) AS used
+       FROM leave_types lt
+       LEFT JOIN leaves l
+         ON l.leave_type_id = lt.id
+        AND l.user_id = $1
+        AND l.status = ANY($2)
+        AND EXTRACT(YEAR FROM l.date_start) = $3
+      GROUP BY lt.id
+      ORDER BY lt.sort_order, lt.id`,
+    [userId, ACTIVE_STATUSES, year],
+  );
+  return rows
+    .map((r) => {
+      const used = Number(r.used);
+      const weight = r.half_day ? 0.5 : 1;
+      let cap: number | null = null;
+      if (r.limit_count != null) {
+        if (r.limit_period === 'year') cap = r.limit_count * weight;
+        else if (r.limit_period === 'month') cap = 12 * r.limit_count * weight;
+      }
+      return { name: r.name, color: r.color, used, cap };
+    })
+    .filter((t) => t.used > 0);
+}
+
+export async function getDashboardStats(userId: number, year: number) {
+  const [balance, byType, approverIds] = await Promise.all([
+    getBalance(userId, year),
+    getUsageByType(userId, year),
+    approversForUser(userId),
+  ]);
+  let supervisors: string[] = [];
+  if (approverIds.length) {
+    const { rows } = await query<{ name: string }>(
+      'SELECT name FROM users WHERE id = ANY($1) ORDER BY name',
+      [approverIds],
+    );
+    supervisors = rows.map((r) => r.name);
+  }
+  const user = await findById(userId);
+  let department: string | null = null;
+  if (user?.department_id != null) {
+    department = (await getDepartmentPolicy(user.department_id))?.name ?? null;
+  }
+  return { balance, byType, supervisors, department };
 }
 
 export interface BookArgs {
