@@ -14,7 +14,6 @@ const addForm = reactive({
   allowance: 22,
   boss_id: null as number | null,
   include_public_holidays: true,
-  is_accrued_allowance: false,
   min_present: 0,
 });
 
@@ -24,7 +23,6 @@ const editForm = reactive({
   allowance: 22,
   boss_id: null as number | null,
   include_public_holidays: true,
-  is_accrued_allowance: false,
   min_present: 0,
 });
 const editSupervisors = ref<number[]>([]);
@@ -48,7 +46,6 @@ function resetAdd() {
   addForm.allowance = 22;
   addForm.boss_id = null;
   addForm.include_public_holidays = true;
-  addForm.is_accrued_allowance = false;
   addForm.min_present = 0;
 }
 
@@ -69,7 +66,6 @@ async function create() {
       allowance: addForm.allowance,
       boss_id: addForm.boss_id ?? undefined,
       include_public_holidays: addForm.include_public_holidays,
-      is_accrued_allowance: addForm.is_accrued_allowance,
       min_present: addForm.min_present,
     });
     showAdd.value = false;
@@ -88,7 +84,6 @@ function startEdit(d: Department) {
   editForm.allowance = Number(d.allowance);
   editForm.boss_id = d.boss_id;
   editForm.include_public_holidays = d.include_public_holidays;
-  editForm.is_accrued_allowance = d.is_accrued_allowance;
   editForm.min_present = d.min_present;
   editSupervisors.value = [...d.supervisor_ids];
 }
@@ -107,7 +102,6 @@ async function saveEdit() {
       allowance: editForm.allowance,
       boss_id: editForm.boss_id ?? undefined,
       include_public_holidays: editForm.include_public_holidays,
-      is_accrued_allowance: editForm.is_accrued_allowance,
       min_present: editForm.min_present,
     });
     notice.value = 'Department updated.';
@@ -221,10 +215,6 @@ onActivated(load);
               <input type="checkbox" v-model="addForm.include_public_holidays" class="w-4 h-4 rounded-md text-brand-600 focus:ring-brand-500" />
               <span class="text-sm font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">Include public holidays</span>
             </label>
-            <label class="flex items-center gap-2 cursor-pointer group">
-              <input type="checkbox" v-model="addForm.is_accrued_allowance" class="w-4 h-4 rounded-md text-brand-600 focus:ring-brand-500" />
-              <span class="text-sm font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">Accrued allowance</span>
-            </label>
           </div>
           <div class="flex gap-2">
             <button class="btn btn-primary" type="submit">Create department</button>
@@ -333,10 +323,6 @@ onActivated(load);
             <label class="flex items-center gap-2 cursor-pointer group">
               <input type="checkbox" v-model="editForm.include_public_holidays" class="w-4 h-4 rounded-md text-brand-600 focus:ring-brand-500" />
               <span class="text-sm font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">Include public holidays</span>
-            </label>
-            <label class="flex items-center gap-2 cursor-pointer group">
-              <input type="checkbox" v-model="editForm.is_accrued_allowance" class="w-4 h-4 rounded-md text-brand-600 focus:ring-brand-500" />
-              <span class="text-sm font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">Accrued allowance</span>
             </label>
           </div>
           <div class="flex gap-2">

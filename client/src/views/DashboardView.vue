@@ -35,7 +35,6 @@ const breakdown = computed(() => {
     { label: 'Individual adjustment', value: b.adjustment },
     { label: 'Start/end of employment', value: b.employment },
   ];
-  if (b.accrued !== 0) rows.push({ label: 'Accrued to date', value: b.accrued });
   rows.push({ label: 'Used so far', value: -b.used });
   return rows;
 });

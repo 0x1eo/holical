@@ -39,7 +39,6 @@ CREATE TABLE IF NOT EXISTS departments (
   name          TEXT NOT NULL,
   allowance     NUMERIC(5,1) NOT NULL DEFAULT 22,
   include_public_holidays BOOLEAN NOT NULL DEFAULT TRUE,
-  is_accrued_allowance    BOOLEAN NOT NULL DEFAULT FALSE,
   boss_id       INTEGER,                      -- soft ref -> users.id (no FK)
   sort_order    INTEGER NOT NULL DEFAULT 0,
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()

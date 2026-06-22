@@ -94,7 +94,6 @@ const deptSchema = z.object({
   allowance: z.number().min(0).max(366).optional(),
   boss_id: z.number().int().positive().nullable().optional(),
   include_public_holidays: z.boolean().optional(),
-  is_accrued_allowance: z.boolean().optional(),
   min_present: z.number().int().min(0).max(366).optional(),
 });
 

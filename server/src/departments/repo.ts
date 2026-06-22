@@ -5,7 +5,6 @@ export interface Department {
   name: string;
   allowance: string;
   include_public_holidays: boolean;
-  is_accrued_allowance: boolean;
   min_present: number;
   boss_id: number | null;
   sort_order: number;
@@ -15,14 +14,13 @@ export interface DepartmentPolicy {
   id: number;
   name: string;
   include_public_holidays: boolean;
-  is_accrued_allowance: boolean;
   min_present: number;
 }
 
 // Cheap fetch of the booking-relevant department policy (no member counts).
 export async function getDepartmentPolicy(id: number): Promise<DepartmentPolicy | null> {
   const { rows } = await query<DepartmentPolicy>(
-    `SELECT id, name, include_public_holidays, is_accrued_allowance, min_present
+    `SELECT id, name, include_public_holidays, min_present
        FROM departments WHERE id=$1`,
     [id],
   );
@@ -61,18 +59,16 @@ export async function createDepartment(input: {
   allowance?: number;
   boss_id?: number | null;
   include_public_holidays?: boolean;
-  is_accrued_allowance?: boolean;
   min_present?: number;
 }): Promise<Department> {
   const { rows } = await query<Department>(
-    `INSERT INTO departments (name, allowance, boss_id, include_public_holidays, is_accrued_allowance, min_present)
-     VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,
+    `INSERT INTO departments (name, allowance, boss_id, include_public_holidays, min_present)
+     VALUES ($1,$2,$3,$4,$5) RETURNING *`,
     [
       input.name,
       input.allowance ?? 22,
       input.boss_id ?? null,
       input.include_public_holidays ?? true,
-      input.is_accrued_allowance ?? false,
       input.min_present ?? 0,
     ],
   );
@@ -84,7 +80,6 @@ const EDITABLE = [
   'allowance',
   'boss_id',
   'include_public_holidays',
-  'is_accrued_allowance',
   'min_present',
   'sort_order',
 ] as const;

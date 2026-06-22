@@ -52,7 +52,6 @@ export interface Balance {
   nominal: number;
   base: number;
   employment: number;
-  accrued: number;
   adjustment: number;
   carriedOver: number;
   allowance: number;
@@ -85,7 +84,6 @@ export interface Department {
   name: string;
   allowance: string;
   include_public_holidays: boolean;
-  is_accrued_allowance: boolean;
   min_present: number;
   boss_id: number | null;
   boss_name: string | null;

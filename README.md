@@ -21,13 +21,12 @@ that enforces the company's booking rules, and a light/dark theme.
   the department manager and supervisors. Approve, reject, cancel, revoke, and
   comment.
 - **Dashboard statistics**: a per-user balance breakdown — nominal allowance,
-  carried-over, individual adjustment, part-year **employment proration**,
-  **accrued-to-date** (for accrued departments), and used — alongside per-type
-  usage against each type's annual cap, plus supervisor/department details.
+  carried-over, individual adjustment, part-year **employment proration**, and
+  used — alongside per-type usage against each type's annual cap, plus
+  supervisor/department details.
 - **Allowance model**: per-user/department/company allowance, manual
-  adjustments, year-to-year carry-over, **part-year proration** from each user's
-  start/end date, and optional **accrual** (a department earns its allowance
-  across the year rather than all on Jan 1).
+  adjustments, year-to-year carry-over, and **part-year proration** from each
+  user's start/end date.
 - **Departments & team scoping**: CRUD, manager, secondary supervisors,
   per-department allowance, public-holiday policy, and a minimum-present
   coverage rule. A read-only **manager Overview** rolls up each managed team.
@@ -49,7 +48,7 @@ that enforces the company's booking rules, and a light/dark theme.
   SMTP (or are logged in dev); every send is recorded.
 - **Integration API**: bearer-token JSON endpoints under `/integration/v1`.
 
-The integration suite in `server/test` runs **63 tests across 12 files**. It
+The integration suite in `server/test` runs **62 tests across 12 files**. It
 seeds its own demo fixtures (`demo@holical.dev` admin, `alice@holical.dev`
 employee); the production seed ships no demo users.
 
@@ -144,8 +143,7 @@ cookies); for plain HTTP set `SECURE_COOKIES=false`.
 | **Free half-day** | Costs **½ day**, at most **one per calendar month**. Doesn't reduce the annual allowance. |
 | **Birthday** | Costs **1 day**, at most **one per year**. Doesn't reduce the annual allowance. |
 | **Employment proration** | A part-year employee's nominal allowance is scaled by the fraction of the year they're employed (from their start/end date), rounded to the nearest half-day. |
-| **Accrual** | For an accrued department, the current year's allowance is earned by elapsed month (`base × monthsElapsed / 12`, floored to 0.5); past years are full, future years zero. |
-| **Balance** | `remaining = allowance − Σ working_days` of allowance-deducting leaves in the year, where `allowance = prorated nominal (± accrual) + adjustment + carry-over`. |
+| **Balance** | `remaining = allowance − Σ working_days` of allowance-deducting leaves in the year, where `allowance = prorated nominal + adjustment + carry-over`. |
 
 Leave types, holidays, and the demo fixtures are defined in
 [`server/src/db/seed.ts`](server/src/db/seed.ts); the rule engine lives in
@@ -239,7 +237,7 @@ feeds under `/feed`.
 ## Tests
 
 The rules and flows are covered by an integration suite (Vitest + Supertest
-against a real Postgres `holical_test` database) — **63 tests across 12 files**
+against a real Postgres `holical_test` database) — **62 tests across 12 files**
 in `server/test`.
 
 ```bash
@@ -253,6 +251,6 @@ npm test
 and `globalSetup` drops, migrates, and seeds it before the run. Coverage spans:
 auth (bad-password 401, session cookie, `/api/me`), the working-day/balance
 rules, weekend/holiday/overlap rejection, half-day pairing, the free half-day and
-birthday limits, employment proration and accrual, departments and team coverage,
+birthday limits, employment proration, departments and team coverage,
 config and work schedules, reports, feeds, email/digest, the admin and approval
 workflow, and SPA serving with the client-route fallback.

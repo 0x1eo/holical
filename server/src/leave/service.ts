@@ -96,17 +96,6 @@ export async function getUsedAllowance(
   return Number(rows[0]?.used ?? 0);
 }
 
-// Accrued allowance: the department earns its allowance over the year rather
-// than receiving it all on Jan 1. Prior years are fully accrued, future years
-// not yet, the current year earns by elapsed month (rounded down to 0.5).
-function accrueAllowance(base: number, year: number): number {
-  const now = dayjs();
-  if (year < now.year()) return base;
-  if (year > now.year()) return 0;
-  const monthsElapsed = now.month() + 1;
-  return Math.floor(((base * monthsElapsed) / 12) * 2) / 2;
-}
-
 // Allowance lost (a negative number) when an employee is only on the books for
 // part of the year — joining after Jan 1 or leaving before Dec 31. The nominal
 // allowance is scaled by the fraction of the year they are employed, rounded to
@@ -135,15 +124,7 @@ export async function getBalance(userId: number, year: number) {
 
   const prorated = prorateForEmployment(nominal, year, user.start_date, user.end_date);
   const employment = prorated - nominal; // <= 0
-
-  // Accrued departments earn their allowance over the year; this is separate
-  // from the employment-date proration above and stacks on top of it.
-  let base = prorated;
-  if (user.department_id != null) {
-    const dept = await getDepartmentPolicy(user.department_id);
-    if (dept?.is_accrued_allowance) base = accrueAllowance(base, year);
-  }
-  const accrued = base - prorated; // <= 0
+  const base = prorated;
 
   const adj = await getAdjustment(userId, year);
   const allowance = base + adj.adjustment + adj.carried_over;
@@ -153,7 +134,6 @@ export async function getBalance(userId: number, year: number) {
     nominal,
     base,
     employment,
-    accrued,
     adjustment: adj.adjustment,
     carriedOver: adj.carried_over,
     allowance,

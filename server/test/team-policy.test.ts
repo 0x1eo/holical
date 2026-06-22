@@ -9,15 +9,14 @@ afterAll(() => pool.end());
 
 async function makeDept(
   name: string,
-  opts: { min_present?: number; include_public_holidays?: boolean; is_accrued_allowance?: boolean } = {},
+  opts: { min_present?: number; include_public_holidays?: boolean } = {},
 ): Promise<number> {
   const { rows } = await query<{ id: number }>(
-    `INSERT INTO departments (name, allowance, include_public_holidays, is_accrued_allowance, min_present)
-     VALUES ($1, 22, $2, $3, $4) RETURNING id`,
+    `INSERT INTO departments (name, allowance, include_public_holidays, min_present)
+     VALUES ($1, 22, $2, $3) RETURNING id`,
     [
       name,
       opts.include_public_holidays ?? true,
-      opts.is_accrued_allowance ?? false,
       opts.min_present ?? 0,
     ],
   );
@@ -88,21 +87,6 @@ describe('per-team holiday observance', () => {
       .send({ leaveTypeId: annual, start: '2026-05-01', end: '2026-05-01' });
     expect(res.status).toBe(201);
     expect(Number(res.body.leave.working_days)).toBe(1);
-  });
-});
-
-describe('per-team accrued allowance', () => {
-  it('accrues nothing for a future year and the full amount for a past year', async () => {
-    const deptId = await makeDept('Accrual Team', { is_accrued_allowance: true });
-    // Employed across all the tested years so this isolates accrual from the
-    // separate part-year employment proration.
-    const uid = await makeUser('accrue@holical.dev', deptId, 24, '1990-01-01');
-
-    const future = await getBalance(uid, 3000);
-    expect(future.base).toBe(0);
-
-    const past = await getBalance(uid, 2000);
-    expect(past.base).toBe(24);
   });
 });
 
