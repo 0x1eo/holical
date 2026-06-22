@@ -14,9 +14,9 @@ const showShell = computed(
 );
 const isAdmin = computed(() => !!auth.user?.is_admin);
 const isManager = computed(() => !!auth.user?.is_manager);
-// The calendar grid needs room to breathe, so it gets a wider canvas than the
+// The team view needs room to breathe, so it gets a wider canvas than the
 // rest of the app's reading-width pages.
-const wide = computed(() => route.name === 'calendar');
+const wide = computed(() => route.name === 'team');
 const adminOpen = ref(false);
 const dropdown = ref<HTMLElement | null>(null);
 

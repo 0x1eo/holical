@@ -32,15 +32,47 @@ const monthLabel = computed(() =>
   cursor.value.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }),
 );
 
+const DAY_MORNING = 2;
+const DAY_AFTERNOON = 3;
+
 const holiMap = computed(() => new Map(props.holidays.map((h) => [h.date, h.name])));
-const bookedSet = computed(() => {
-  const set = new Set<string>();
+
+// Per-day occupancy by half. A day with only one half taken stays selectable
+// so the complementary half can still be booked (e.g. morning annual leave +
+// afternoon free half-day); only a fully-occupied day blocks selection.
+const occupancy = computed(() => {
+  const map = new Map<string, { am: boolean; pm: boolean }>();
+  const mark = (key: string, am: boolean, pm: boolean) => {
+    const cur = map.get(key) ?? { am: false, pm: false };
+    map.set(key, { am: cur.am || am, pm: cur.pm || pm });
+  };
   for (const l of props.leaves) {
     if (['canceled', 'rejected'].includes(l.status)) continue;
     const a = parse(l.date_start);
     const b = parse(l.date_end);
-    for (let d = new Date(a); d <= b; d.setDate(d.getDate() + 1)) set.add(iso(d));
+    for (let d = new Date(a); d <= b; d.setDate(d.getDate() + 1)) {
+      const key = iso(d);
+      const isStart = key === l.date_start;
+      const isEnd = key === l.date_end;
+      let am = true;
+      let pm = true;
+      if (isStart && isEnd) {
+        if (l.day_part_start === DAY_MORNING) pm = false;
+        else if (l.day_part_start === DAY_AFTERNOON) am = false;
+      } else if (isStart) {
+        if (l.day_part_start === DAY_AFTERNOON) am = false;
+      } else if (isEnd) {
+        if (l.day_part_end === DAY_MORNING) pm = false;
+      }
+      mark(key, am, pm);
+    }
   }
+  return map;
+});
+
+const blockedSet = computed(() => {
+  const set = new Set<string>();
+  for (const [k, o] of occupancy.value) if (o.am && o.pm) set.add(k);
   return set;
 });
 
@@ -51,6 +83,7 @@ interface Cell {
   weekend: boolean;
   holiday?: string;
   booked: boolean;
+  partial: boolean;
   past: boolean;
 }
 
@@ -72,7 +105,8 @@ const weeks = computed<Cell[][]>(() => {
       inMonth: d.getMonth() === m,
       weekend: d.getDay() === 0 || d.getDay() === 6,
       holiday: holiMap.value.get(key),
-      booked: bookedSet.value.has(key),
+      booked: blockedSet.value.has(key),
+      partial: !blockedSet.value.has(key) && occupancy.value.has(key),
       past: key < todayIso,
     });
   }
@@ -94,6 +128,7 @@ function reason(c: Cell): string {
   if (c.holiday) return `${c.holiday} (public holiday)`;
   if (c.weekend) return "Weekends can't be selected";
   if (c.past) return 'This date has already passed';
+  if (c.partial) return 'Half of this day is booked — the other half is still free';
   return '';
 }
 
@@ -114,7 +149,7 @@ function pick(c: Cell) {
   }
   if (c.iso === start.value) return;
   const [lo, hi] = c.iso < start.value ? [c.iso, start.value] : [start.value, c.iso];
-  for (const d of bookedSet.value) {
+  for (const d of blockedSet.value) {
     if (d > lo && d < hi) return;
   }
   start.value = lo;
@@ -207,13 +242,24 @@ const summary = computed(() => {
           @click="pick(c)"
         >
           {{ c.day }}
+          <span
+            v-if="c.partial && !state(c)"
+            class="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-amber-400 dark:bg-amber-500"
+            aria-hidden="true"
+          ></span>
         </button>
       </template>
     </div>
 
-    <p class="mt-4 flex items-center justify-center gap-1.5 text-[0.7rem] text-slate-400 dark:text-slate-400 text-center">
-      <span class="inline-block w-2 h-2 rounded-full bg-accent-300 dark:bg-accent-500/50"></span>
-      Weekends and public holidays can't be booked.
+    <p class="mt-4 flex items-center justify-center flex-wrap gap-x-4 gap-y-1.5 text-[0.7rem] text-slate-400 dark:text-slate-400 text-center">
+      <span class="inline-flex items-center gap-1.5">
+        <span class="inline-block w-2 h-2 rounded-full bg-accent-300 dark:bg-accent-500/50"></span>
+        Weekends and public holidays can't be booked.
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <span class="inline-block w-1 h-1 rounded-full bg-amber-400 dark:bg-amber-500"></span>
+        Half-day already booked
+      </span>
     </p>
 
     <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
